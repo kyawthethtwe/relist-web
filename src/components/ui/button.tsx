@@ -14,15 +14,15 @@ const buttonVariants = cva(
         destructive:
           "bg-primary-light1 text-white shadow-sm hover:bg-primary-light1/90",
         outline:
-          "border border-input bg-primary shadow-sm hover:bg-primary-light2 hover:text-white",
+          "border border-input bg-primary shadow-sm hover:bg-primary-light2 text-white hover:text-white",
         secondary:
           "bg-primary-light2 text-white shadow-sm hover:bg-primary-light2/80",
-        ghost: "hover:bg-black hover:text-accent-foreground",
+        ghost: "hover:bg-black hover:text-white",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
-        sm: "h-8 rounded-md px-3 text-xs",
+        sm: "h-6 px-2 w-[400px]:h-7 w-[400px]:px-2 text-[8px] w-[400px]:tex-[10px] sm:h-8 rounded-md sm:px-3 sm:text-xs",
         lg: "h-10 rounded-md px-8",
         icon: "h-9 w-9",
       },

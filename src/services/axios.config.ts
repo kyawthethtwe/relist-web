@@ -1,6 +1,5 @@
 import axios from "axios";
-// export const BASE_URL = "https://fakestoreapi.com";
-export const BASE_URL = process.env.BASE_URL;
+export const BASE_URL = process.env.BACKEND_URL || "http://localhost:3000";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,

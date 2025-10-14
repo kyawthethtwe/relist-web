@@ -1,20 +1,20 @@
 "use client"
 
-import { useState } from "react"
-import { useForm, useFieldArray } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Calendar } from "@/components/ui/calendar"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CalendarIcon, Plus, X, Loader2 } from "lucide-react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { categories, createProductSchema, type CreateProductFormData } from "@/lib/product-schema"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
-import { createProductSchema, type CreateProductFormData, categories } from "@/lib/product-schema"
+import { motion } from "framer-motion"
+import { CalendarIcon, Loader2, Plus, X } from "lucide-react"
+import { useState } from "react"
+import { useFieldArray, useForm } from "react-hook-form"
 import ImageUpload from "./ImageUpload"
 // import ModelUpload from "./ModelUpload"
 import ProductPreview from "./ProductPreview"
@@ -32,8 +32,8 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
       title: "",
       description: "",
       price: 0,
-      condition: "Good",
-      status: "Available",
+  condition: "good",
+  status: "active",
       attributes: [],
       location: "",
       categoryId: "",
@@ -217,10 +217,11 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value="New">New</SelectItem>
-                                <SelectItem value="Like New">Like New</SelectItem>
-                                <SelectItem value="Good">Good</SelectItem>
-                                <SelectItem value="Fair">Fair</SelectItem>
+                                <SelectItem value="new">New</SelectItem>
+                                <SelectItem value="like_new">Like New</SelectItem>
+                                <SelectItem value="good">Good</SelectItem>
+                                <SelectItem value="fair">Fair</SelectItem>
+                                <SelectItem value="poor">Poor</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage />

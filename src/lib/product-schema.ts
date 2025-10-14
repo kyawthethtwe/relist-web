@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-export const productConditionEnum = z.enum(["New", "Like New", "Good", "Fair"])
-export const productStatusEnum = z.enum(["Available", "Sold", "Reserved", "Draft"])
+export const productConditionEnum = z.enum(["new", "like_new", "good", "fair", "poor"])
+export const productStatusEnum = z.enum(["active", "sold", "hidden", "pending_review", "reserved", "expired"])
 
 export const createProductSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(100, "Title must be less than 100 characters"),

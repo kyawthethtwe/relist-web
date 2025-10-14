@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 interface WishlistItem {
-  id: number;
+  id: string;
   title: string;
   price: number;
   image: string;
@@ -10,7 +10,7 @@ interface WishlistItem {
 interface WishlistStore {
   wishlist: WishlistItem[];
   addWishlist: (item: WishlistItem) => void;
-  removeWishlist: (id: number) => void;
+  removeWishlist: (id: string) => void;
   clearWishlist: () => void;
 }
 
@@ -21,16 +21,20 @@ export const useWishlistStore = create<WishlistStore>()(
       // add item to wishlist
       addWishlist: (item) =>
         set((state) => {
-          const existingItem = state.wishlist.find((i) => i.id === item.id);
+          const normalizedId = String(item.id);
+          const wishlist = state.wishlist.map((i) => ({ ...i, id: String(i.id) }));
+          const existingItem = wishlist.find((i) => i.id === normalizedId);
           if (existingItem) {
             return state; // if the item already exists, return the current state
           }
-          return { wishlist: [...state.wishlist, item] }; // if it doesn't, add it to the wishlist
+          return { wishlist: [...wishlist, { ...item, id: normalizedId }] }; // if it doesn't, add it to the wishlist
         }),
       // remove item from wishlist
       removeWishlist: (id) =>
         set((state) => ({
-          wishlist: state.wishlist.filter((item) => item.id !== id),
+          wishlist: state.wishlist
+            .map((item) => ({ ...item, id: String(item.id) }))
+            .filter((item) => item.id !== String(id)),
         })),
       // clear the wishlist
       clearWishlist: () => set({ wishlist: [] }),

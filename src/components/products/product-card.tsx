@@ -1,26 +1,28 @@
-import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Product } from "@/types/IProduct";
-import { useCartStore } from "@/services/stores/cart";
-import { toast } from "sonner";
-import { useWishlistStore } from "@/services/stores/wishlist";
-import { Heart } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCartStore } from "@/services/stores/cart";
+import { useWishlistStore } from "@/services/stores/wishlist";
+import { ProductWithImages } from "@/types/IProduct";
+import { Heart } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-export default function ProductCard({ product }: { product: Product }) {
+import { toast } from "sonner";
+export default function ProductCard({ product }: { product: ProductWithImages }) {
   const addToCart = useCartStore((state) => state.addItem);
   const wishlist = useWishlistStore((state) => state.wishlist);
   const addToWishlist = useWishlistStore((state) => state.addWishlist);
   const removeFromWishlist = useWishlistStore((state) => state.removeWishlist);
-  const isWishlisted = (id: number) => wishlist.some((item) => item.id === id);
+  const isWishlisted = (id: string) => wishlist.some((item) => item.id === id);
+  const imageUrl = product.images?.[0]?.url ?? "/retro.jpg";
+  const categoryLabel = product.category?.name ?? "Uncategorized";
   const handleAddToCart = () => {
     addToCart({
       id: product.id,
       title: product.title,
       price: product.price,
-      image: product.image,
+      image: imageUrl,
       quantity: 1,
     });
     toast.success("Product added to cart  🛒");
@@ -31,13 +33,13 @@ export default function ProductCard({ product }: { product: Product }) {
       id: product.id,
       title: product.title,
       price: product.price,
-      image: product.image,
+      image: imageUrl,
     });
     toast.success("Product added to wishlist ❤️");
   };
 
   const handleRemoveFromWishlist = () => {
-    removeFromWishlist(product.id);
+  removeFromWishlist(product.id);
     toast.success("Product removed from wishlist 💔");
   };
   return (
@@ -45,7 +47,7 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="relative w-full h-[140px] min-[400px]:h-[160px] min-[500px]:h-[180px] sm:h-[200px] md:h-[240px] xl:h-[260px] overflow-hidden">
         <Link href={`/products/${product.id}`} className="block w-full h-full">
           <Image
-            src={product.image || "/retro.jpg"}
+            src={imageUrl}
             alt={product.title}
             width={600}
             height={600}
@@ -78,7 +80,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.description}
         </p>
         <Badge className="w-fit rounded-full px-2 md:px-3 xl:px-4 py-1 md:py-1.5 text-[6px] w-[480px]:text-[10px] md:text-xs">
-          {product.category}
+          {categoryLabel}
         </Badge>
         <div className="flex items-center justify-between">
           <div>

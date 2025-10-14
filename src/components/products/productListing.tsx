@@ -26,13 +26,17 @@ const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, category
   const filteredProducts = React.useMemo(() => {
     if (!allProducts) return [];
     
-    let result = [...allProducts];
+  let result = [...allProducts];
     
     // Filter by category if provided
     if (categoryFilter) {
-      result = result.filter(product => 
-        product.category.toLowerCase() === categoryFilter.toLowerCase()
-      );
+      const normalizedFilter = categoryFilter.toLowerCase()
+      result = result.filter(product => {
+  const categoryName = product.category?.name?.toLowerCase()
+        const categorySlug = product.category?.slug?.toLowerCase()
+  const categoryIdMatch = product.categoryId?.toLowerCase() === normalizedFilter
+        return categoryName === normalizedFilter || categoryIdMatch || categorySlug === normalizedFilter
+      });
     }
     
     // Filter by search query if provided
@@ -45,18 +49,19 @@ const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, category
     }
     
     // Filter by price range
-    result = result.filter(product => 
-      product.price >= minPrice && product.price <= maxPrice
-    );
+    result = result.filter(product => {
+      const price = Number(product.price)
+      return price >= minPrice && price <= maxPrice
+    });
     
     // Sort products
     switch (sortOrder) {
       case "price-low-high":
-        return result.sort((a, b) => a.price - b.price);
+        return result.sort((a, b) => Number(a.price) - Number(b.price));
       case "price-high-low":
-        return result.sort((a, b) => b.price - a.price);
+        return result.sort((a, b) => Number(b.price) - Number(a.price));
       case "newest":
-        return result.sort((a, b) => b.id - a.id); // Assuming higher id = newer
+        return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       default: // "featured"
         return result;
     }

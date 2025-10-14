@@ -1,41 +1,48 @@
 "use client"
-import React from "react"
 import Image from "next/image"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { Navigation, Pagination } from "swiper/modules"
+import React from "react"
 import "swiper/css"
 import "swiper/css/navigation"
 import "swiper/css/pagination"
+import { Navigation, Pagination } from "swiper/modules"
+import { Swiper, SwiperSlide } from "swiper/react"
 // import { Button } from "@/components/ui/button"
-import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useSingleProduct } from "@/services/queries/productQueries"
 import { cn } from "@/lib/utils"
+import { useSingleProduct } from "@/services/queries/productQueries"
 import { useCartStore } from "@/services/stores/cart"
 import { useWishlistStore } from "@/services/stores/wishlist"
+import { Heart, Minus, Plus, ShoppingCart } from "lucide-react"
 import { toast } from "sonner"
 import { Loading } from "../theme/Loading"
-const images = ["/retro.jpg", "/retro.jpg", "/retro.jpg", "/retro.jpg"]
+const fallbackImages = ["/retro.jpg"]
 const ProductDetail = ({productId} : {productId : string}) => {
   // const [showAR, setShowAR] = React.useState(false)
   const [quantity, setQuantity] = React.useState(1)
-  const Id = parseInt(productId)
   const addItem = useCartStore((state) => state.addItem)
   const wishlist = useWishlistStore((state) => state.wishlist)
   const addToWishlist = useWishlistStore((state) => state.addWishlist)
   const removeFromWishlist = useWishlistStore((state) => state.removeWishlist)
-  const isWishlisted = (id: number) => wishlist.some((item) => item.id === id)
+  const isWishlisted = (id: string) => wishlist.some((item) => item.id === id)
   const {
     data: product,
     isLoading,
-  } = useSingleProduct(Id)
+  } = useSingleProduct(productId)
+  const productImages = React.useMemo(() => {
+    if (product?.images && product.images.length > 0) {
+      return product.images.map((img) => img.url)
+    }
+    return fallbackImages
+  }, [product])
+  const primaryImage = product?.images?.[0]?.url ?? fallbackImages[0]
+  const productPrice = Number(product?.price ?? 0)
   const handleAddToCart = () => {
     if (quantity <= 0 || !product) return;
     
     addItem({
       id: product.id,
       title: product.title,
-      price: product.price,
-      image: product.image,
+      price: productPrice,
+      image: primaryImage,
       quantity: quantity,
     });
     toast.success("Product added to cart 🛒");
@@ -52,8 +59,8 @@ const ProductDetail = ({productId} : {productId : string}) => {
         addToWishlist({
           id: product.id,
           title: product.title,
-          price: product.price,
-          image: product.image,
+          price: productPrice,
+          image: primaryImage,
         });
         toast.success("Product added to wishlist");
       }
@@ -77,7 +84,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
             pagination={{ clickable: true }}
             className="rounded-lg overflow-hidden h-[500px]"
           >
-            {images.map((image: string, index: number) => (
+            {productImages.map((image: string, index: number) => (
               <SwiperSlide key={index}>
                 <Image
                   src={image}
@@ -96,7 +103,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
       </div>
       <div>
         <h1 className="text-3xl font-bold mb-4">{product?.title}</h1>
-        <p className="text-2xl font-semibold text-primary mb-4">${product?.price.toFixed(2)}</p>
+  <p className="text-2xl font-semibold text-primary mb-4">${productPrice.toFixed(2)}</p>
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-2">Description</h2>
           <p className="text-gray-600">{product?.description}</p>

@@ -63,7 +63,7 @@ const TrendingItems = () => {
   
   // Extract unique categories from products
   const productCategories = products 
-    ? ["All", ...new Set(products.map(p => p.category))]
+    ? ["All", ...new Set(products.map(p => p.category?.name ?? "Uncategorized"))]
     : ["All"]
   
   // Get trending products (could use different criteria like newest, most viewed, etc.)
@@ -71,7 +71,7 @@ const TrendingItems = () => {
   
   const filteredItems = selectedCategory === "All" 
     ? trendingProducts 
-    : trendingProducts.filter(item => item.category === selectedCategory)
+    : trendingProducts.filter(item => (item.category?.name ?? "Uncategorized") === selectedCategory)
 
   if (isLoading) {
     return (

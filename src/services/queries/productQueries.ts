@@ -1,5 +1,6 @@
-import { getProducts, getRelatedProducts, getSingleProduct } from "@/services/api/product";
-import { useQuery } from "@tanstack/react-query";
+import { createProduct, CreateProductPayload, getProducts, getRelatedProducts, getSingleProduct } from "@/services/api/product";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export const useGetProducts = () => {
   return useQuery({
@@ -20,5 +21,22 @@ export const useGetRelaledProducts = () => {
   return useQuery({
     queryKey: ["relatedProducts"],
     queryFn: () => getRelatedProducts(),
+  })
+}
+
+export const useCreateProduct = () => {
+  const queryClient = useQueryClient()
+  
+  return useMutation({
+    mutationFn: ({ data, imageFiles }: { data: CreateProductPayload; imageFiles: File[] }) => 
+      createProduct(data, imageFiles),
+    onSuccess: () => {
+      toast.success("Product created successfully!")
+      queryClient.invalidateQueries({ queryKey: ["products"] })
+    },
+    onError: (error) => {
+      console.error("Error creating product:", error)
+      toast.error("Failed to create product. Please try again.")
+    },
   })
 }

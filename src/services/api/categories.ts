@@ -1,16 +1,12 @@
 import axiosInstance from "../axios.config";
-export interface Image {
-  url: string;
-  alt?: string;
-}
 
 export interface Category {
   id: string;
   name: string;
-  description?: string;
+  description?: string | null;
   createdAt: string;
   updatedAt: string;
-  images?: Image[];
+  images?: { url: string; alt?: string }[];
 }
 
 export async function getCategories(): Promise<Category[]> {

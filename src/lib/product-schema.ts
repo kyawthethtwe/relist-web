@@ -50,12 +50,3 @@ export const createProductSchema = z.object({
 })
 
 export type CreateProductFormData = z.infer<typeof createProductSchema>
-
-export const categories = [
-  { id: "1", name: "Electronics", subcategories: ["Smartphones", "Laptops", "Cameras", "Audio"] },
-  { id: "2", name: "Clothing", subcategories: ["Men's", "Women's", "Kids", "Accessories"] },
-  { id: "3", name: "Furniture", subcategories: ["Living Room", "Bedroom", "Office", "Outdoor"] },
-  { id: "4", name: "Books", subcategories: ["Fiction", "Non-Fiction", "Textbooks", "Comics"] },
-  { id: "5", name: "Sports", subcategories: ["Fitness", "Outdoor", "Team Sports", "Water Sports"] },
-  { id: "6", name: "Collectibles", subcategories: ["Art", "Antiques", "Coins", "Stamps"] },
-]

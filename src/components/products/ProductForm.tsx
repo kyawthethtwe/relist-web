@@ -8,11 +8,15 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { categories, createProductSchema, type CreateProductFormData } from "@/lib/product-schema"
+import { createProductSchema, type CreateProductFormData } from "@/lib/product-schema"
+import type { CreateProductPayload } from "@/services/api/product"
+import { useCreateProduct } from "@/services/queries/productQueries"
+import { useCategories } from "@/services/queries/useCategories"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { format } from "date-fns"
 import { motion } from "framer-motion"
 import { CalendarIcon, Loader2, Plus, X } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useFieldArray, useForm } from "react-hook-form"
 import ImageUpload from "./ImageUpload"
@@ -20,11 +24,14 @@ import ImageUpload from "./ImageUpload"
 import ProductPreview from "./ProductPreview"
 
 interface ProductFormProps {
-  onSubmit: (data: CreateProductFormData) => Promise<void>
+  onSubmit?: (data: CreateProductFormData) => Promise<void>
 }
 
 export default function ProductForm({ onSubmit }: ProductFormProps) {
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const router = useRouter()
+  const [imageFiles, setImageFiles] = useState<File[]>([])
+  const { data: categories, isLoading: categoriesLoading } = useCategories()
+  const { mutateAsync: createProduct, isPending } = useCreateProduct()
 
   const form = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
@@ -32,8 +39,8 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
       title: "",
       description: "",
       price: 0,
-  condition: "good",
-  status: "active",
+      condition: "good",
+      status: "active",
       attributes: [],
       location: "",
       categoryId: "",
@@ -56,11 +63,48 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
   const watchedValues = form.watch()
 
   const handleSubmit = async (data: CreateProductFormData) => {
-    setIsSubmitting(true)
     try {
-      await onSubmit(data)
-    } finally {
-      setIsSubmitting(false)
+      if (onSubmit) {
+        // Use custom onSubmit if provided
+        await onSubmit(data)
+      } else {
+        // Use built-in mutation
+        // Transform CreateProductFormData to CreateProductPayload
+        const payload: CreateProductPayload = {
+          title: data.title,
+          description: data.description,
+          price: data.price,
+          condition: data.condition,
+          categoryId: data.categoryId,
+          brand: data.brand || undefined,
+          model: data.model || undefined,
+          yearOfPurchase: data.yearOfPurchase || undefined,
+          originalPrice: data.originalPrice || undefined,
+          isNegotiable: data.isNegotiable,
+          location: data.location,
+          latitude: data.latitude || undefined,
+          longitude: data.longitude || undefined,
+          availableUntil: data.availableUntil?.toISOString(),
+          isUrgentSale: data.isUrgentSale,
+          hasWarranty: data.hasWarranty,
+          warrantyExpiration: data.warrantyExpiration?.toISOString(),
+          reasonForSelling: data.reasonForSelling || undefined,
+          // Convert attributes array to object
+          attributes: (data.attributes || []).reduce((acc, attr) => {
+            acc[attr.key] = attr.value
+            return acc
+          }, {} as Record<string, string>),
+        }
+
+        const result = await createProduct({ data: payload, imageFiles })
+        
+        // Navigate to the created product
+        if (result.id) {
+          router.push(`/products/${result.id}`)
+        }
+      }
+    } catch (error) {
+      console.error("Failed to create product:", error)
     }
   }
 
@@ -103,7 +147,11 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <ImageUpload images={field.value || []} onImagesChange={field.onChange} />
+                      <ImageUpload 
+                        images={field.value || []} 
+                        onImagesChange={field.onChange}
+                        onFilesChange={setImageFiles}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -192,7 +240,7 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                             <FormControl>
                               <Input
                                 type="number"
-                                step="0.01"
+                                step="50"
                                 min="0"
                                 placeholder="0.00"
                                 {...field}
@@ -236,14 +284,14 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Category *</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={field.onChange} defaultValue={field.value} disabled={categoriesLoading}>
                                 <FormControl>
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Select category" />
+                                    <SelectValue placeholder={categoriesLoading ? "Loading categories..." : "Select category"} />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {categories.map((category) => (
+                                  {categories?.map((category) => (
                                     <SelectItem key={category.id} value={category.id}>
                                       {category.name}
                                     </SelectItem>
@@ -319,7 +367,7 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                             <FormControl>
                               <Input
                                 type="number"
-                                step="0.01"
+                                step="50"
                                 min="0"
                                 placeholder="0.00"
                                 {...field}
@@ -597,10 +645,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
               <Button
                 type="button"
                 onClick={form.handleSubmit(handleSubmit)}
-                disabled={isSubmitting || !form.formState.isValid}
+                disabled={isPending || !form.formState.isValid}
                 className="sm:w-auto w-full"
               >
-                {isSubmitting ? (
+                {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Publishing...

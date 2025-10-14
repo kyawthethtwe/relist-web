@@ -193,3 +193,86 @@ const relatedProducts: ProductWithImages[] = [
 export const getRelatedProducts = async () => {
     return relatedProducts
 }
+
+export interface CreateProductPayload {
+  title: string
+  description: string
+  price: number
+  condition: string
+  status?: string
+  attributes?: Record<string, string>
+  location?: string
+  latitude?: number
+  longitude?: number
+  categoryId: string
+  isNegotiable?: boolean
+  originalPrice?: number
+  brand?: string
+  model?: string
+  yearOfPurchase?: number
+  hasWarranty?: boolean
+  warrantyExpiration?: string
+  reasonForSelling?: string
+  isUrgentSale?: boolean
+  availableUntil?: string
+  modelUrl?: string
+}
+
+export const createProduct = async (
+  data: CreateProductPayload,
+  imageFiles: File[]
+): Promise<ProductWithImages> => {
+  const formData = new FormData()
+
+  // Add all product fields to FormData
+  formData.append('title', data.title)
+  formData.append('description', data.description)
+  formData.append('price', data.price.toString())
+  formData.append('condition', data.condition)
+  formData.append('categoryId', data.categoryId)
+  
+  if (data.status) formData.append('status', data.status)
+  if (data.location) formData.append('location', data.location)
+  if (data.latitude) formData.append('latitude', data.latitude.toString())
+  if (data.longitude) formData.append('longitude', data.longitude.toString())
+  if (data.brand) formData.append('brand', data.brand)
+  if (data.model) formData.append('model', data.model)
+  if (data.yearOfPurchase) formData.append('yearOfPurchase', data.yearOfPurchase.toString())
+  if (data.originalPrice) formData.append('originalPrice', data.originalPrice.toString())
+  if (data.reasonForSelling) formData.append('reasonForSelling', data.reasonForSelling)
+  
+  formData.append('isNegotiable', data.isNegotiable?.toString() || 'false')
+  formData.append('hasWarranty', data.hasWarranty?.toString() || 'false')
+  formData.append('isUrgentSale', data.isUrgentSale?.toString() || 'false')
+
+  // Add attributes as JSON string if exists
+  if (data.attributes) {
+    formData.append('attributes', JSON.stringify(data.attributes))
+  }
+
+  // Add dates if exists
+  if (data.warrantyExpiration) {
+    formData.append('warrantyExpiration', data.warrantyExpiration)
+  }
+  if (data.availableUntil) {
+    formData.append('availableUntil', data.availableUntil)
+  }
+
+  // Add image files
+  imageFiles.forEach((file) => {
+    formData.append('files', file)
+  })
+
+  // Add 3D model URL if exists
+  if (data.modelUrl) {
+    formData.append('modelUrl', data.modelUrl)
+  }
+
+  const response = await axiosInstance.post<ProductWithImages>('/products', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+
+  return response.data
+}

@@ -1,30 +1,13 @@
 "use client"
 
-import { useRouter } from "next/navigation"
+import ProductForm from "@/components/products/ProductForm"
+import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import ProductForm from "@/components/products/ProductForm"
-import type { CreateProductFormData } from "@/lib/product-schema"
-import { toast } from "sonner"
+import { useRouter } from "next/navigation"
 
 export default function CreateProductPage() {
   const router = useRouter()
-
-  const handleSubmit = async (data: CreateProductFormData) => {
-    try {
-      console.log("Product data:", { ...data })
-
-      //API call
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-      toast.success("Product created successfully!")
-      // Redirect to listings page
-      router.push("/dashboard/listings")
-    } catch (error) {
-      console.error("Failed to create product:", error)
-      toast.error("Failed to create product. Please try again.")
-    }
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -39,8 +22,8 @@ export default function CreateProductPage() {
           <p className="text-gray-600 mt-2">Fill in the details below to list your product for sale</p>
         </motion.div>
 
-        {/* Form */}
-        <ProductForm onSubmit={handleSubmit} />
+        {/* Form - ProductForm handles submission internally */}
+        <ProductForm />
       </div>
     </div>
   )

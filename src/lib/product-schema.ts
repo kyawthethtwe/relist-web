@@ -13,6 +13,11 @@ export const createProductSchema = z.object({
     .number()
     .min(0, "Price must be greater than or equal to 0")
     .multipleOf(0.01, "Price must have at most 2 decimal places"),
+  quantity: z
+    .number()
+    .min(1, "Quantity must be at least 1")
+    .int("Quantity must be a whole number")
+    .default(1),
   condition: productConditionEnum,
   status: productStatusEnum.optional(),
   attributes: z

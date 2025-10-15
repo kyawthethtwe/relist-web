@@ -3,12 +3,12 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import ListingCard from "@/components/listings/ListingCard"
-import { useGetListings } from "@/services/queries/listingQueries"
-
+// import { useGetListings } from "@/services/queries/listingQueries"
+import { useGetUserProducts } from "@/services/queries/productQueries"
 export default function ListingsPage() {
   const router = useRouter()
-  const{ data, isLoading, error } = useGetListings()
-
+  // const{ data, isLoading, error } = useGetListings()
+  const{ data, isLoading, error } = useGetUserProducts()
 
   if (isLoading) {
     return (
@@ -41,7 +41,13 @@ export default function ListingsPage() {
         {data?.map((listing) => (
           <ListingCard
             key={listing.id}
-            listing={listing}
+            listing={{
+              id: listing.id,
+              title: listing.title,
+              price: listing.price,
+              image: listing.images?.[0].url || "/placeholder.svg",
+              status: listing.status,
+            }}
             actions={
               <div className="flex gap-2">
                 <Button

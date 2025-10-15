@@ -1,11 +1,17 @@
-import { registerUser, loginUser } from "../api/auths";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { toast } from "sonner";
+import { getUserProfile, loginUser, logoutUser, registerUser } from "../api/auths";
+import { useUserStore } from "../stores/user";
 
 export function useRegister() {
   return useMutation({
     mutationFn: (data: {name: string, email: string, password: string}) => registerUser(data),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Save JWT token if backend returns it on registration
+      if (response.access_token) {
+        localStorage.setItem("access_token", response.access_token);
+      }
       toast.success("Registration successful!");
     },
     onError: () => {
@@ -13,14 +19,61 @@ export function useRegister() {
     },
   });
 }
+
 export function useLogin() {
   return useMutation({
     mutationFn: (data: {email: string, password: string}) => loginUser(data),
-    onSuccess: () => {
+    onSuccess: (response) => {
+      // Save JWT token to localStorage
+      if (response.access_token) {
+        localStorage.setItem("access_token", response.access_token);
+      }
       toast.success("Login successful!");
     },
     onError: () => {
       toast.error("Login failed. Please check your credentials.");
     },
   });
-}   
+}
+
+export function useGetUserProfile() {
+  const { setUser } = useUserStore();
+  
+  const query = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: getUserProfile,
+  });
+
+  // Sync data to Zustand store when query succeeds
+  useEffect(() => {
+    if (query.isSuccess && query.data) {
+      setUser(query.data);
+    } else if (query.isError) {
+      setUser(null);
+    }
+  }, [query.isSuccess, query.isError, query.data, setUser]);
+
+  return query;
+}
+
+export function useLogout() {
+  const { setUser } = useUserStore();
+  
+  return useMutation({
+    mutationFn: logoutUser,
+    onSuccess: () => {
+      // Clear token and user data
+      localStorage.removeItem("access_token");
+      setUser(null);
+      toast.success("Logged out successfully!");
+      
+      // Redirect to login
+      if (typeof window !== "undefined") {
+        window.location.href = "/auth/login";
+      }
+    },
+    onError: () => {
+      toast.error("Failed to logout.");
+    },
+  });
+}

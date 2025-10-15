@@ -198,6 +198,7 @@ export interface CreateProductPayload {
   title: string
   description: string
   price: number
+  quantity: number
   condition: string
   status?: string
   attributes?: Record<string, string>
@@ -228,6 +229,7 @@ export const createProduct = async (
   formData.append('title', data.title)
   formData.append('description', data.description)
   formData.append('price', data.price.toString())
+  formData.append('quantity', data.quantity.toString())
   formData.append('condition', data.condition)
   formData.append('categoryId', data.categoryId)
   
@@ -260,7 +262,7 @@ export const createProduct = async (
 
   // Add image files
   imageFiles.forEach((file) => {
-    formData.append('files', file)
+    formData.append('images', file)
   })
 
   // Add 3D model URL if exists
@@ -275,4 +277,14 @@ export const createProduct = async (
   })
 
   return response.data
+}
+
+
+export const getUserProducts = async () => {
+  const response = await axiosInstance.get<ProductWithImages[]>(`/products/my-products`)
+  const products = response.data
+  return products.map((product) => ({
+    ...product,
+    images: product.images ?? [],
+  })) as ProductWithImages[]
 }

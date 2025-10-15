@@ -1,4 +1,4 @@
-import { createProduct, CreateProductPayload, getProducts, getRelatedProducts, getSingleProduct } from "@/services/api/product";
+import { createProduct, CreateProductPayload, getProducts, getRelatedProducts, getSingleProduct, getUserProducts } from "@/services/api/product";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -38,5 +38,12 @@ export const useCreateProduct = () => {
       console.error("Error creating product:", error)
       toast.error("Failed to create product. Please try again.")
     },
+  })
+}
+
+export const useGetUserProducts = () => {
+  return useQuery({
+    queryKey: ["userProducts"],
+    queryFn: getUserProducts,
   })
 }

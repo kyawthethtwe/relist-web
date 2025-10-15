@@ -9,6 +9,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardContent } from "@/components/ui/card";
 import MainPadding from "@/components/theme/MainPadding";
+import { useGetUserProfile } from "@/services/queries/authQueries";
 
 const tabs = [
   {
@@ -48,7 +49,8 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const currentTab = pathname.split("/")[2] || "listings";
-
+  // Fetch user profile once for the entire dashboard
+  useGetUserProfile();
   return (
     <MainPadding className="py-6 ">
       <div className="flex flex-col space-y-6">

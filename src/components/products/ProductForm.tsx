@@ -1,37 +1,54 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Calendar } from "@/components/ui/calendar"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Textarea } from "@/components/ui/textarea"
-import { createProductSchema, type CreateProductFormData } from "@/lib/product-schema"
-import type { CreateProductPayload } from "@/services/api/product"
-import { useCreateProduct } from "@/services/queries/productQueries"
-import { useCategories } from "@/services/queries/useCategories"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { format } from "date-fns"
-import { motion } from "framer-motion"
-import { CalendarIcon, Loader2, Plus, X } from "lucide-react"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { useFieldArray, useForm } from "react-hook-form"
-import ImageUpload from "./ImageUpload"
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  createProductSchema,
+  type CreateProductFormData,
+} from "@/lib/product-schema";
+import type { CreateProductPayload } from "@/services/api/product";
+import { useCreateProduct } from "@/services/queries/productQueries";
+import { useCategories } from "@/services/queries/useCategories";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { format } from "date-fns";
+import { motion } from "framer-motion";
+import { CalendarIcon, Loader2, Plus, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import ImageUpload from "./ImageUpload";
 // import ModelUpload from "./ModelUpload"
-import ProductPreview from "./ProductPreview"
+import ProductPreview from "./ProductPreview";
 
-interface ProductFormProps {
-  onSubmit?: (data: CreateProductFormData) => Promise<void>
-}
 
-export default function ProductForm({ onSubmit }: ProductFormProps) {
-  const router = useRouter()
-  const [imageFiles, setImageFiles] = useState<File[]>([])
-  const { data: categories, isLoading: categoriesLoading } = useCategories()
-  const { mutateAsync: createProduct, isPending } = useCreateProduct()
+export default function ProductForm() {
+  const router = useRouter();
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const { data: categories, isLoading: categoriesLoading } = useCategories();
+  const { mutateAsync: createProduct, isPending } = useCreateProduct();
 
   const form = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
@@ -39,6 +56,7 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
       title: "",
       description: "",
       price: 0,
+      quantity: 1,
       condition: "good",
       status: "active",
       attributes: [],
@@ -49,7 +67,7 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
       isUrgentSale: false,
       images: [],
     },
-  })
+  });
 
   const {
     fields: attributeFields,
@@ -58,56 +76,48 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
   } = useFieldArray({
     control: form.control,
     name: "attributes",
-  })
+  });
 
-  const watchedValues = form.watch()
+  const watchedValues = form.watch();
 
   const handleSubmit = async (data: CreateProductFormData) => {
     try {
-      if (onSubmit) {
-        // Use custom onSubmit if provided
-        await onSubmit(data)
-      } else {
-        // Use built-in mutation
-        // Transform CreateProductFormData to CreateProductPayload
-        const payload: CreateProductPayload = {
-          title: data.title,
-          description: data.description,
-          price: data.price,
-          condition: data.condition,
-          categoryId: data.categoryId,
-          brand: data.brand || undefined,
-          model: data.model || undefined,
-          yearOfPurchase: data.yearOfPurchase || undefined,
-          originalPrice: data.originalPrice || undefined,
-          isNegotiable: data.isNegotiable,
-          location: data.location,
-          latitude: data.latitude || undefined,
-          longitude: data.longitude || undefined,
-          availableUntil: data.availableUntil?.toISOString(),
-          isUrgentSale: data.isUrgentSale,
-          hasWarranty: data.hasWarranty,
-          warrantyExpiration: data.warrantyExpiration?.toISOString(),
-          reasonForSelling: data.reasonForSelling || undefined,
-          // Convert attributes array to object
-          attributes: (data.attributes || []).reduce((acc, attr) => {
-            acc[attr.key] = attr.value
-            return acc
-          }, {} as Record<string, string>),
-        }
+      // Transform CreateProductFormData to CreateProductPayload
+      const payload: CreateProductPayload = {
+        title: data.title,
+        description: data.description,
+        price: data.price,
+        quantity: data.quantity,
+        condition: data.condition,
+        categoryId: data.categoryId,
+        brand: data.brand || undefined,
+        model: data.model || undefined,
+        yearOfPurchase: data.yearOfPurchase || undefined,
+        originalPrice: data.originalPrice || undefined,
+        isNegotiable: data.isNegotiable,
+        location: data.location,
+        latitude: data.latitude || undefined,
+        longitude: data.longitude || undefined,
+        availableUntil: data.availableUntil?.toISOString(),
+        isUrgentSale: data.isUrgentSale,
+        hasWarranty: data.hasWarranty,
+        warrantyExpiration: data.warrantyExpiration?.toISOString(),
+        reasonForSelling: data.reasonForSelling || undefined,
+        // Convert attributes array to object
+        attributes: (data.attributes || []).reduce((acc, attr) => {
+          acc[attr.key] = attr.value;
+          return acc;
+        }, {} as Record<string, string>),
+      };
 
-        const result = await createProduct({ data: payload, imageFiles })
-        
-        // Navigate to the created product
-        if (result.id) {
-          router.push(`/products/${result.id}`)
-        }
-      }
+      await createProduct({ data: payload, imageFiles });
+
+      // Navigate to the created product
+      router.push(`/dashboard/listings`);
     } catch (error) {
-      console.error("Failed to create product:", error)
+      console.error("Failed to create product:", error);
     }
-  }
-
+  };
 
   const formSections = [
     {
@@ -116,17 +126,29 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
     },
     {
       title: "Product Details",
-      fields: ["brand", "model", "yearOfPurchase", "originalPrice", "isNegotiable"],
+      fields: [
+        "brand",
+        "model",
+        "yearOfPurchase",
+        "originalPrice",
+        "isNegotiable",
+      ],
     },
     {
       title: "Location & Availability",
-      fields: ["location", "latitude", "longitude", "availableUntil", "isUrgentSale"],
+      fields: [
+        "location",
+        "latitude",
+        "longitude",
+        "availableUntil",
+        "isUrgentSale",
+      ],
     },
     {
       title: "Warranty & Selling Info",
       fields: ["hasWarranty", "warrantyExpiration", "reasonForSelling"],
     },
-  ]
+  ];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -147,8 +169,8 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <ImageUpload 
-                        images={field.value || []} 
+                      <ImageUpload
+                        images={field.value || []}
                         onImagesChange={field.onChange}
                         onFilesChange={setImageFiles}
                       />
@@ -203,7 +225,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                             <FormItem>
                               <FormLabel>Title *</FormLabel>
                               <FormControl>
-                                <Input placeholder="Enter product title" {...field} />
+                                <Input
+                                  placeholder="Enter product title"
+                                  {...field}
+                                />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -244,7 +269,35 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 min="0"
                                 placeholder="0.00"
                                 {...field}
-                                onChange={(e) => field.onChange(Number.parseFloat(e.target.value) || 0)}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseFloat(e.target.value) || 0
+                                  )
+                                }
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="quantity"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Quantity *</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                min="1"
+                                placeholder="1"
+                                {...field}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseInt(e.target.value) || 1
+                                  )
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -258,7 +311,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Condition *</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                            >
                               <FormControl>
                                 <SelectTrigger>
                                   <SelectValue placeholder="Select condition" />
@@ -266,7 +322,9 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                               </FormControl>
                               <SelectContent>
                                 <SelectItem value="new">New</SelectItem>
-                                <SelectItem value="like_new">Like New</SelectItem>
+                                <SelectItem value="like_new">
+                                  Like New
+                                </SelectItem>
                                 <SelectItem value="good">Good</SelectItem>
                                 <SelectItem value="fair">Fair</SelectItem>
                                 <SelectItem value="poor">Poor</SelectItem>
@@ -284,15 +342,28 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Category *</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value} disabled={categoriesLoading}>
+                              <Select
+                                onValueChange={field.onChange}
+                                defaultValue={field.value}
+                                disabled={categoriesLoading}
+                              >
                                 <FormControl>
                                   <SelectTrigger>
-                                    <SelectValue placeholder={categoriesLoading ? "Loading categories..." : "Select category"} />
+                                    <SelectValue
+                                      placeholder={
+                                        categoriesLoading
+                                          ? "Loading categories..."
+                                          : "Select category"
+                                      }
+                                    />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
                                   {categories?.map((category) => (
-                                    <SelectItem key={category.id} value={category.id}>
+                                    <SelectItem
+                                      key={category.id}
+                                      value={category.id}
+                                    >
                                       {category.name}
                                     </SelectItem>
                                   ))}
@@ -350,7 +421,11 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 max={new Date().getFullYear()}
                                 placeholder="2023"
                                 {...field}
-                                onChange={(e) => field.onChange(Number.parseInt(e.target.value) || undefined)}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseInt(e.target.value) || undefined
+                                  )
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -371,7 +446,12 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 min="0"
                                 placeholder="0.00"
                                 {...field}
-                                onChange={(e) => field.onChange(Number.parseFloat(e.target.value) || undefined)}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseFloat(e.target.value) ||
+                                      undefined
+                                  )
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -386,7 +466,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                               <FormControl>
-                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
                               </FormControl>
                               <FormLabel>Price is negotiable</FormLabel>
                             </FormItem>
@@ -427,7 +510,12 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 step="any"
                                 placeholder="40.7128"
                                 {...field}
-                                onChange={(e) => field.onChange(Number.parseFloat(e.target.value) || undefined)}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseFloat(e.target.value) ||
+                                      undefined
+                                  )
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -447,7 +535,12 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                 step="any"
                                 placeholder="-74.0060"
                                 {...field}
-                                onChange={(e) => field.onChange(Number.parseFloat(e.target.value) || undefined)}
+                                onChange={(e) =>
+                                  field.onChange(
+                                    Number.parseFloat(e.target.value) ||
+                                      undefined
+                                  )
+                                }
                               />
                             </FormControl>
                             <FormMessage />
@@ -468,19 +561,26 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                     variant="outline"
                                     className="w-full pl-3 text-left font-normal bg-transparent text-black"
                                   >
-                                    {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                    {field.value ? (
+                                      format(field.value, "PPP")
+                                    ) : (
+                                      <span>Pick a date</span>
+                                    )}
                                     <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                   </Button>
                                 </FormControl>
                               </PopoverTrigger>
-                              <PopoverContent className="w-fit p-0" align="start">
+                              <PopoverContent
+                                className="w-fit p-0"
+                                align="start"
+                              >
                                 <Calendar
                                   mode="single"
                                   selected={field.value}
                                   onSelect={field.onChange}
                                   disabled={(date) => date < new Date()}
                                   className="w-full"
-                                />   
+                                />
                               </PopoverContent>
                             </Popover>
                             <FormMessage />
@@ -495,7 +595,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                               <FormControl>
-                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
                               </FormControl>
                               <FormLabel>This is an urgent sale</FormLabel>
                             </FormItem>
@@ -514,7 +617,10 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                         render={({ field }) => (
                           <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                             <FormControl>
-                              <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
                             </FormControl>
                             <FormLabel>Product has warranty</FormLabel>
                           </FormItem>
@@ -535,12 +641,19 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                                       variant="outline"
                                       className="w-full pl-3 text-left text-black font-normal bg-transparent"
                                     >
-                                      {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                      {field.value ? (
+                                        format(field.value, "PPP")
+                                      ) : (
+                                        <span>Pick a date</span>
+                                      )}
                                       <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                                     </Button>
                                   </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
+                                <PopoverContent
+                                  className="w-auto p-0"
+                                  align="start"
+                                >
                                   <Calendar
                                     mode="single"
                                     selected={field.value}
@@ -627,7 +740,12 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
                         </FormItem>
                       )}
                     />
-                    <Button type="button" variant="ghost" size="sm" onClick={() => removeAttribute(index)}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeAttribute(index)}
+                    >
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
@@ -667,5 +785,5 @@ export default function ProductForm({ onSubmit }: ProductFormProps) {
         <ProductPreview data={watchedValues} />
       </div>
     </div>
-  )
+  );
 }

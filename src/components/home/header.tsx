@@ -1,7 +1,19 @@
 "use client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
+import { useLogout } from "@/services/queries/authQueries";
 import { useCartStore } from "@/services/stores/cart";
+import { useUserStore } from "@/services/stores/user";
 import { motion } from "framer-motion";
-import { Menu, Search, ShoppingCart, User, X } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut, Menu, Search, ShoppingCart, UserPlus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +25,8 @@ const Header = () => {
   const router = useRouter();
   const cartItems = useCartStore((state) => state.items);
   const cartItemsCount = cartItems.length;
+  const { user } = useUserStore();
+  const { mutate: logout } = useLogout();
   
 
   const handleSearch = (e: React.FormEvent) => {
@@ -21,6 +35,10 @@ const Header = () => {
       router.push(`/products?q=${encodeURIComponent(searchQuery)}`); // route to the products page with the search query
       setSearchQuery(""); // Clear the search input after submitting
     }
+  };
+
+  const handleLogout = () => {
+    logout();
   };
   
   return (
@@ -89,9 +107,74 @@ const Header = () => {
             )}
           </Link>
           
-          <Link href="/dashboard/listings" className="text-gray-600 hover:text-primary hover:scale-105 transition duration-300">
-            <User size={24} />
-          </Link>
+          {/* User Dropdown Menu */}
+          {user ? (
+            // Logged in user
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="focus:outline-none">
+                  <Avatar className="h-8 w-8 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
+                    <AvatarImage src={user.avatar} alt={user.name} />
+                    <AvatarFallback className="bg-primary text-white">
+                      {user.name.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium">{user.name}</p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/listings" className="cursor-pointer">
+                    <LayoutDashboard className="mr-2 h-4 w-4" />
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem 
+                  onClick={handleLogout}
+                  className="cursor-pointer text-red-600 focus:text-red-600"
+                >
+                  <LogOut className="mr-2 h-4 w-4" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            // Not logged in - show login/register buttons
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="hidden sm:flex"
+              >
+                <Link href="/auth/login">
+                  <LogIn className="mr-2 h-4 w-4" />
+                  Login
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                asChild
+                className="hidden sm:flex"
+              >
+                <Link href="/auth/register">
+                  <UserPlus className="mr-2 h-4 w-4" />
+                  Register
+                </Link>
+              </Button>
+              {/* Mobile: Just show login icon */}
+              <Link href="/auth/login" className="sm:hidden text-gray-600 hover:text-primary">
+                <LogIn size={24} />
+              </Link>
+            </div>
+          )}
           
           {/* Mobile Menu Button */}
           <button 

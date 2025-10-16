@@ -1,7 +1,7 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useMutation } from "@tanstack/react-query";
+// import { useEffect } from "react";
 import { toast } from "sonner";
-import { getUserProfile, loginUser, logoutUser, registerUser } from "../api/auths";
+import {  loginUser, logoutUser, registerUser } from "../api/auths";
 import { useUserStore } from "../stores/user";
 
 export function useRegister() {
@@ -21,6 +21,7 @@ export function useRegister() {
 }
 
 export function useLogin() {
+  const { setUser } = useUserStore();
   return useMutation({
     mutationFn: (data: {email: string, password: string}) => loginUser(data),
     onSuccess: (response) => {
@@ -28,6 +29,7 @@ export function useLogin() {
       if (response.access_token) {
         localStorage.setItem("access_token", response.access_token);
       }
+      setUser(response.user);
       toast.success("Login successful!");
     },
     onError: () => {
@@ -36,25 +38,25 @@ export function useLogin() {
   });
 }
 
-export function useGetUserProfile() {
-  const { setUser } = useUserStore();
+// export function useGetUserProfile() {
+//   // const { setUser } = useUserStore();
   
-  const query = useQuery({
-    queryKey: ["userProfile"],
-    queryFn: getUserProfile,
-  });
+//   const query = useQuery({
+//     queryKey: ["userProfile"],
+//     queryFn: getUserProfile,
+//   });
 
-  // Sync data to Zustand store when query succeeds
-  useEffect(() => {
-    if (query.isSuccess && query.data) {
-      setUser(query.data);
-    } else if (query.isError) {
-      setUser(null);
-    }
-  }, [query.isSuccess, query.isError, query.data, setUser]);
+//   // // Sync data to Zustand store when query succeeds
+//   // useEffect(() => {
+//   //   if (query.isSuccess && query.data) {
+//   //     setUser(query.data);
+//   //   } else if (query.isError) {
+//   //     setUser(null);
+//   //   }
+//   // }, [query.isSuccess, query.isError, query.data, setUser]);
 
-  return query;
-}
+//   return query;
+// }
 
 export function useLogout() {
   const { setUser } = useUserStore();

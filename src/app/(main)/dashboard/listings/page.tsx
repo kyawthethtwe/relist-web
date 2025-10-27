@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import ListingCard from "@/components/listings/ListingCard"
 // import { useGetListings } from "@/services/queries/listingQueries"
-import { useGetUserProducts } from "@/services/queries/productQueries"
+import { useGetUserProducts, useDeleteProduct } from "@/services/queries/productQueries"
 export default function ListingsPage() {
   const router = useRouter()
   // const{ data, isLoading, error } = useGetListings()
   const{ data, isLoading, error } = useGetUserProducts()
-
+  const { mutateAsync: deleteProductMutate } = useDeleteProduct()
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -61,7 +61,7 @@ export default function ListingsPage() {
                   size="sm"
                   variant="destructive"
                   onClick={() => {
-                    // Handle delete
+                    deleteProductMutate(listing.id)
                   }}
                 >
                   Delete

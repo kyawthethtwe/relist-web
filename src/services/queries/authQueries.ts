@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-// import { useEffect } from "react";
+// import { cookies } from "next/headers";
 import { toast } from "sonner";
 import {  loginUser, logoutUser, registerUser } from "../api/auths";
 import { useUserStore } from "../stores/user";

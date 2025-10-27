@@ -288,3 +288,7 @@ export const getUserProducts = async () => {
     images: product.images ?? [],
   })) as ProductWithImages[]
 }
+
+export const deleteProduct = async (id: string) => {
+  await axiosInstance.delete(`/products/${id}`)
+}

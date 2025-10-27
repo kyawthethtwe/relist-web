@@ -8,7 +8,7 @@ import { Navigation, Pagination } from "swiper/modules"
 import { Swiper, SwiperSlide } from "swiper/react"
 // import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { useSingleProduct } from "@/services/queries/productQueries"
+import { useGetSingleProduct } from "@/services/queries/productQueries"
 import { useCartStore } from "@/services/stores/cart"
 import { useWishlistStore } from "@/services/stores/wishlist"
 import { Heart, Minus, Plus, ShoppingCart } from "lucide-react"
@@ -26,7 +26,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
   const {
     data: product,
     isLoading,
-  } = useSingleProduct(productId)
+  } = useGetSingleProduct(productId)
   const productImages = React.useMemo(() => {
     if (product?.images && product.images.length > 0) {
       return product.images.map((img) => img.url)

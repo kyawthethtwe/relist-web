@@ -30,25 +30,34 @@ import {
   type CreateProductFormData,
 } from "@/lib/product-schema";
 import type { CreateProductPayload } from "@/services/api/product";
-import { useCreateProduct } from "@/services/queries/productQueries";
+import { useCreateProduct, useGetSingleProduct, useUpdateProduct } from "@/services/queries/productQueries";
 import { useCategories } from "@/services/queries/useCategories";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { CalendarIcon, Loader2, Plus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
+import { Loading } from "../theme/Loading";
 import ImageUpload from "./ImageUpload";
 // import ModelUpload from "./ModelUpload"
 import ProductPreview from "./ProductPreview";
 
+interface ProductFormProps {
+  productId?: string;
+  mode?: "create" | "edit";
+}
 
-export default function ProductForm() {
+export default function ProductForm({ productId, mode = "create" }: ProductFormProps) {
   const router = useRouter();
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const { data: categories, isLoading: categoriesLoading } = useCategories();
   const { mutateAsync: createProduct, isPending } = useCreateProduct();
+
+  const { data: productData, isLoading: productLoading } = useGetSingleProduct(productId, { enabled: mode === "edit" && !!productId });
+  
+  const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
 
   const form = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
@@ -80,6 +89,38 @@ export default function ProductForm() {
 
   const watchedValues = form.watch();
 
+  useEffect(() => {
+    if (mode === "edit" && productData) {
+      const attributesArray = productData.attributes 
+      ? Object.entries(productData.attributes).map(([key, value]) => ({ key, value: String(value) }))
+      : [];
+      form.reset({
+      title: productData.title,
+      description: productData.description,
+      price: productData.price,
+      quantity: productData.quantity || 1,
+      condition: productData.condition,
+      status: productData.status,
+      categoryId: productData.categoryId,
+      brand: productData.brand || "",
+      model: productData.model || "",
+      yearOfPurchase: productData.yearOfPurchase || undefined,
+      originalPrice: productData.originalPrice || undefined,
+      isNegotiable: productData.isNegotiable || false,
+      location: productData.location || "",
+      latitude: productData.latitude || undefined,
+      longitude: productData.longitude || undefined,
+      availableUntil: productData.availableUntil ? new Date(productData.availableUntil) : undefined,
+      isUrgentSale: productData.isUrgentSale || false,
+      hasWarranty: productData.hasWarranty || false,
+      warrantyExpiration: productData.warrantyExpiration ? new Date(productData.warrantyExpiration) : undefined,
+      reasonForSelling: productData.reasonForSelling || "",
+      attributes: attributesArray,
+      images: [], // New images to upload
+    });
+    }
+  }, [mode, productData, form]);
+
   const handleSubmit = async (data: CreateProductFormData) => {
     try {
       // Transform CreateProductFormData to CreateProductPayload
@@ -110,12 +151,17 @@ export default function ProductForm() {
         }, {} as Record<string, string>),
       };
 
-      await createProduct({ data: payload, imageFiles });
-
-      // Navigate to the created product
-      router.push(`/dashboard/listings`);
+      if (mode === "edit" && productId) {
+        await updateProduct({ id: productId, data: payload, imageFiles });
+        console.log("Edit mode - productId:", productId, "payload:", payload);
+        router.push(`/dashboard/listings`);
+      } else {
+        // Create mode
+        await createProduct({ data: payload, imageFiles });
+        router.push(`/dashboard/listings`);
+      }
     } catch (error) {
-      console.error("Failed to create product:", error);
+      console.error(`Failed to ${mode} product:`, error);
     }
   };
 
@@ -149,7 +195,18 @@ export default function ProductForm() {
       fields: ["hasWarranty", "warrantyExpiration", "reasonForSelling"],
     },
   ];
-
+  if (mode === "edit" && productLoading) return <Loading />;
+  if (mode === "edit" && !productData) {
+  return (
+    <div className="text-center py-12">
+      <h2 className="text-2xl font-semibold mb-4 text-red-600">Product Not Found</h2>
+      <p className="text-muted-foreground mb-4">The product you&apos;re trying to edit doesn&apos;t exist.</p>
+      <Button onClick={() => router.push("/dashboard/listings")}>
+        Back to Listings
+      </Button>
+    </div>
+  );
+}
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Form */}
@@ -763,16 +820,16 @@ export default function ProductForm() {
               <Button
                 type="button"
                 onClick={form.handleSubmit(handleSubmit)}
-                disabled={isPending || !form.formState.isValid}
+                disabled={(isPending || isUpdating || productLoading) || !form.formState.isValid}
                 className="sm:w-auto w-full"
               >
-                {isPending ? (
+                {(isPending || isUpdating)? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Publishing...
+                    {mode === "edit" ? "Updating..." : "Publishing..."}
                   </>
                 ) : (
-                  "Publish Product"
+                  mode === "edit" ? "Update Product" : "Publish Product"
                 )}
               </Button>
             </motion.div>

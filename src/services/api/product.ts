@@ -279,6 +279,29 @@ export const createProduct = async (
   return response.data
 }
 
+export const updateProduct = async (
+  id: string,
+  data: Partial<CreateProductPayload>,
+  imageFiles: File[]
+): Promise<ProductWithImages> => {
+  const formData = new FormData()
+  // Append all fields to formData
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined) {
+      formData.append(key, String(value))
+    }
+  })
+  // Append image files
+  imageFiles.forEach((file) => {
+    formData.append('images', file)
+  })
+  const response = await axiosInstance.put<ProductWithImages>(`/products/${id}`, formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  })
+  return response.data
+}
 
 export const getUserProducts = async () => {
   const response = await axiosInstance.get<ProductWithImages[]>(`/products/my-products`)

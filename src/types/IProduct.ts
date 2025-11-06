@@ -79,6 +79,7 @@ export interface Product {
     availableUntil?: string | null
     createdAt: string
     updatedAt: string
+    isFavorited?: boolean
 }
 
 export interface ProductWithImages extends Product {

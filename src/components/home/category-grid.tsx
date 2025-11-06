@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 // import { Laptop, Shirt, Home, BookOpen, Dumbbell, Trophy } from "lucide-react"
-import { useCategories } from "@/services/queries/useCategories";
+import { useGetCategories } from "@/services/queries/categoryQueries";
 import { Loading } from "../theme/Loading";
 import { Error } from "../theme/Error";
 import Image from "next/image";
@@ -106,7 +106,7 @@ const itemVariants = {
 };
 
 const CategoriesGrid: React.FC = () => {
-  const { data: categories, isLoading, error } = useCategories();
+  const { data: categories, isLoading, error } = useGetCategories();
   console.log("Categories:", categories);
   if (isLoading) {
     return <Loading />;

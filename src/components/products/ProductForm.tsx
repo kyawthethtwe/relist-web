@@ -31,7 +31,7 @@ import {
 } from "@/lib/product-schema";
 import type { CreateProductPayload } from "@/services/api/product";
 import { useCreateProduct, useGetSingleProduct, useUpdateProduct } from "@/services/queries/productQueries";
-import { useCategories } from "@/services/queries/useCategories";
+import { useGetCategories } from "@/services/queries/categoryQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -52,7 +52,7 @@ interface ProductFormProps {
 export default function ProductForm({ productId, mode = "create" }: ProductFormProps) {
   const router = useRouter();
   const [imageFiles, setImageFiles] = useState<File[]>([]);
-  const { data: categories, isLoading: categoriesLoading } = useCategories();
+  const { data: categories, isLoading: categoriesLoading } = useGetCategories();
   const { mutateAsync: createProduct, isPending } = useCreateProduct();
 
   const { data: productData, isLoading: productLoading } = useGetSingleProduct(productId, { enabled: mode === "edit" && !!productId });

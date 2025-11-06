@@ -58,17 +58,17 @@ const EmptyState = () => (
 );
   
 const TrendingItems = () => {
-  const { data: products, isLoading } = useGetProducts()
+  const { data, isLoading } = useGetProducts()
   const [selectedCategory, setSelectedCategory] = useState("All")
   
   // Extract unique categories from products
-  const productCategories = products 
-    ? ["All", ...new Set(products.map(p => p.category?.name ?? "Uncategorized"))]
+  const productCategories = data?.products 
+    ? ["All", ...new Set(data.products.map(p => p.category?.name ?? "Uncategorized"))]
     : ["All"]
   
   // Get trending products (could use different criteria like newest, most viewed, etc.)
-  const trendingProducts = products?.slice(0, 6) || []
-  
+  const trendingProducts = data?.products?.slice(0, 6) || []
+
   const filteredItems = selectedCategory === "All" 
     ? trendingProducts 
     : trendingProducts.filter(item => (item.category?.name ?? "Uncategorized") === selectedCategory)

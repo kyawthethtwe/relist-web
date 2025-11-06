@@ -8,9 +8,8 @@ import { Navigation, Pagination } from "swiper/modules"
 import { Swiper, SwiperSlide } from "swiper/react"
 // import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { useGetSingleProduct } from "@/services/queries/productQueries"
+import { useGetSingleProduct, useToggleFavorite } from "@/services/queries/productQueries"
 import { useCartStore } from "@/services/stores/cart"
-import { useWishlistStore } from "@/services/stores/wishlist"
 import { Heart, Minus, Plus, ShoppingCart } from "lucide-react"
 import { toast } from "sonner"
 import { Loading } from "../theme/Loading"
@@ -19,10 +18,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
   // const [showAR, setShowAR] = React.useState(false)
   const [quantity, setQuantity] = React.useState(1)
   const addItem = useCartStore((state) => state.addItem)
-  const wishlist = useWishlistStore((state) => state.wishlist)
-  const addToWishlist = useWishlistStore((state) => state.addWishlist)
-  const removeFromWishlist = useWishlistStore((state) => state.removeWishlist)
-  const isWishlisted = (id: string) => wishlist.some((item) => item.id === id)
+  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite()
   const {
     data: product,
     isLoading,
@@ -51,19 +47,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
 
   const handleToggleWishlist = () => {
       if (!product) return;
-
-      if (isWishlisted(product.id)) {
-        removeFromWishlist(product.id);
-        toast.info("Product removed from wishlist");
-      } else {
-        addToWishlist({
-          id: product.id,
-          title: product.title,
-          price: productPrice,
-          image: primaryImage,
-        });
-        toast.success("Product added to wishlist");
-      }
+      toggleFavoriteMutation(product.id);
   }
   
   if (isLoading) {
@@ -180,18 +164,19 @@ const ProductDetail = ({productId} : {productId : string}) => {
           <button
             className=" border border-primary text-primary  w-full rounded-lg h-12 max-lg:h-10 flex justify-center gap-4  max-lg:gap-2 max-lg:text-sm max-375:text-xs max-375:gap-1 items-center"
             onClick={handleToggleWishlist}
+            disabled={isPending}
           >
             <Heart
               className={cn(
                 " w-6 h-6 max-lg:w-5 max-lg:h-5  text-primary",
                 "",
                 {
-                  "fill-primary  ": product && isWishlisted(product.id),
+                  "fill-primary  ": product?.isFavorited,
                 }
                
               )}
             />
-            {product && isWishlisted(product.id) ? "Remove from Wishlist" : "Add to Wishlist"}
+            {product?.isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
           </button>
         </div>
       </div>

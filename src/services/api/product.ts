@@ -1,16 +1,27 @@
-import axiosInstance from "@/services/axios.config"
-import { ProductCondition, ProductListResponse, ProductStatus, ProductWithImages } from "@/types/IProduct"
+import axiosInstance from "@/services/axios.config";
+import { ProductCondition, ProductListResponse, ProductStatus, ProductWithImages } from "@/types/IProduct";
+
+export interface ProductQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+  condition?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  location?: string;
+  sellerId?: string;
+  userId?: string;
+  status?: string;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
 
 
-export const getProducts = async ()  => {
-    const response = await axiosInstance.get<ProductListResponse | ProductWithImages[]>(`/products`)
-    const data = response.data
-    const products = Array.isArray(data) ? data : data.products
-    return products.map((product) => ({
-      ...product,
-      images: "images" in product ? product.images ?? [] : [],
-    })) as ProductWithImages[]
-  }
+export const getProducts = async (params: ProductQuery = {}): Promise<ProductListResponse> => {
+  const response = await axiosInstance.get<ProductListResponse>('/products', { params });
+  return response.data;
+};
   
 export const getSingleProduct = async (id: string) => {
     const response = await axiosInstance.get<ProductWithImages>(`/products/${id}`)
@@ -315,3 +326,13 @@ export const getUserProducts = async () => {
 export const deleteProduct = async (id: string) => {
   await axiosInstance.delete(`/products/${id}`)
 }
+
+export const toggleFavorite = async (id: string) => {
+  const response = await axiosInstance.patch(`/products/${id}/favorite`);
+  return response.data;
+};
+
+export const getUserFavorites = async (params?: ProductQuery): Promise<ProductListResponse> => {
+  const response = await axiosInstance.get<ProductListResponse>('/products/favorites/my', { params });
+  return response.data;
+};

@@ -31,6 +31,7 @@ const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, category
   const { data, isLoading, isError } = useGetProducts(params);
 
   const { products: paginatedProducts, total, totalPages } = data || {};
+  console.log("paginatedProducts ==> ", paginatedProducts)
 
   if (isLoading) {
     return <Loading />

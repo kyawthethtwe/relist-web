@@ -5,7 +5,7 @@ import { ProductWithImages } from "@/types/IProduct"
 import { AnimatePresence, motion } from "framer-motion"
 import { Trash2 } from "lucide-react"
 import Image from "next/image"
-import { toast } from "sonner"
+// import { toast } from "sonner"
 
 export default function WishlistPage() {
   const { data, isLoading, isError } = useGetUserFavorites();
@@ -44,7 +44,7 @@ export default function WishlistPage() {
 
   const handleRemoveFromWishlist = (productId: string) => {
     toggleFavoriteMutation(productId);
-    toast.info("Product removed from wishlist");
+    // toast.info("Product removed from wishlist");
   };
 
   return (

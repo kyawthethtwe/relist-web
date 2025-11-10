@@ -23,6 +23,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
     data: product,
     isLoading,
   } = useGetSingleProduct(productId)
+  console.log("product detail ==> ", product)
   const productImages = React.useMemo(() => {
     if (product?.images && product.images.length > 0) {
       return product.images.map((img) => img.url)

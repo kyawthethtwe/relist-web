@@ -11,6 +11,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 
 export default function ProductCard({ product }: { product: ProductWithImages }) {
+  console.log("product isFavorited ==> ", product.isFavorited)
   const addToCart = useCartStore((state) => state.addItem);
   const imageUrl = product.images?.[0]?.url ?? "/retro.jpg";
   const categoryLabel = product.category?.name ?? "Uncategorized";

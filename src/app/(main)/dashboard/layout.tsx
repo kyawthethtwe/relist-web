@@ -19,11 +19,11 @@ const tabs = [
     description: "Manage your product listings",
   },
   {
-    value: "orders",
-    label: "Orders",
-    href: "/dashboard/orders",
+    value: "purchases",
+    label: "Purchases",
+    href: "/dashboard/purchases",
     icon: ShoppingCart,
-    description: "Track your orders and purchases",
+    description: "Track your purchases",
   },
   {
     value: "wishlist",

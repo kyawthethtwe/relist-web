@@ -1,5 +1,12 @@
 import axiosInstance from "../axios.config";
 
+export interface ShippingInstructions {
+  recipientName: string;
+  phone: string;
+  address: string;
+  notes?: string;
+}
+
 export interface Transaction {
   id: string;
   buyerId: string;
@@ -14,7 +21,7 @@ export interface Transaction {
   status: 'pending' | 'paid' | 'shipping' | 'completed' | 'cancelled' | 'refunded';
   cancellationReason?: string;
   paymentIntentId?: string;
-  shippingInstructions?: any;
+  shippingInstructions?: ShippingInstructions;
   createdAt: string;
   updatedAt: string;
 }

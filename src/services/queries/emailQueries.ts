@@ -1,10 +1,10 @@
-import { submitContactForm } from "../api/email";
+import { submitContactForm, ContactFormData } from "../api/email";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 export const useSubmitContactForm = () => {
   return useMutation({
-    mutationFn: (data: { name: string; email: string; message: string }) => 
+    mutationFn: (data: ContactFormData) => 
       submitContactForm(data),
     onSuccess: () => {
       toast.success("Message sent successfully!");

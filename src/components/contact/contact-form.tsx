@@ -8,6 +8,9 @@ import { useSubmitContactForm } from "@/services/queries/emailQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
+import { useRef, useState } from "react";
+
 const ContactFormSchema = z.object({
     name: z.string().nonempty("Name is required"),
     email: z.string().email("Invalid email address"),
@@ -18,6 +21,10 @@ type ContactFormValues = z.infer<typeof ContactFormSchema>
 
 export default function ContactForm() {
     const {mutateAsync, isPending} = useSubmitContactForm();
+    const captchaRef = useRef<HCaptcha>(null);
+    const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+    const [captchaError, setCaptchaError] = useState<string | null>(null);
+
     const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormValues>({
         resolver: zodResolver(ContactFormSchema),
         defaultValues: {
@@ -28,12 +35,43 @@ export default function ContactForm() {
         }
     })
     
+    const onCaptchaVerify = (token: string) => {
+        setCaptchaToken(token);
+        setCaptchaError(null);
+    };
+
+    const onCaptchaExpire = () => {
+        setCaptchaToken(null);
+        setCaptchaError("Captcha expired. Please verify again.");
+    };
+
+    const onCaptchaError = (err: string) => {
+        setCaptchaToken(null);
+        setCaptchaError("Captcha verification failed. Please try again.");
+        console.error("hCaptcha Error:", err);
+    };
+
     const onSubmit = async (data: ContactFormValues) => {
         try {
-            await mutateAsync(data);
+            // Validate captcha
+            if (!captchaToken) {
+                setCaptchaError("Please complete the captcha verification");
+                return;
+            }
+
+            await mutateAsync({
+                ...data,
+                captchaToken,
+            });
+            
             reset();
+            setCaptchaToken(null);
+            captchaRef.current?.resetCaptcha();
         } catch (error) {
             console.error(error);
+            // Reset captcha on error
+            captchaRef.current?.resetCaptcha();
+            setCaptchaToken(null);
         }
     }
     
@@ -99,6 +137,23 @@ export default function ContactForm() {
                 {...register("message")} 
               />
               {errors.message && <p className="text-red-500 text-xs mt-1">{errors.message.message}</p>}
+            </div>
+
+            {/* hCaptcha */}
+            <div className="space-y-2">
+              <Label className="text-sm lg:text-base 2xl:text-lg font-medium">
+                Verification <span className="text-red-500">*</span>
+              </Label>
+              <div className="flex justify-center sm:justify-start">
+                <HCaptcha
+                  ref={captchaRef}
+                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY!}
+                  onVerify={onCaptchaVerify}
+                  onExpire={onCaptchaExpire}
+                  onError={onCaptchaError}
+                />
+              </div>
+              {captchaError && <p className="text-red-500 text-xs mt-1">{captchaError}</p>}
             </div>
           </CardContent>
           <CardFooter className="flex justify-center pb-6">

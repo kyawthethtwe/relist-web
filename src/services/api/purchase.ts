@@ -18,10 +18,11 @@ export interface Transaction {
   items: TransactionItem[];
   totalAmount: number;
   totalCommission: number;
-  status: 'pending' | 'paid' | 'shipping' | 'completed' | 'cancelled' | 'refunded';
+  status: 'pending' | 'paid' | 'shipping' | 'completed' | 'cancelled' | 'refunded' | 'expired';
   cancellationReason?: string;
   paymentIntentId?: string;
   shippingInstructions?: ShippingInstructions;
+  expiresAt?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -44,7 +45,7 @@ export interface TransactionItem {
   quantity: number;
   price: number;
   commission: number;
-  status: string;
+  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'expired';
 }
 
 export interface TransactionListResponse {
@@ -80,12 +81,6 @@ export async function getPurchases(params: TransactionQueryParams): Promise<Tran
 // Get my sales (as seller)
 export async function getMySales(params?: TransactionQueryParams): Promise<TransactionListResponse> {
   const response = await axiosInstance.get('/transaction/my-sales', { params });
-  return response.data;
-}
-
-// Get single transaction details
-export async function getTransaction(id: string): Promise<Transaction> {
-  const response = await axiosInstance.get(`/transaction/${id}`);
   return response.data;
 }
 

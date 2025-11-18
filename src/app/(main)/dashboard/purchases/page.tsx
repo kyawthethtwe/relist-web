@@ -21,6 +21,7 @@ const getStatusBadge = (status: string) => {
     paid: { bg: "bg-blue-500", text: "text-white" },
     shipping: { bg: "bg-purple-500", text: "text-white" },
     refunded: { bg: "bg-gray-500", text: "text-white" },
+    expired: { bg: "bg-orange-500", text: "text-white" },
   }
 
   const config = statusConfig[status as keyof typeof statusConfig] || { bg: "bg-gray-500", text: "text-white" }

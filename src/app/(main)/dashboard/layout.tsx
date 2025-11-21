@@ -26,6 +26,13 @@ const tabs = [
     description: "Track your purchases",
   },
   {
+    value: "sales",
+    label: "Sales",
+    href: "/dashboard/sales",
+    icon: ShoppingCart,
+    description: "Track your sales",
+  },
+  {
     value: "wishlist",
     label: "Wishlist",
     href: "/dashboard/wishlist",
@@ -38,7 +45,7 @@ const tabs = [
     href: "/dashboard/settings",
     icon: Settings,
     description: "Update your account preferences",
-  },
+  }
 ];
 
 export default function DashboardLayout({

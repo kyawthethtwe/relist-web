@@ -1,16 +1,18 @@
 "use client"
 
 import RenderPagination from "@/components/pagination"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDate } from "@/lib/utils"
-import { useGetPurchases } from "@/services/queries/usePurchasesQuery"
+import { useCancelTransaction, useGetPurchases } from "@/services/queries/usePurchasesQuery"
 import { Download, Filter, RotateCcw, Search, X } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
+// import { toast } from "sonner"
 
 // Helper function to get status badge styling
 const getStatusBadge = (status: string) => {
@@ -25,7 +27,7 @@ const getStatusBadge = (status: string) => {
   }
 
   const config = statusConfig[status as keyof typeof statusConfig] || { bg: "bg-gray-500", text: "text-white" }
-  
+
   return (
     <span className={`px-2 py-1 text-xs font-semibold rounded-full ${config.bg} ${config.text}`}>
       {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -39,14 +41,14 @@ export default function Page() {
   const [searchQuery, setSearchQuery] = useState("")
   const limit = 10
 
-  const { data: purchases, isLoading, error } = useGetPurchases({
+  const { data: purchases, isLoading, error, refetch } = useGetPurchases({
     page: currentPage,
     limit,
     status: statusFilter === "all" ? undefined : statusFilter,
   })
 
   // Filter by search query (client-side)
-  const filteredPurchases = purchases?.data?.filter((purchase) => 
+  const filteredPurchases = purchases?.data?.filter((purchase) =>
     purchase.id.toLowerCase().includes(searchQuery.toLowerCase())
   ) || []
 
@@ -152,8 +154,8 @@ export default function Page() {
           </Select>
 
           {/* Clear Filters Button */}
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={handleClearFilters}
             className="w-full md:w-auto"
           >
@@ -192,13 +194,13 @@ export default function Page() {
                   <TableCell>{getStatusBadge(purchase.status)}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm">
-                        View Details
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/dashboard/purchases/${purchase.id}`}>
+                          View Details
+                        </Link>
                       </Button>
                       {purchase.status === "pending" && (
-                        <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
-                          <X className="h-4 w-4" />
-                        </Button>
+                        <CancelOrderButton transactionId={purchase.id} onCancelSuccess={() => refetch()} />
                       )}
                       {(purchase.status === "completed" || purchase.status === "paid") && (
                         <>
@@ -257,15 +259,16 @@ export default function Page() {
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Button variant="outline" size="sm" className="w-full">
-                      View Details
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href={`/dashboard/purchases/${purchase.id}`}>
+                        View Details
+                      </Link>
                     </Button>
                     <div className="flex gap-2">
                       {purchase.status === "pending" && (
-                        <Button variant="outline" size="sm" className="flex-1 text-red-600">
-                          <X className="h-4 w-4 mr-1" />
-                          Cancel
-                        </Button>
+                        <div className="flex-1">
+                          <CancelOrderButton transactionId={purchase.id} onCancelSuccess={() => refetch()} fullWidth />
+                        </div>
                       )}
                       {(purchase.status === "completed" || purchase.status === "paid") && (
                         <>
@@ -301,6 +304,58 @@ export default function Page() {
         </div>
       )}
     </div>
+  )
+}
+
+function CancelOrderButton({ transactionId, onCancelSuccess, fullWidth = false }: { transactionId: string, onCancelSuccess: () => void, fullWidth?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const cancelMutation = useCancelTransaction(transactionId, "Buyer cancelled")
+
+  const handleCancel = async () => {
+    try {
+      await cancelMutation.mutateAsync()
+      setOpen(false)
+      onCancelSuccess()
+    } catch (error) {
+      // Error is handled by the mutation hook (toast)
+      console.error("Failed to cancel order:", error)
+    }
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialogTrigger asChild>
+        <Button
+          variant={fullWidth ? "outline" : "ghost"}
+          size="sm"
+          className={`${fullWidth ? "w-full text-red-600 border-red-200 hover:bg-red-50" : "text-red-600 hover:text-red-700 hover:bg-red-50"}`}
+        >
+          <X className={`h-4 w-4 ${fullWidth ? "mr-1" : ""}`} />
+          {fullWidth && "Cancel"}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel Order?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Are you sure you want to cancel this order? This action cannot be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>No, Keep Order</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={(e) => {
+              e.preventDefault()
+              handleCancel()
+            }}
+            className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            disabled={cancelMutation.isPending}
+          >
+            {cancelMutation.isPending ? "Cancelling..." : "Yes, Cancel Order"}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 

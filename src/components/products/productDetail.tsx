@@ -14,10 +14,13 @@ import { Heart, Minus, Plus, ShoppingCart } from "lucide-react"
 import { toast } from "sonner"
 import { Loading } from "../theme/Loading"
 const fallbackImages = ["/retro.jpg"]
-const ProductDetail = ({productId} : {productId : string}) => {
+import { useRouter } from "next/navigation"
+const ProductDetail = ({ productId }: { productId: string }) => {
+  const router = useRouter()
   // const [showAR, setShowAR] = React.useState(false)
   const [quantity, setQuantity] = React.useState(1)
   const addItem = useCartStore((state) => state.addItem)
+  const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem)
   const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite()
   const {
     data: product,
@@ -34,7 +37,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
   const productPrice = Number(product?.price ?? 0)
   const handleAddToCart = () => {
     if (quantity <= 0 || !product) return;
-    
+
     addItem({
       id: product.id,
       title: product.title,
@@ -47,10 +50,10 @@ const ProductDetail = ({productId} : {productId : string}) => {
   };
 
   const handleToggleWishlist = () => {
-      if (!product) return;
-      toggleFavoriteMutation(product.id);
+    if (!product) return;
+    toggleFavoriteMutation(product.id);
   }
-  
+
   if (isLoading) {
     return <Loading />
   }
@@ -60,35 +63,35 @@ const ProductDetail = ({productId} : {productId : string}) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
       {/* AR */}
-      <div className=""> 
-          <Swiper
-            modules={[Navigation, Pagination]}
-            spaceBetween={10}
-            slidesPerView={1}
-            navigation
-            pagination={{ clickable: true }}
-            className="rounded-lg overflow-hidden h-[500px]"
-          >
-            {productImages.map((image: string, index: number) => (
-              <SwiperSlide key={index}>
-                <Image
-                  src={image}
-                  alt={product?.title ?? "Product Image"}
-                  fill
-                  priority
-                  sizes="100%"
-                  className="object-cover w-full object-center "
-                />
-              </SwiperSlide>
-            ))}
-          </Swiper>
+      <div className="">
+        <Swiper
+          modules={[Navigation, Pagination]}
+          spaceBetween={10}
+          slidesPerView={1}
+          navigation
+          pagination={{ clickable: true }}
+          className="rounded-lg overflow-hidden h-[500px]"
+        >
+          {productImages.map((image: string, index: number) => (
+            <SwiperSlide key={index}>
+              <Image
+                src={image}
+                alt={product?.title ?? "Product Image"}
+                fill
+                priority
+                sizes="100%"
+                className="object-cover w-full object-center "
+              />
+            </SwiperSlide>
+          ))}
+        </Swiper>
         {/* <Button className="mt-4 w-full" onClick={() => setShowAR(!showAR)}>
           {showAR ? "View Images" : "View in AR"}
         </Button> */}
       </div>
       <div>
         <h1 className="text-3xl font-bold mb-4">{product?.title}</h1>
-  <p className="text-2xl font-semibold text-primary mb-4">${productPrice.toFixed(2)}</p>
+        <p className="text-2xl font-semibold text-primary mb-4">${productPrice.toFixed(2)}</p>
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-2">Description</h2>
           <p className="text-gray-600">{product?.description}</p>
@@ -98,14 +101,14 @@ const ProductDetail = ({productId} : {productId : string}) => {
           {/* <p className="text-gray-600">{product?.seller.name}</p>
           <p className="text-gray-600">{product?.seller.rating} ⭐️</p> */}
           <p className="text-gray-600">Seller Name</p>
-            <p className="text-gray-600">Rating ⭐️</p>
+          <p className="text-gray-600">Rating ⭐️</p>
         </div>
         <div className=" border-primary-light2 border rounded-lg h-12 max-lg:h-10 flex justify-between items-center mt-2">
           {/* Minus Button */}
           <button
             className=" w-16 h-full flex justify-center items-center disabled:opacity-40"
             disabled={quantity <= 1}
-            onClick={() => setQuantity((prev) => prev - 1) }
+            onClick={() => setQuantity((prev) => prev - 1)}
           >
             <Minus className=" w-6 h-6" />
           </button>
@@ -145,19 +148,26 @@ const ProductDetail = ({productId} : {productId : string}) => {
           <button
             className=" bg-primary  w-full rounded-lg h-12 max-lg:h-10 text-white disabled:opacity-40  hover:bg-primary-light2 disabled:cursor-not-allowed"
             onClick={() => {
-              if (quantity === 0) {
-                return;
-              }
+              if (quantity <= 0 || !product) return;
+
+              setInstantBuyItem({
+                id: product.id,
+                title: product.title,
+                price: productPrice,
+                image: primaryImage,
+                quantity: quantity,
+              });
+              router.push("/checkout");
             }}
             disabled={quantity === 0}
           >
-          Buy
+            Buy Now
           </button>
           {/* add to cart button */}
           <button
             className=" border border-primary text-primary  w-full rounded-lg h-12 max-lg:h-10 flex justify-center gap-4 max-md:gap-2  max-375:text-xs max-md:text-sm items-center disabled:opacity-40 disabled:cursor-not-allowed disabled:text-[#707070] disabled:border-[#707070]"
             onClick={handleAddToCart}
-            disabled={quantity === 0 }
+            disabled={quantity === 0}
           >
             <ShoppingCart className=" max-md:w-5 max-md:h-5 w-6 h-6" />
             add to cart
@@ -174,7 +184,7 @@ const ProductDetail = ({productId} : {productId : string}) => {
                 {
                   "fill-primary  ": product?.isFavorited,
                 }
-               
+
               )}
             />
             {product?.isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}

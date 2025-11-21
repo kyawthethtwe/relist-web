@@ -11,17 +11,20 @@ interface CartItem {
 
 interface CartStore {
   items: CartItem[];
+  instantBuyItem: CartItem | null;
   addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   clearCart: () => void;
   getTotal: () => number;
+  setInstantBuyItem: (item: CartItem | null) => void;
 }
 
 export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
+      instantBuyItem: null,
       // add item to cart
       addItem: (item) =>
         set((state) => {
@@ -71,6 +74,7 @@ export const useCartStore = create<CartStore>()(
           0
         );
       },
+      setInstantBuyItem: (item) => set({ instantBuyItem: item }),
     }),
     {
       name: "cart-storage", // name of the storage

@@ -26,8 +26,8 @@ export default function LoginPage() {
 
   async function onSubmit(data: LoginFormData) {
     try {
-      
-      await mutateAsync({email: data.email, password: data.password})
+
+      await mutateAsync({ email: data.email, password: data.password })
       console.log("Login data:", data)
       // Redirect to dashboard or home page
       router.push("/")
@@ -138,7 +138,7 @@ export default function LoginPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <Button  className="w-full h-11 text-sm" disabled={isPending}>
+        <Button className="w-full h-11 text-sm" disabled={isPending}>
           <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
             <path
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -159,7 +159,7 @@ export default function LoginPage() {
           </svg>
           Google
         </Button>
-        <Button  className="w-full h-11 text-sm" disabled={isPending}>
+        <Button className="w-full h-11 text-sm" disabled={isPending}>
           <svg className="mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
           </svg>

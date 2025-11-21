@@ -30,9 +30,16 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null)
   const [transactionId, setTransactionId] = useState<string | null>(null)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
-  
-  const { items, getTotal, clearCart } = useCartStore()
+
+  const { items: cartItems, instantBuyItem, getTotal: getCartTotal, clearCart, setInstantBuyItem } = useCartStore()
   const router = useRouter()
+
+  // Use instant buy item if available, otherwise use cart items
+  const items = instantBuyItem ? [instantBuyItem] : cartItems
+  const getTotal = () => instantBuyItem ? instantBuyItem.price * instantBuyItem.quantity : getCartTotal()
+
+  // Clear instant buy item when leaving or on success
+  // We'll handle this in useEffect or success handler
 
   // React Query mutations
   const createTransactionMutation = useCreateTransaction()
@@ -88,7 +95,11 @@ function CheckoutPage() {
   }
 
   const handlePaymentSuccess = () => {
-    clearCart()
+    if (instantBuyItem) {
+      setInstantBuyItem(null)
+    } else {
+      clearCart()
+    }
     router.push(`/order-confirmation/${transactionId}`)
   }
 
@@ -286,8 +297,8 @@ function CheckoutPage() {
           {/* Step 2: Payment */}
           {step === 'payment' && clientSecret && (
             <div>
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setStep('shipping')}
                 className="mb-6"
               >

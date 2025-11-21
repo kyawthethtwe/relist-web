@@ -8,8 +8,9 @@ import {
   updateTransactionDetails,
   cancelTransaction
 } from "../api/purchase";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { TransactionQueryParams } from "../api/purchase";
+import { toast } from "sonner";
 
 export function useGetPurchases(params: TransactionQueryParams) {
   return useQuery({
@@ -58,17 +59,40 @@ export function useGetTransactionDetails(
 }
 
 export function useUpdateTransactionDetails(transactionId: string) {
-  return useQuery({
-    queryKey: ["updateTransaction", transactionId],
-    queryFn: () => updateTransactionDetails(transactionId, {}),
-    enabled: !!transactionId,
-  });
+  // return useQuery({
+  //   queryKey: ["updateTransaction", transactionId],
+  //   queryFn: () => updateTransactionDetails(transactionId, {}),
+  //   enabled: !!transactionId,
+  // });
+  return useMutation({
+    mutationFn: () => updateTransactionDetails(transactionId, {}),
+
+    onSuccess: () => {
+      toast.success("Transaction updated successfully!");
+    },
+    onError: (error) => {
+      console.error("Error updating transaction:", error);
+      toast.error("Failed to update transaction. Please try again.");
+    }
+  })
 }
 
 export function useCancelTransaction(transactionId: string, reason: string) {
-  return useQuery({
-    queryKey: ["cancelTransaction", transactionId],
-    queryFn: () => cancelTransaction(transactionId, reason),
-    enabled: !!transactionId,
-  });
+  // return useQuery({
+  //   queryKey: ["cancelTransaction", transactionId],
+  //   queryFn: () => cancelTransaction(transactionId, reason),
+  //   enabled: !!transactionId,
+  // });
+  return useMutation({
+    mutationFn: () => cancelTransaction(transactionId, reason),
+
+    onSuccess: () => {
+      toast.success("Transaction cancelled successfully!");
+    },
+
+    onError: (error) => {
+      console.error("Error cancelling transaction:", error);
+      toast.error("Failed to cancel transaction. Please try again.");
+    }
+  })
 }

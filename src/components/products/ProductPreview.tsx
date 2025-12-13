@@ -1,14 +1,22 @@
 "use client"
 
-import { motion } from "framer-motion"
-import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
-import { MapPin, Calendar, Tag, Box } from "lucide-react"
 import type { CreateProductFormData } from "@/lib/product-schema"
+import { motion } from "framer-motion"
+import { Box, Calendar, MapPin, Tag } from "lucide-react"
+import Image from "next/image"
 
 interface ProductPreviewProps {
   data: Partial<CreateProductFormData>
 }
+
+const formatLabel = (value?: string) =>
+  value
+    ? value
+        .split("_")
+        .map((segment) => segment.charAt(0).toUpperCase() + segment.slice(1))
+        .join(" ")
+    : undefined
 
 export default function ProductPreview({ data }: ProductPreviewProps) {
   const {
@@ -90,7 +98,7 @@ export default function ProductPreview({ data }: ProductPreviewProps) {
           {condition && (
             <div className="flex items-center space-x-2">
               <Tag className="h-4 w-4 text-gray-400" />
-              <span className="text-sm">Condition: {condition}</span>
+              <span className="text-sm">Condition: {formatLabel(condition)}</span>
             </div>
           )}
 

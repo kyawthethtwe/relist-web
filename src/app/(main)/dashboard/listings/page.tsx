@@ -3,13 +3,13 @@ import { Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
 import ListingCard from "@/components/listings/ListingCard"
-import { useGetListings } from "@/services/queries/listingQueries"
-
+// import { useGetListings } from "@/services/queries/listingQueries"
+import { useGetUserProducts, useDeleteProduct } from "@/services/queries/productQueries"
 export default function ListingsPage() {
   const router = useRouter()
-  const{ data, isLoading, error } = useGetListings()
-
-
+  // const{ data, isLoading, error } = useGetListings()
+  const{ data, isLoading, error } = useGetUserProducts()
+  const { mutateAsync: deleteProductMutate } = useDeleteProduct()
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -41,7 +41,13 @@ export default function ListingsPage() {
         {data?.map((listing) => (
           <ListingCard
             key={listing.id}
-            listing={listing}
+            listing={{
+              id: listing.id,
+              title: listing.title,
+              price: listing.price,
+              image: listing.images?.[0].url || "/placeholder.svg",
+              status: listing.status,
+            }}
             actions={
               <div className="flex gap-2">
                 <Button
@@ -55,7 +61,7 @@ export default function ListingsPage() {
                   size="sm"
                   variant="destructive"
                   onClick={() => {
-                    // Handle delete
+                    deleteProductMutate(listing.id)
                   }}
                 >
                   Delete

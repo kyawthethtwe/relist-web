@@ -1,41 +1,48 @@
 "use client"
-import React from "react"
 import Image from "next/image"
-import { Swiper, SwiperSlide } from "swiper/react"
-import { Navigation, Pagination } from "swiper/modules"
+import React from "react"
 import "swiper/css"
 import "swiper/css/navigation"
 import "swiper/css/pagination"
+import { Navigation, Pagination } from "swiper/modules"
+import { Swiper, SwiperSlide } from "swiper/react"
 // import { Button } from "@/components/ui/button"
-import { Heart, Minus, Plus, ShoppingCart } from "lucide-react";
-import { useSingleProduct } from "@/services/queries/productQueries"
 import { cn } from "@/lib/utils"
+import { useGetSingleProduct, useToggleFavorite } from "@/services/queries/productQueries"
 import { useCartStore } from "@/services/stores/cart"
-import { useWishlistStore } from "@/services/stores/wishlist"
+import { Heart, Minus, Plus, ShoppingCart } from "lucide-react"
 import { toast } from "sonner"
 import { Loading } from "../theme/Loading"
-const images = ["/retro.jpg", "/retro.jpg", "/retro.jpg", "/retro.jpg"]
-const ProductDetail = ({productId} : {productId : string}) => {
+const fallbackImages = ["/retro.jpg"]
+import { useRouter } from "next/navigation"
+const ProductDetail = ({ productId }: { productId: string }) => {
+  const router = useRouter()
   // const [showAR, setShowAR] = React.useState(false)
   const [quantity, setQuantity] = React.useState(1)
-  const Id = parseInt(productId)
   const addItem = useCartStore((state) => state.addItem)
-  const wishlist = useWishlistStore((state) => state.wishlist)
-  const addToWishlist = useWishlistStore((state) => state.addWishlist)
-  const removeFromWishlist = useWishlistStore((state) => state.removeWishlist)
-  const isWishlisted = (id: number) => wishlist.some((item) => item.id === id)
+  const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem)
+  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite()
   const {
     data: product,
     isLoading,
-  } = useSingleProduct(Id)
+  } = useGetSingleProduct(productId)
+  console.log("product detail ==> ", product)
+  const productImages = React.useMemo(() => {
+    if (product?.images && product.images.length > 0) {
+      return product.images.map((img) => img.url)
+    }
+    return fallbackImages
+  }, [product])
+  const primaryImage = product?.images?.[0]?.url ?? fallbackImages[0]
+  const productPrice = Number(product?.price ?? 0)
   const handleAddToCart = () => {
     if (quantity <= 0 || !product) return;
-    
+
     addItem({
       id: product.id,
       title: product.title,
-      price: product.price,
-      image: product.image,
+      price: productPrice,
+      image: primaryImage,
       quantity: quantity,
     });
     toast.success("Product added to cart 🛒");
@@ -43,22 +50,10 @@ const ProductDetail = ({productId} : {productId : string}) => {
   };
 
   const handleToggleWishlist = () => {
-      if (!product) return;
-
-      if (isWishlisted(product.id)) {
-        removeFromWishlist(product.id);
-        toast.info("Product removed from wishlist");
-      } else {
-        addToWishlist({
-          id: product.id,
-          title: product.title,
-          price: product.price,
-          image: product.image,
-        });
-        toast.success("Product added to wishlist");
-      }
+    if (!product) return;
+    toggleFavoriteMutation(product.id);
   }
-  
+
   if (isLoading) {
     return <Loading />
   }
@@ -68,35 +63,35 @@ const ProductDetail = ({productId} : {productId : string}) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
       {/* AR */}
-      <div className=""> 
-          <Swiper
-            modules={[Navigation, Pagination]}
-            spaceBetween={10}
-            slidesPerView={1}
-            navigation
-            pagination={{ clickable: true }}
-            className="rounded-lg overflow-hidden h-[500px]"
-          >
-            {images.map((image: string, index: number) => (
-              <SwiperSlide key={index}>
-                <Image
-                  src={image}
-                  alt={product?.title ?? "Product Image"}
-                  fill
-                  priority
-                  sizes="100%"
-                  className="object-cover w-full object-center "
-                />
-              </SwiperSlide>
-            ))}
-          </Swiper>
+      <div className="">
+        <Swiper
+          modules={[Navigation, Pagination]}
+          spaceBetween={10}
+          slidesPerView={1}
+          navigation
+          pagination={{ clickable: true }}
+          className="rounded-lg overflow-hidden h-[500px]"
+        >
+          {productImages.map((image: string, index: number) => (
+            <SwiperSlide key={index}>
+              <Image
+                src={image}
+                alt={product?.title ?? "Product Image"}
+                fill
+                priority
+                sizes="100%"
+                className="object-cover w-full object-center "
+              />
+            </SwiperSlide>
+          ))}
+        </Swiper>
         {/* <Button className="mt-4 w-full" onClick={() => setShowAR(!showAR)}>
           {showAR ? "View Images" : "View in AR"}
         </Button> */}
       </div>
       <div>
         <h1 className="text-3xl font-bold mb-4">{product?.title}</h1>
-        <p className="text-2xl font-semibold text-primary mb-4">${product?.price.toFixed(2)}</p>
+        <p className="text-2xl font-semibold text-primary mb-4">${productPrice.toFixed(2)}</p>
         <div className="mb-6">
           <h2 className="text-xl font-semibold mb-2">Description</h2>
           <p className="text-gray-600">{product?.description}</p>
@@ -106,14 +101,14 @@ const ProductDetail = ({productId} : {productId : string}) => {
           {/* <p className="text-gray-600">{product?.seller.name}</p>
           <p className="text-gray-600">{product?.seller.rating} ⭐️</p> */}
           <p className="text-gray-600">Seller Name</p>
-            <p className="text-gray-600">Rating ⭐️</p>
+          <p className="text-gray-600">Rating ⭐️</p>
         </div>
         <div className=" border-primary-light2 border rounded-lg h-12 max-lg:h-10 flex justify-between items-center mt-2">
           {/* Minus Button */}
           <button
             className=" w-16 h-full flex justify-center items-center disabled:opacity-40"
             disabled={quantity <= 1}
-            onClick={() => setQuantity((prev) => prev - 1) }
+            onClick={() => setQuantity((prev) => prev - 1)}
           >
             <Minus className=" w-6 h-6" />
           </button>
@@ -153,19 +148,26 @@ const ProductDetail = ({productId} : {productId : string}) => {
           <button
             className=" bg-primary  w-full rounded-lg h-12 max-lg:h-10 text-white disabled:opacity-40  hover:bg-primary-light2 disabled:cursor-not-allowed"
             onClick={() => {
-              if (quantity === 0) {
-                return;
-              }
+              if (quantity <= 0 || !product) return;
+
+              setInstantBuyItem({
+                id: product.id,
+                title: product.title,
+                price: productPrice,
+                image: primaryImage,
+                quantity: quantity,
+              });
+              router.push("/checkout");
             }}
             disabled={quantity === 0}
           >
-          Buy
+            Buy Now
           </button>
           {/* add to cart button */}
           <button
             className=" border border-primary text-primary  w-full rounded-lg h-12 max-lg:h-10 flex justify-center gap-4 max-md:gap-2  max-375:text-xs max-md:text-sm items-center disabled:opacity-40 disabled:cursor-not-allowed disabled:text-[#707070] disabled:border-[#707070]"
             onClick={handleAddToCart}
-            disabled={quantity === 0 }
+            disabled={quantity === 0}
           >
             <ShoppingCart className=" max-md:w-5 max-md:h-5 w-6 h-6" />
             add to cart
@@ -173,18 +175,19 @@ const ProductDetail = ({productId} : {productId : string}) => {
           <button
             className=" border border-primary text-primary  w-full rounded-lg h-12 max-lg:h-10 flex justify-center gap-4  max-lg:gap-2 max-lg:text-sm max-375:text-xs max-375:gap-1 items-center"
             onClick={handleToggleWishlist}
+            disabled={isPending}
           >
             <Heart
               className={cn(
                 " w-6 h-6 max-lg:w-5 max-lg:h-5  text-primary",
                 "",
                 {
-                  "fill-primary  ": product && isWishlisted(product.id),
+                  "fill-primary  ": product?.isFavorited,
                 }
-               
+
               )}
             />
-            {product && isWishlisted(product.id) ? "Remove from Wishlist" : "Add to Wishlist"}
+            {product?.isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
           </button>
         </div>
       </div>

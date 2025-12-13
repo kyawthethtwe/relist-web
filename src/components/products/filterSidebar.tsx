@@ -6,7 +6,7 @@ import { X } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
-
+import { useGetCategories } from "@/services/queries/categoryQueries"
 interface FilterSidebarProps {
   initialCategory?: string;
   initialQuery?: string;
@@ -15,12 +15,12 @@ interface FilterSidebarProps {
   className?: string;
 }
 
-const categories = [
-  { id: "clothing", name: "Clothing" },
-  { id: "electronics", name: "Electronics" },
-  { id: "furniture", name: "Furniture" },
-  { id: "books", name: "Books" },
-]
+// const categories = [
+//   { id: "clothing", name: "Clothing" },
+//   { id: "electronics", name: "Electronics" },
+//   { id: "furniture", name: "Furniture" },
+//   { id: "books", name: "Books" },
+// ]
 
 const FilterSidebar: React.FC<FilterSidebarProps> = ({ 
   initialCategory, 
@@ -34,7 +34,9 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
   const [priceRange, setPriceRange] = useState([0, 1000])
   const [isMobile, setIsMobile] = useState(false)
   const [mounted, setMounted] = useState(false)
-  
+
+  const { data: categories, isLoading } = useGetCategories()
+
   // Check if we're on the client-side and handle mobile detection
   useEffect(() => {
     setMounted(true)
@@ -121,6 +123,17 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
       : `${mobileClasses} ${isOpen ? mobileOpenClasses : mobileClosedClasses}`
   } ${className}`
 
+  if (isLoading) {
+    return (
+      <aside className={`${baseClasses} ${desktopClasses} ${className}`}>
+        <div className="animate-pulse">
+          <div className="h-6 bg-gray-200 rounded mb-4"></div>
+          <div className="h-32 bg-gray-200 rounded mb-4"></div>
+          <div className="h-48 bg-gray-200 rounded mb-4"></div>
+        </div>
+      </aside>
+    )
+  }
   // If we're server-side rendering or not mounted yet, return a basic placeholder
   if (!mounted) {
     return (
@@ -189,7 +202,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           </div>
           <div className="mb-6">
             <h3 className="text-lg 2xl:text-xl font-medium mb-2">Categories</h3>
-            {categories.map((category) => (
+            {categories?.map((category) => (
               <div key={category.id} className="flex items-center mb-2">
                 <Controller
                   name="categories"

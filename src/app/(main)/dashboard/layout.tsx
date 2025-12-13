@@ -19,11 +19,18 @@ const tabs = [
     description: "Manage your product listings",
   },
   {
-    value: "orders",
-    label: "Orders",
-    href: "/dashboard/orders",
+    value: "purchases",
+    label: "Purchases",
+    href: "/dashboard/purchases",
     icon: ShoppingCart,
-    description: "Track your orders and purchases",
+    description: "Track your purchases",
+  },
+  {
+    value: "sales",
+    label: "Sales",
+    href: "/dashboard/sales",
+    icon: ShoppingCart,
+    description: "Track your sales",
   },
   {
     value: "wishlist",
@@ -38,7 +45,7 @@ const tabs = [
     href: "/dashboard/settings",
     icon: Settings,
     description: "Update your account preferences",
-  },
+  }
 ];
 
 export default function DashboardLayout({
@@ -48,7 +55,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const currentTab = pathname.split("/")[2] || "listings";
-
+  // Fetch user profile once for the entire dashboard
   return (
     <MainPadding className="py-6 ">
       <div className="flex flex-col space-y-6">

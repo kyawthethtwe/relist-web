@@ -1,7 +1,7 @@
-import { useMemo } from "react";
 import { Button, ButtonProps, buttonVariants } from "@/components/ui/button";
-import * as React from "react";
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import * as React from "react";
+import { useMemo } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -114,7 +114,7 @@ export {
   PaginationItem,
   PaginationLink,
   PaginationNext,
-  PaginationPrevious,
+  PaginationPrevious
 };
 
 type PaginationProps = {
@@ -187,29 +187,29 @@ const RenderPagination: React.FC<PaginationProps> = ({
         {prevPage && (
           <PaginationItem>
             <Button
-              //   variant="ghost"
-              className="h-10 rounded-lg border border-highlight  w-24 font-light text-lg text-highlight bg-white hover:bg-highlight-light hover:text-white"
+              className="h-10 rounded-lg border border-gray-300 w-auto px-4 font-medium text-sm text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
               onClick={prevPage}
               disabled={currentPage === 1}
             >
-              <span className="md:block hidden">previous</span>
-              <ChevronLeft className="h-4 w-4 max-md:block hidden" />
+              <ChevronLeft className="h-4 w-4 mr-1" />
+              <span className="md:inline hidden">Previous</span>
             </Button>
           </PaginationItem>
         )}
         {itemList.map((item, index) => (
           <PaginationItem key={index}>
             <Button
-              //   variant={currentPage === item ? "outline" : "ghost"}
               className={cn(
-                " w-10 h-10 rounded-lg border border-highlight font-light text-lg text-highlight px-0 py-0 bg-white hover:bg-highlight-light hover:text-white",
+                "w-10 h-10 rounded-lg border font-medium text-sm px-0 py-0 transition-all shadow-sm",
                 {
-                  "bg-highlight text-white": currentPage === item,
+                  "bg-primary text-white border-primary hover:bg-primary/90": currentPage === item,
+                  "bg-white text-gray-700 border-gray-300 hover:bg-gray-50 hover:border-gray-400": currentPage !== item,
                 }
               )}
               onClick={() => typeof item === "number" && onPageChange(item)}
+              disabled={item === "..."}
             >
-              {item === "..." ? <PaginationEllipsis /> : item}
+              {item === "..." ? <MoreHorizontal className="h-4 w-4 text-gray-400" /> : item}
             </Button>
           </PaginationItem>
         ))}
@@ -217,15 +217,12 @@ const RenderPagination: React.FC<PaginationProps> = ({
         {nextPage && (
           <PaginationItem>
             <Button
-              //   variant="ghost"
-              className={cn(
-                " h-10 rounded-lg border border-highlight  w-24 font-light text-lg text-highlight bg-white hover:bg-highlight-light hover:text-white"
-              )}
+              className="h-10 rounded-lg border border-gray-300 w-auto px-4 font-medium text-sm text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
               onClick={nextPage}
               disabled={currentPage === totalPages}
             >
-              <span className="md:block hidden">next</span>
-              <ChevronRight className="h-4 w-4  max-md:block hidden" />
+              <span className="md:inline hidden">Next</span>
+              <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </PaginationItem>
         )}

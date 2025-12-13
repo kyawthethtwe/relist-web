@@ -31,9 +31,9 @@ const itemVariants = {
 const FeaturedProducts: React.FC = () => {
   const router = useRouter()
   const { data, isLoading, error } = useGetProducts()
-  
-  // Take just the first 3 products for the featured section
-  const featuredProducts = data?.slice(0, 4) || []
+  console.log("Featured Products data:", data)
+  // Take just the first 4 products for the featured section
+  const featuredProducts = data?.products?.slice(0, 4) || []
 
   if (isLoading) {
     return (

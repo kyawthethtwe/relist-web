@@ -1,14 +1,14 @@
 import type React from "react"
 import Image from "next/image"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
-
+import { ProductStatus } from "@/types/IProduct"
 interface ListingProps {
   listing: {
     id: string
     title: string
     price: number
-    image: string
-    status: "active" | "sold" | "draft"
+    image?: string 
+    status: ProductStatus
   }
   actions?: React.ReactNode
 }
@@ -30,7 +30,7 @@ export default function ListingCard({ listing, actions }: ListingProps) {
               px-2 py-1 text-xs font-semibold rounded-full
               ${listing.status === "active" ? "bg-green-500 text-white" : ""}
               ${listing.status === "sold" ? "bg-gray-500 text-white" : ""}
-              ${listing.status === "draft" ? "bg-yellow-500 text-white" : ""}
+              ${listing.status === "hidden" ? "bg-yellow-500 text-white" : ""}
             `}
             >
               {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
-export const productConditionEnum = z.enum(["New", "Like New", "Good", "Fair"])
-export const productStatusEnum = z.enum(["Available", "Sold", "Reserved", "Draft"])
+export const productConditionEnum = z.enum(["new", "like_new", "good", "fair", "poor"])
+export const productStatusEnum = z.enum(["active", "sold", "hidden", "pending_review", "reserved", "expired"])
 
 export const createProductSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(100, "Title must be less than 100 characters"),
@@ -13,6 +13,11 @@ export const createProductSchema = z.object({
     .number()
     .min(0, "Price must be greater than or equal to 0")
     .multipleOf(0.01, "Price must have at most 2 decimal places"),
+  quantity: z
+    .number()
+    .min(1, "Quantity must be at least 1")
+    .int("Quantity must be a whole number")
+    .default(1),
   condition: productConditionEnum,
   status: productStatusEnum.optional(),
   attributes: z
@@ -50,12 +55,3 @@ export const createProductSchema = z.object({
 })
 
 export type CreateProductFormData = z.infer<typeof createProductSchema>
-
-export const categories = [
-  { id: "1", name: "Electronics", subcategories: ["Smartphones", "Laptops", "Cameras", "Audio"] },
-  { id: "2", name: "Clothing", subcategories: ["Men's", "Women's", "Kids", "Accessories"] },
-  { id: "3", name: "Furniture", subcategories: ["Living Room", "Bedroom", "Office", "Outdoor"] },
-  { id: "4", name: "Books", subcategories: ["Fiction", "Non-Fiction", "Textbooks", "Comics"] },
-  { id: "5", name: "Sports", subcategories: ["Fitness", "Outdoor", "Team Sports", "Water Sports"] },
-  { id: "6", name: "Collectibles", subcategories: ["Art", "Antiques", "Coins", "Stamps"] },
-]

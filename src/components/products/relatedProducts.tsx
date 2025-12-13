@@ -2,14 +2,14 @@
 import "swiper/css"
 import "swiper/css/navigation"
 import ProductCard from "./product-card"
-import { useGetRelaledProducts } from "@/services/queries/productQueries"
+import { useGetRelatedProducts } from "@/services/queries/productQueries"
 // { productId }: { productId: string }
 const RelatedProducts = () => {
   const {
     data: relatedProducts,
     isLoading,
     error,
-  } = useGetRelaledProducts()
+  } = useGetRelatedProducts()
 
   if (isLoading) return <div>Loading related products...</div>
   if (error) return <div>Error loading related products: {(error as Error).message}</div>

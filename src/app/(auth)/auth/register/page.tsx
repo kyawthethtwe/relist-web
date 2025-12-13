@@ -10,13 +10,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
 import { useForm } from "react-hook-form"
-
+import { useRegister } from "@/services/queries/authQueries"
 export default function RegisterPage() {
-  const [isLoading, setIsLoading] = useState(false)
   const router = useRouter()
-
+  const { mutateAsync, isPending } = useRegister()
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -30,20 +28,11 @@ export default function RegisterPage() {
 
   async function onSubmit(data: RegisterFormData) {
     try {
-      setIsLoading(true)
-      // make an API call here
-      console.log("Register data:", data)
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500))
-
-      // Redirect to login page or dashboard
-      router.push("/auth/login")
+      await mutateAsync({ name: data.name, email: data.email, password: data.password })
+      router.push("/")
     } catch (error) {
+      // Error toast handled within the mutation hook
       console.error("Registration error:", error)
-      // Handle error (show toast, etc.)
-    } finally {
-      setIsLoading(false)
     }
   }
 
@@ -69,7 +58,7 @@ export default function RegisterPage() {
                     placeholder="Enter your name"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -89,7 +78,7 @@ export default function RegisterPage() {
                     placeholder="Enter your email"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -109,7 +98,7 @@ export default function RegisterPage() {
                     placeholder="Create a password"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -129,7 +118,7 @@ export default function RegisterPage() {
                     placeholder="••••••••"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -143,7 +132,7 @@ export default function RegisterPage() {
             render={({ field }) => (
               <FormItem className="flex flex-row items-start space-x-3 space-y-0 mt-4">
                 <FormControl>
-                  <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={isLoading} />
+                  <Checkbox checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
                 </FormControl>
                 <div className="space-y-1 leading-none">
                   <FormLabel className="text-sm font-normal">
@@ -165,9 +154,9 @@ export default function RegisterPage() {
           <Button
             type="submit"
             className="w-full h-11 text-base font-medium mt-8"
-            disabled={isLoading}
+            disabled={isPending}
           >
-            {isLoading ? (
+            {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Creating account...
@@ -189,7 +178,7 @@ export default function RegisterPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-4">
-        <Button  className="w-full h-11 text-sm" disabled={isLoading}>
+        <Button className="w-full h-11 text-sm" disabled={isPending}>
           <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
             <path
               d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -210,7 +199,7 @@ export default function RegisterPage() {
           </svg>
           Google
         </Button>
-        <Button className="w-full h-11 text-sm" disabled={isLoading}>
+        <Button className="w-full h-11 text-sm" disabled={isPending}>
           <svg className="mr-2 h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
             <path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" />
           </svg>

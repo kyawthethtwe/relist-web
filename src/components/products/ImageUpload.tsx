@@ -1,20 +1,22 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { useDropzone } from "react-dropzone"
-import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { X, Upload } from "lucide-react"
-import { motion, AnimatePresence } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
+import { Upload, X } from "lucide-react"
+import Image from "next/image"
+import { useCallback, useState } from "react"
+import { useDropzone } from "react-dropzone"
 
 interface ImageUploadProps {
   images: string[]
   onImagesChange: (images: string[]) => void
+  onFilesChange?: (files: File[]) => void
   maxImages?: number
 }
 
-export default function ImageUpload({ images, onImagesChange, maxImages = 10 }: ImageUploadProps) {
+export default function ImageUpload({ images, onImagesChange, onFilesChange, maxImages = 10 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false)
+  const [imageFiles, setImageFiles] = useState<File[]>([])
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -25,21 +27,22 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 10 }: 
 
       setUploading(true)
       try {
-        const newImages = await Promise.all(
-          acceptedFiles.map(async (file) => {
-            // Simulate upload delay
-            await new Promise((resolve) => setTimeout(resolve, 1000))
-            return URL.createObjectURL(file)
-          }),
-        )
+        const newImages = acceptedFiles.map((file) => URL.createObjectURL(file))
+        
+        // Update preview images
         onImagesChange([...images, ...newImages])
+        
+        // Update actual file objects
+        const allFiles = [...imageFiles, ...acceptedFiles]
+        setImageFiles(allFiles)
+        onFilesChange?.(allFiles)
       } catch (error) {
         console.error("Upload failed:", error)
       } finally {
         setUploading(false)
       }
     },
-    [images, onImagesChange, maxImages],
+    [images, onImagesChange, onFilesChange, imageFiles, maxImages],
   )
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -53,7 +56,11 @@ export default function ImageUpload({ images, onImagesChange, maxImages = 10 }: 
 
   const removeImage = (index: number) => {
     const newImages = images.filter((_, i) => i !== index)
+    const newFiles = imageFiles.filter((_, i) => i !== index)
+    
     onImagesChange(newImages)
+    setImageFiles(newFiles)
+    onFilesChange?.(newFiles)
   }
 
   return (

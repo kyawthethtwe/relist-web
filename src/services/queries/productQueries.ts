@@ -1,23 +1,142 @@
-import { getProducts, getSingleProduct, getRelatedProducts } from "@/services/api/product";
-import { useQuery } from "@tanstack/react-query";
+import {
+  createProduct,
+  CreateProductPayload,
+  deleteProduct,
+  getProducts,
+  getRelatedProducts,
+  getSingleProduct,
+  getUserFavorites,
+  getUserProducts,
+  ProductQuery,
+  toggleFavorite,
+  updateProduct
+} from "@/services/api/product";
+// import { useUserStore } from "@/services/stores/user";
+// import type { ProductListResponse, ProductWithImages } from "@/types/IProduct";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
-export const useGetProducts = () => {
+export const useGetProducts = (params: ProductQuery = {}) => {
+  // const { user } = useUserStore();
+  // const userId = user?.id;
+
+  
   return useQuery({
-    queryKey: ["products"],
-    queryFn: getProducts,
-  })
+    queryKey: ["products", params],
+    queryFn: () => getProducts(params),
+  });
 };
 
-export const useSingleProduct = (id: number) => {
+export const useGetSingleProduct = (id?: string, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: ["product", id],
-    queryFn: () => getSingleProduct(id),
-  })
-}
+    enabled: options?.enabled ?? !!id,
+    queryFn: () => getSingleProduct(id!),
+  });
+};
 
-export const useGetRelaledProducts = () => {
+export const useGetRelatedProducts = () => {
   return useQuery({
     queryKey: ["relatedProducts"],
     queryFn: () => getRelatedProducts(),
-  })
-}
+  });
+};
+
+export const useCreateProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      data,
+      imageFiles,
+    }: {
+      data: CreateProductPayload;
+      imageFiles: File[];
+    }) => createProduct(data, imageFiles),
+    onSuccess: () => {
+      toast.success("Product created successfully!");
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: (error) => {
+      console.error("Error creating product:", error);
+      toast.error("Failed to create product. Please try again.");
+    },
+  });
+};
+
+export const useUpdateProduct = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      id,
+      data,
+      imageFiles,
+    }: {
+      id: string;
+      data: Partial<CreateProductPayload>;
+      imageFiles: File[];
+    }) => updateProduct(id, data, imageFiles),
+    onSuccess: () => {
+      toast.success("Product updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["userProducts"] });
+    },
+    onError: (error) => {
+      console.error("Error updating product:", error);
+      toast.error("Failed to update product. Please try again.");
+    },
+  });
+};
+
+export const useGetUserProducts = () => {
+  return useQuery({
+    queryKey: ["userProducts"],
+    queryFn: getUserProducts,
+  });
+};
+
+export const useDeleteProduct = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: (id: string) => deleteProduct(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["userProducts"] });
+      toast.success("Product deleted successfully!");
+    },
+    onError: (error) => {
+      console.error("Error deleting product:", error);
+      toast.error("Failed to delete product. Please try again.");
+    },
+  });
+};
+
+export const useToggleFavorite = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (productId: string) => toggleFavorite(productId),
+
+    onSuccess: () => {
+      toast.success("Favorite status updated!");
+    },
+    onError: (error) => {
+      console.error("Error toggling favorite:", error);
+      toast.error("Failed to update favorite status. Please try again.");
+    },
+   onSettled: (data, error, productId) => {
+    queryClient.invalidateQueries({ queryKey: ["products"] });
+    queryClient.invalidateQueries({ queryKey: ["userFavorites"] });
+    queryClient.invalidateQueries({queryKey: ["product",productId ]})
+   }
+  });
+};
+
+export const useGetUserFavorites = (params?: ProductQuery) => {
+  return useQuery({
+    queryKey: ["userFavorites", params],
+    queryFn: () => getUserFavorites(params),
+  });
+};

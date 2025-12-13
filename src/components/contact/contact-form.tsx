@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubmitContactForm } from "@/services/queries/emailQueries";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import HCaptcha from "@hcaptcha/react-hcaptcha";
-import { useRef, useState } from "react";
 
 const ContactFormSchema = z.object({
     name: z.string().nonempty("Name is required"),
@@ -140,20 +140,15 @@ export default function ContactForm() {
             </div>
 
             {/* hCaptcha */}
-            <div className="space-y-2">
-              <Label className="text-sm lg:text-base 2xl:text-lg font-medium">
-                Verification <span className="text-red-500">*</span>
-              </Label>
-              <div className="flex justify-center sm:justify-start">
-                <HCaptcha
-                  ref={captchaRef}
-                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY!}
-                  onVerify={onCaptchaVerify}
-                  onExpire={onCaptchaExpire}
-                  onError={onCaptchaError}
-                />
-              </div>
-              {captchaError && <p className="text-red-500 text-xs mt-1">{captchaError}</p>}
+            <div className="flex flex-col items-center justify-center space-y-2">
+              <HCaptcha
+                ref={captchaRef}
+                sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY!}
+                onVerify={onCaptchaVerify}
+                onExpire={onCaptchaExpire}
+                onError={onCaptchaError}
+              />
+              {captchaError && <p className="text-red-500 text-xs">{captchaError}</p>}
             </div>
           </CardContent>
           <CardFooter className="flex justify-center pb-6">

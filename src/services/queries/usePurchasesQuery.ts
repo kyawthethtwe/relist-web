@@ -59,11 +59,6 @@ export function useGetTransactionDetails(
 }
 
 export function useUpdateTransactionDetails(transactionId: string) {
-  // return useQuery({
-  //   queryKey: ["updateTransaction", transactionId],
-  //   queryFn: () => updateTransactionDetails(transactionId, {}),
-  //   enabled: !!transactionId,
-  // });
   return useMutation({
     mutationFn: () => updateTransactionDetails(transactionId, {}),
 
@@ -78,11 +73,6 @@ export function useUpdateTransactionDetails(transactionId: string) {
 }
 
 export function useCancelTransaction(transactionId: string, reason: string) {
-  // return useQuery({
-  //   queryKey: ["cancelTransaction", transactionId],
-  //   queryFn: () => cancelTransaction(transactionId, reason),
-  //   enabled: !!transactionId,
-  // });
   return useMutation({
     mutationFn: () => cancelTransaction(transactionId, reason),
 

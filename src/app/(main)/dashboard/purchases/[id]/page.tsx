@@ -5,7 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery"
 import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 
 const getStatusBadge = (status: string) => {

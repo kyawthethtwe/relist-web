@@ -5,7 +5,7 @@ export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
-  category?: string;
+  categoryId?: string;
   condition?: string;
   minPrice?: number;
   maxPrice?: number;

@@ -309,11 +309,11 @@ export default function Page() {
 
 function CancelOrderButton({ transactionId, onCancelSuccess, fullWidth = false }: { transactionId: string, onCancelSuccess: () => void, fullWidth?: boolean }) {
   const [open, setOpen] = useState(false)
-  const cancelMutation = useCancelTransaction(transactionId, "Buyer cancelled")
+  const cancelMutation = useCancelTransaction()
 
   const handleCancel = async () => {
     try {
-      await cancelMutation.mutateAsync()
+      await cancelMutation.mutateAsync({ transactionId, reason: "Buyer cancelled" })
       setOpen(false)
       onCancelSuccess()
     } catch (error) {

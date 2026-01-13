@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery"
-import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck } from "lucide-react"
+import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck, TruckIcon } from "lucide-react"
 import Image from "next/image"
 import { useParams, useRouter } from "next/navigation"
 
@@ -84,7 +84,7 @@ export default function TransactionDetailsPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             {transaction.items.map((item) => (
-                                <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
+                                <div key={item.id} className="flex flex-wrap gap-4 pb-4 border-b last:border-0 last:pb-0">
                                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-gray-100">
                                         <Image
                                             src={item.product.images.find(img => img.isMain)?.url || "/placeholder.svg"}
@@ -94,16 +94,34 @@ export default function TransactionDetailsPage() {
                                         />
                                     </div>
                                     <div className="flex-grow">
-                                        <h4 className="font-medium">{item.product.title}</h4>
-                                        <p className="text-sm text-muted-foreground">Seller: {item.seller.name}</p>
+                                        <div className="flex justify-between items-start">
+                                            <div>
+                                                <h4 className="font-medium">{item.product.title}</h4>
+                                                <p className="text-sm text-muted-foreground">Seller: {item.seller.name}</p>
+                                            </div>
+                                            {getStatusBadge(item.status)}
+                                        </div>
                                         <div className="flex items-center gap-4 mt-2 text-sm">
                                             <span className="bg-gray-100 px-2 py-1 rounded">Qty: {item.quantity}</span>
-                                            <span className="font-medium">${item.price.toFixed(2)}</span>
+                                            <span className="font-medium">${item.unitPrice.toFixed(2)}</span>
                                         </div>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="font-bold">${(item.price * item.quantity).toFixed(2)}</p>
+                                    <div className="text-right self-end">
+                                        <p className="font-bold">${(item.unitPrice * item.quantity).toFixed(2)}</p>
                                     </div>
+                                    { (item.status === 'shipped' || item.status === 'delivered') && item.trackingNumber && (
+                                        <div className="bg-blue-50 border border-blue-100 rounded p-3 text-sm mt-2 w-full">
+                                            <div className="flex items-center gap-2">
+                                                <TruckIcon className="h-4 w-4 text-blue-500" />
+                                                <span className="font-semibold">Tracking #: {item.trackingNumber}</span>
+                                            </div>
+                                            {item.shippingMethod && (
+                                                <div className="text-xs text-muted-foreground mt-1">
+                                                    Carrier: {item.shippingMethod}
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}   
                                 </div>
                             ))}
 
@@ -217,10 +235,6 @@ export default function TransactionDetailsPage() {
                                 <p className="font-medium">{transaction.buyer.name}</p>
                                 <p className="text-muted-foreground">{transaction.buyer.email}</p>
                             </div>
-                            {/* Since a transaction can have multiple items from different sellers, we list them in the items section usually. 
-                  But if this is a single seller transaction view, we could show it here. 
-                  For now, let's just show buyer info as this page is likely viewed by buyer or admin. 
-              */}
                         </CardContent>
                     </Card>
                 </div>

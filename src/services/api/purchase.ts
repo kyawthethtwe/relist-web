@@ -43,9 +43,16 @@ export interface TransactionItem {
     email: string;
   };
   quantity: number;
-  price: number;
-  commission: number;
-  status: 'pending' | 'paid' | 'shipped' | 'delivered' | 'cancelled' | 'expired';
+  unitPrice: number;
+  totalPrice: number;
+  commissionAmount: number;
+  sellerPayout: number;
+  status: 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'cancelled' | 'expired';
+  trackingNumber?: string;
+  shippingMethod?: string;
+  // Temporary aliases for backward compatibility if needed
+  price?: number; 
+  commission?: number;
 }
 
 export interface TransactionListResponse {
@@ -70,6 +77,12 @@ export interface TransactionQueryParams {
   status?: string;
   fromDate?: string;
   toDate?: string;
+}
+
+export interface UpdateItemStatus{
+  status: "processing" | "shipped" | "delivered" | "cancelled";
+  trackingNumber?: string;
+  shippingMethod?: string;
 }
 
 // get my purchase
@@ -113,6 +126,12 @@ export async function updateTransactionDetails(transactionId: string, data: Part
     const response = await axiosInstance.put(`/transaction/${transactionId}`, data);
     return response.data;
 }
+//update transaction item status
+export async function updateTransactionItem(itemId: string, data: UpdateItemStatus): Promise<TransactionItem> {
+    const response = await axiosInstance.patch(`/transaction/item/${itemId}`, data);
+    return response.data;
+}
+
 
 //cancel transaction
 export async function cancelTransaction(transactionId: string, reason: string): Promise<Transaction> {

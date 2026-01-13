@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { formatDate } from "@/lib/utils"
 import { useGetMySales } from "@/services/queries/usePurchasesQuery"
+import { useUserStore } from "@/services/stores/user"
 import { Filter, Search } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
@@ -37,8 +38,10 @@ export default function SellerSalesPage() {
     const [currentPage, setCurrentPage] = useState(1)
     const [statusFilter, setStatusFilter] = useState<string>("all")
     const [searchQuery, setSearchQuery] = useState("")
-    const limit = 10
+    
+    const { user } = useUserStore() // Get current user to filter items
 
+    const limit = 10
     const { data: sales, isLoading, error } = useGetMySales({
         page: currentPage,
         limit,
@@ -168,8 +171,8 @@ export default function SellerSalesPage() {
                         <TableRow>
                             <TableHead>Order ID</TableHead>
                             <TableHead>Date</TableHead>
-                            <TableHead>Items</TableHead>
-                            <TableHead>Total Amount</TableHead>
+                            <TableHead>Your Items</TableHead>
+                            <TableHead>Your Total</TableHead>
                             <TableHead>Status</TableHead>
                             <TableHead>Actions</TableHead>
                         </TableRow>
@@ -182,22 +185,29 @@ export default function SellerSalesPage() {
                                 </TableCell>
                             </TableRow>
                         ) : (
-                            filteredSales.map((sale) => (
-                                <TableRow key={sale.id}>
-                                    <TableCell className="font-medium">#{sale.id.slice(0, 8)}</TableCell>
-                                    <TableCell>{formatDate(sale.createdAt)}</TableCell>
-                                    <TableCell>{sale.items?.length || 0} item(s)</TableCell>
-                                    <TableCell className="font-semibold">${sale.totalAmount.toFixed(2)}</TableCell>
-                                    <TableCell>{getStatusBadge(sale.status)}</TableCell>
-                                    <TableCell>
-                                        <Button variant="outline" size="sm" asChild>
-                                            <Link href={`/dashboard/purchases/${sale.id}`}>
-                                                View Details
-                                            </Link>
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                            ))
+                            filteredSales.map((sale) => {
+                                // Calculate metrics specific to this seller
+                                const myItems = sale.items.filter(item => item.seller.id === user?.id)
+                                const myTotal = myItems.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0)
+                                const myItemsCount = myItems.reduce((acc, item) => acc + item.quantity, 0)
+                                
+                                return (
+                                    <TableRow key={sale.id}>
+                                        <TableCell className="font-medium">#{sale.id.slice(0, 8)}</TableCell>
+                                        <TableCell>{formatDate(sale.createdAt)}</TableCell>
+                                        <TableCell>{myItemsCount} item(s)</TableCell>
+                                        <TableCell className="font-semibold">${myTotal.toFixed(2)}</TableCell>
+                                        <TableCell>{getStatusBadge(sale.status)}</TableCell>
+                                        <TableCell>
+                                            <Button variant="outline" size="sm" asChild>
+                                                <Link href={`/dashboard/sales/${sale.id}`}>
+                                                    Manage Sale
+                                                </Link>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                )
+                            })
                         )}
                     </TableBody>
                 </Table>
@@ -212,43 +222,49 @@ export default function SellerSalesPage() {
                         </CardContent>
                     </Card>
                 ) : (
-                    filteredSales.map((sale) => (
-                        <Card key={sale.id}>
-                            <CardContent className="p-4 space-y-3">
-                                <div className="flex items-start justify-between">
-                                    <div>
-                                        <p className="text-sm text-muted-foreground">Order ID</p>
-                                        <p className="font-medium">#{sale.id.slice(0, 8)}</p>
-                                    </div>
-                                    {getStatusBadge(sale.status)}
-                                </div>
+                    filteredSales.map((sale) => {
+                         const myItems = sale.items.filter(item => item.seller.id === user?.id)
+                         const myTotal = myItems.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0)
+                         const myItemsCount = myItems.reduce((acc, item) => acc + item.quantity, 0)
 
-                                <div className="grid grid-cols-2 gap-3 text-sm">
-                                    <div>
-                                        <p className="text-muted-foreground">Date</p>
-                                        <p className="font-medium">{formatDate(sale.createdAt)}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-muted-foreground">Items</p>
-                                        <p className="font-medium">{sale.items?.length || 0} item(s)</p>
-                                    </div>
-                                </div>
-
-                                <div className="pt-2 border-t">
-                                    <div className="flex items-center justify-between mb-3">
-                                        <span className="text-sm text-muted-foreground">Total Amount</span>
-                                        <span className="text-lg font-bold">${sale.totalAmount.toFixed(2)}</span>
+                        return (
+                            <Card key={sale.id}>
+                                <CardContent className="p-4 space-y-3">
+                                    <div className="flex items-start justify-between">
+                                        <div>
+                                            <p className="text-sm text-muted-foreground">Order ID</p>
+                                            <p className="font-medium">#{sale.id.slice(0, 8)}</p>
+                                        </div>
+                                        {getStatusBadge(sale.status)}
                                     </div>
 
-                                    <Button variant="outline" size="sm" className="w-full" asChild>
-                                        <Link href={`/dashboard/purchases/${sale.id}`}>
-                                            View Details
-                                        </Link>
-                                    </Button>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))
+                                    <div className="grid grid-cols-2 gap-3 text-sm">
+                                        <div>
+                                            <p className="text-muted-foreground">Date</p>
+                                            <p className="font-medium">{formatDate(sale.createdAt)}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-muted-foreground">Your Items</p>
+                                            <p className="font-medium">{myItemsCount} item(s)</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="pt-2 border-t">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <span className="text-sm text-muted-foreground">Your Total</span>
+                                            <span className="text-lg font-bold">${myTotal.toFixed(2)}</span>
+                                        </div>
+
+                                        <Button variant="outline" size="sm" className="w-full" asChild>
+                                            <Link href={`/dashboard/sales/${sale.id}`}>
+                                                Manage Sale
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        )
+                    })
                 )}
             </div>
 

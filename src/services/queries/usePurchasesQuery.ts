@@ -6,10 +6,11 @@ import {
   getAllTransactions,
   getTransactionDetails,
   updateTransactionDetails,
+  updateTransactionItem,
   cancelTransaction
 } from "../api/purchase";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { TransactionQueryParams } from "../api/purchase";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TransactionQueryParams, UpdateItemStatus } from "../api/purchase";
 import { toast } from "sonner";
 
 export function useGetPurchases(params: TransactionQueryParams) {
@@ -72,12 +73,33 @@ export function useUpdateTransactionDetails(transactionId: string) {
   })
 }
 
-export function useCancelTransaction(transactionId: string, reason: string) {
+export function useUpdateTransactionItem() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () => cancelTransaction(transactionId, reason),
+    mutationFn: ({ itemId, data}: {itemId: string; data: UpdateItemStatus}) => updateTransactionItem(itemId, data),
+    
+    onSuccess: () => {
+      toast.success("Transaction item updated successfully!");
+      queryClient.invalidateQueries({ queryKey: ["mySales"] });
+      queryClient.invalidateQueries({ queryKey: ["mySalesItems"] });
+    },
+    
+    onError: (error) => {
+      console.error("Error updating transaction item:", error);
+      toast.error("Failed to update transaction item. Please try again.");
+    }
+  })
+}
+
+export function useCancelTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ transactionId, reason }: { transactionId: string; reason: string }) => 
+      cancelTransaction(transactionId, reason),
 
     onSuccess: () => {
       toast.success("Transaction cancelled successfully!");
+      queryClient.invalidateQueries({ queryKey: ["purchases"] });
     },
 
     onError: (error) => {

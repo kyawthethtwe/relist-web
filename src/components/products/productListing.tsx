@@ -21,7 +21,7 @@ const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, category
     page: currentPage,
     limit: 12,
     search: searchQuery,
-    category: categoryFilter,
+    categoryId: categoryFilter,
     minPrice: searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined,
     maxPrice: searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined,
     sortBy: sortOrder === 'featured' ? 'viewCount' : (sortOrder === 'newest' ? 'createdAt' : 'price'),

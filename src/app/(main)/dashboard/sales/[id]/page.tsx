@@ -105,7 +105,7 @@ export default function SaleDetailsPage() {
                                 <div className="flex gap-4 mb-6">
                                     <div className="relative h-20 w-20 rounded-md border bg-gray-100 overflow-hidden flex-shrink-0">
                                         <Image 
-                                            src={item.product.images.find(img => img.isMain)?.url || "/placeholder.svg"} 
+                                            src={item.product.images.find(img => img.isMain)?.url || "/placeholder.jpg"} 
                                             alt={item.product.title} 
                                             fill 
                                             className="object-cover" 

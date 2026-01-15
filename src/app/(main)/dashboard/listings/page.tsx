@@ -45,7 +45,7 @@ export default function ListingsPage() {
               id: listing.id,
               title: listing.title,
               price: listing.price,
-              image: listing.images?.[0].url || "/placeholder.svg",
+              image: listing.images?.[0]?.url || "/placeholder.jpg",
               status: listing.status,
             }}
             actions={

@@ -97,7 +97,7 @@ export default function ImageUpload({ images, onImagesChange, onFilesChange, max
                 className="relative group aspect-square"
               >
                 <Image
-                  src={image || "/placeholder.svg"}
+                  src={image || "/placeholder.jpg"}
                   alt={`Product image ${index + 1}`}
                   fill
                   className="object-cover rounded-lg"

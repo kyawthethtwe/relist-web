@@ -105,7 +105,7 @@ export default function OrderConfirmationPage() {
             {transaction.items.map((item) => (
               <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
                 <Image
-                  src={item.product.images.find(img => img.isMain)?.url || "/placeholder.svg"}
+                  src={item.product.images.find(img => img.isMain)?.url || "/placeholder.jpg"}
                   alt={item.product.title}
                   width={80}
                   height={80}
@@ -119,8 +119,8 @@ export default function OrderConfirmationPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">${item.price.toFixed(2)} each</p>
+                  <p className="font-semibold">${(item.unitPrice * item.quantity).toFixed(2)}</p>
+                  <p className="text-sm text-muted-foreground">${item.unitPrice.toFixed(2)} each</p>
                 </div>
               </div>
             ))}

@@ -43,7 +43,7 @@ export default function CartPage() {
                 className="flex items-center gap-4 border-b py-4"
               >
                 <Image
-                  src={item.image || "/placeholder.svg"}
+                  src={item.image || "/placeholder.jpg"}
                   alt={item.title}
                   width={80}
                   height={80}

@@ -87,7 +87,7 @@ export default function TransactionDetailsPage() {
                                 <div key={item.id} className="flex flex-wrap gap-4 pb-4 border-b last:border-0 last:pb-0">
                                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-gray-100">
                                         <Image
-                                            src={item.product.images.find(img => img.isMain)?.url || "/placeholder.svg"}
+                                            src={item.product.images.find(img => img.isMain)?.url || "/placeholder.jpg"}
                                             alt={item.product.title}
                                             fill
                                             className="object-cover"

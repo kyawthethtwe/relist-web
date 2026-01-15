@@ -50,7 +50,7 @@ export default function ProductPreview({ data }: ProductPreviewProps) {
         {/* Image Preview */}
         <div className="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
           {images && images.length > 0 ? (
-            <Image src={images[0] || "/placeholder.svg"} alt="Product preview" fill className="object-cover" />
+            <Image src={images[0] || "/placeholder.jpg"} alt="Product preview" fill className="object-cover" />
           ) : (
             <div className="flex items-center justify-center h-full text-gray-400">
               <div className="text-center">

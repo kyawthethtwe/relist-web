@@ -157,7 +157,7 @@ const CategoriesGrid: React.FC = () => {
                     className={`${getCategoryStyle(category.id).textColor}`}
                   >
                     <Image
-                      src={category.images?.[0]?.url || '/placeholder.svg'}
+                      src={category.images?.[0]?.url || '/placeholder.jpg'}
                       alt={category.name}
                       width={40}
                       height={40}

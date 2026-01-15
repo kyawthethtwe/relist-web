@@ -323,7 +323,7 @@ function CheckoutPage() {
               {items.map((item) => (
                 <div key={item.id} className="flex gap-4">
                   <Image
-                    src={item.image || "/placeholder.svg"}
+                    src={item.image || "/placeholder.jpg"}
                     alt={item.title}
                     width={60}
                     height={60}

@@ -100,7 +100,7 @@ export default function Testimonials() {
                   <div className="flex items-center mb-4">
                     <div className="relative w-14 2xl:w-16 h-14 2xl:h-16 rounded-full overflow-hidden mr-4">
                       <Image
-                        src={testimonial.image || "/placeholder.svg"}
+                        src={testimonial.image || "/placeholder.jpg"}
                         alt={testimonial.name}
                         fill
                         className="object-cover w-full h-full"

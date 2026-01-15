@@ -19,7 +19,7 @@ export default function ListingCard({ listing, actions }: ListingProps) {
       <CardContent className="p-0">
         <div className="relative aspect-square">
           <Image
-            src={listing.image || "/placeholder.svg"}
+            src={listing.image || "/placeholder.jpg"}
             alt={listing.title}
             fill
             className="object-cover rounded-t-lg"

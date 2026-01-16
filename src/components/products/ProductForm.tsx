@@ -61,6 +61,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
 
   const form = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
+    mode: "onChange",
     defaultValues: {
       title: "",
       description: "",

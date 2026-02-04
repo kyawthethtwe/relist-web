@@ -1,166 +1,86 @@
-import { Facebook, Instagram, Mail, Twitter, Youtube } from "lucide-react"
-import Link from "next/link"
-import type React from "react"
-import MainPadding from "../theme/MainPadding"
+"use client";
+import { Facebook, Twitter, Instagram, Youtube, Mail, Heart } from 'lucide-react';
+import Link from 'next/link';
+import MainPadding from '../theme/MainPadding';
 
-// Social media links configuration
-const socialLinks = [
-  { 
-    name: "Facebook",
-    icon: Facebook,
-    url: "https://facebook.com/secondhand",
-    color: "hover:text-blue-600"
-  },
-  { 
-    name: "Twitter",
-    icon: Twitter,
-    url: "https://twitter.com/secondhand",
-    color: "hover:text-sky-500"
-  },
-  { 
-    name: "Instagram",
-    icon: Instagram,
-    url: "https://instagram.com/secondhand",
-    color: "hover:text-pink-600"
-  },
-  { 
-    name: "YouTube",
-    icon: Youtube,
-    url: "https://youtube.com/secondhand",
-    color: "hover:text-red-600"
-  }
-]
+const Footer = () => {
+  const currentYear = new Date().getFullYear();
 
-const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear()
-  
   return (
-    <footer className="bg-gray-100">
-      <MainPadding className="py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* About us */}
-          <div>
-            <h3 className="text-base lg:text-lg xl:text-xl font-semibold mb-4">About Us</h3>
-            <p className="text-sm lg:text-base text-gray-600">
-              SecondHand is your go-to marketplace for unique, pre-loved items. Shop sustainably and discover hidden
-              treasures.
-            </p>
-            
-            {/* Contact info */}
-            <div className="mt-4">
-              <a 
-                href="mailto:contact@secondhand.com" 
-                className="flex items-center gap-2 text-sm lg:text-base text-gray-600 hover:text-primary"
-              >
-                <Mail size={16} />
-                <span>contact@secondhand.com</span>
-              </a>
-            </div>
+    <footer className="bg-slate-900 text-white pt-16 pb-8">
+      <MainPadding>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-12 mb-12">
+          {/* Brand Column */}
+          <div className="col-span-1 sm:col-span-2 md:col-span-1">
+             <Link href="/" className="flex items-center mb-6 group">
+                <div className="w-10 h-10 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center mr-3 shadow-lg group-hover:scale-110 transition-transform">
+                    <span className="text-white font-bold text-xl">S</span>
+                </div>
+                <span className="font-bold text-2xl tracking-tight">SHE</span>
+             </Link>
+             <p className="text-slate-400 text-sm mb-8 leading-relaxed max-w-xs">
+                 The safest, fastest way to buy and sell pre-loved items locally. Join the circular economy revolution today.
+             </p>
+             <div className="flex space-x-5">
+                 <a href="#" className="text-slate-400 hover:text-white transition-colors transform hover:scale-110"><Facebook className="h-5 w-5" /></a>
+                 <a href="#" className="text-slate-400 hover:text-white transition-colors transform hover:scale-110"><Twitter className="h-5 w-5" /></a>
+                 <a href="#" className="text-slate-400 hover:text-white transition-colors transform hover:scale-110"><Instagram className="h-5 w-5" /></a>
+                 <a href="#" className="text-slate-400 hover:text-white transition-colors transform hover:scale-110"><Youtube className="h-5 w-5" /></a>
+             </div>
           </div>
           
-          {/* Quick links */}
+          {/* Marketplace Column */}
           <div>
-            <h3 className="text-base lg:text-lg xl:text-xl font-semibold mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/about" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/policy" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Privacy Policy
-                </Link>
-              </li>
+            <h4 className="font-bold text-lg mb-6">Marketplace</h4>
+            <ul className="space-y-4 text-sm text-slate-400">
+                <li><Link href="/products" className="hover:text-white transition-colors">Browse All</Link></li>
+                <li><Link href="/products?category=electronic" className="hover:text-white transition-colors">Electronics</Link></li>
+                <li><Link href="/products?category=fashion" className="hover:text-white transition-colors">Fashion</Link></li>
+                <li><Link href="/products?category=furniture" className="hover:text-white transition-colors">Home & Living</Link></li>
+            </ul>
+          </div>
+
+           {/* Support Column */}
+           <div>
+            <h4 className="font-bold text-lg mb-6">Support</h4>
+            <ul className="space-y-4 text-sm text-slate-400">
+                <li><Link href="/faq" className="hover:text-white transition-colors">Help Center</Link></li>
+                <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+                <li><Link href="/shipping" className="hover:text-white transition-colors">Shipping Info</Link></li>
+                {/* <li><Link href="/policy" className="hover:text-white transition-colors">Returns & Refunds</Link></li> */}
             </ul>
           </div>
           
-          {/* Customer service */}
-          <div>
-            <h3 className="text-base lg:text-lg xl:text-xl font-semibold mb-4">Customer Service</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/shipping" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Shipping
-                </Link>
-              </li>
-              <li>
-                <Link href="/returns" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Returns
-                </Link>
-              </li>
-              <li>
-                <Link href="/payment" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Payment Options
-                </Link>
-              </li>
-              <li>
-                <Link href="/gift-cards" className="text-sm lg:text-base text-gray-600 hover:text-primary">
-                  Gift Cards
-                </Link>
-              </li>
+           {/* Company Column */}
+           <div>
+            <h4 className="font-bold text-lg mb-6">Company</h4>
+            <ul className="space-y-4 text-sm text-slate-400">
+                {/* <li><Link href="/about" className="hover:text-white transition-colors">Our Story</Link></li> */}
+                <li><Link href="/policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                <li><Link href="/policy" className="hover:text-white transition-colors">Terms of Service</Link></li>
+                <li><Link href="/cookiepolicy" className="hover:text-white transition-colors">Cookie Policy</Link></li>
+                {/* <li className="pt-2">
+                    <a 
+                        href="mailto:hello@she.com" 
+                        className="inline-flex items-center space-x-2 text-primary hover:text-primary-light transition-colors font-medium"
+                    >
+                        <Mail className="w-4 h-4" />
+                        <span>hello@she.com</span>
+                    </a>
+                </li> */}
             </ul>
-          </div>
-          
-          {/* Follow us */}
-          <div>
-            <h3 className="text-base lg:text-lg xl:text-xl font-semibold mb-4">Follow Us</h3>
-            <div className="flex space-x-4">
-              {socialLinks.map((social) => (
-                <a 
-                  key={social.name}
-                  href={social.url} 
-                  className={`text-gray-600 ${social.color} transition-colors duration-200`}
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  aria-label={`Follow us on ${social.name}`}
-                >
-                  <social.icon size={24} />
-                </a>
-              ))}
-            </div>
-            
-            {/* Newsletter signup teaser */}
-            <div className="mt-6">
-              <p className="text-sm text-gray-600 mb-2">Subscribe to our newsletter</p>
-              <Link 
-                href="/newsletter" 
-                className="inline-block bg-primary text-white px-4 py-2 rounded text-sm hover:bg-primary-light1 transition-colors"
-              >
-                Sign Up
-              </Link>
-            </div>
           </div>
         </div>
         
-        {/* Copyright */}
-        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center">
-          <p className="text-sm text-primary mb-4 md:mb-0">
-            &copy; {currentYear} SecondHand. All rights reserved.
-          </p>
-          <div className="flex space-x-4">
-            <Link href="/terms" className="text-sm text-gray-600 hover:text-primary">
-              Terms of Service
-            </Link>
-            <Link href="/policy" className="text-sm text-gray-600 hover:text-primary">
-              Privacy Policy
-            </Link>
-          </div>
+        <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-slate-500">
+            <p>&copy; {currentYear} SHE Market Inc. All rights reserved.</p>
+            {/* <p className="mt-4 md:mt-0 flex items-center">
+                Made with <Heart className="h-4 w-4 text-red-500 mx-1 fill-current" /> for a greener planet.
+            </p> */}
         </div>
       </MainPadding>
     </footer>
-  )
-}
+  );
+};
 
-export default Footer
-
+export default Footer;

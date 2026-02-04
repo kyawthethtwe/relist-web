@@ -1,6 +1,5 @@
 "use client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,120 +11,149 @@ import {
 import { useLogout } from "@/services/queries/authQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { useUserStore } from "@/services/stores/user";
-import { motion } from "framer-motion";
-import { LayoutDashboard, LogIn, LogOut, Menu, Search, ShoppingCart, UserPlus, X } from "lucide-react";
+import {
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  PlusCircle,
+  Search,
+  ShoppingBag,
+  ShoppingCart,
+  UserPlus,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import MainPadding from "../theme/MainPadding";
+
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+
+  // Stores
   const cartItems = useCartStore((state) => state.items);
   const cartItemsCount = cartItems.length;
   const { user } = useUserStore();
   const { mutate: logout } = useLogout();
-  
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      router.push(`/products?q=${encodeURIComponent(searchQuery)}`); // route to the products page with the search query
-      setSearchQuery(""); // Clear the search input after submitting
+      router.push(`/products?q=${encodeURIComponent(searchQuery)}`);
+      setSearchQuery("");
+      setIsMenuOpen(false); // Close mobile menu on search
     }
   };
 
   const handleLogout = () => {
     logout();
   };
-  
+
   return (
-    <header className="bg-white shadow-md sticky top-0 z-50">
-      <MainPadding className="py-4 flex items-center justify-between">
-        <Link href="/" className="hover:scale-105 transition duration-300 ">
-          <Image 
-            src="/logo.jpeg" 
-            alt="SecondHand Logo" 
-            className="h-8 md:h-10 lg:h-12 2xl:h-14 w-8 md:w-10 lg:w-12 2xl:w-14 rounded-full"
-            width={200}
-            height={80}
-            priority
-          />
+    <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300">
+      <MainPadding className="flex justify-between items-center h-20 px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
+        {/* Logo Section */}
+        <Link href="/" className="flex-shrink-0 flex items-center group">
+          {/* <div className="relative w-10 h-10 mr-2 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-all">
+               <Image 
+                src="/logo.jpeg" 
+                alt="SHE Logo" 
+                fill
+                className="object-cover"
+              />
+            </div>
+            <span className="font-bold text-2xl text-slate-800 tracking-tight group-hover:text-primary transition-colors">SHE</span> */}
+          <div className="w-10 h-10 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center mr-2">
+            <span className="text-white font-bold text-xl">R</span>
+          </div>
+          <span className="font-bold text-2xl text-dark tracking-tight">
+            ReNew
+          </span>
         </Link>
-        
-        {/* Desktop Navigation */}
-        <nav className="hidden md:block text-base xl:text-lg 2xl:text-xl">
-          <ul className="flex space-x-4">
-            <motion.li whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Link href="/" className="text-gray-600 hover:text-primary hover:underline underline-offset-2 decoration-2 decoration-primary">
-                Home
-              </Link>
-            </motion.li>
-            <motion.li whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Link href="/products" className="text-gray-600 hover:text-primary hover:underline underline-offset-2 decoration-2 decoration-primary">
-                Products
-              </Link>
-            </motion.li>
-            <motion.li whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Link href="/about" className="text-gray-600 hover:text-primary hover:underline underline-offset-2 decoration-2 decoration-primary">
-                About
-              </Link>
-            </motion.li>
-            <motion.li whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-              <Link href="/contact" className="text-gray-600 hover:text-primary hover:underline underline-offset-2 decoration-2 decoration-primary">
-                Contact
-              </Link>
-            </motion.li>
-          </ul>
-        </nav>
-        
-        <div className="flex items-center space-x-4">
-          {/* Search Form - Desktop */}
-          <form onSubmit={handleSearch} className="hidden md:block relative">
-            <input
-              type="text"
-              placeholder="Search products..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="text-base xl:text-lg 2xl:text-xl pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              aria-label="Search products"
-            />
-            <button type="submit" className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              <Search size={20} />
-            </button>
-          </form>
-          
-          {/* Cart with Item Count */}
-          <Link href="/cart" className="text-gray-600 hover:text-primary hover:scale-105 transition duration-300 relative">
-            <ShoppingCart size={24} />
-            {cartItemsCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-primary text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                {cartItemsCount}
-              </span>
-            )}
+
+        {/* Desktop Search Bar */}
+        <form
+          onSubmit={handleSearch}
+          className="hidden md:flex flex-1 max-w-lg mx-8 relative group"
+        >
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <Search className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors" />
+          </div>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-full leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all duration-200 shadow-sm focus:shadow-md"
+            placeholder="Search for vintage, tech, furniture..."
+          />
+        </form>
+
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center space-x-6">
+          {/* Shop Link */}
+          <Link
+            href="/products"
+            className="text-slate-600 hover:text-primary transition-colors font-medium flex items-center space-x-1"
+          >
+            <ShoppingBag className="h-5 w-5" />
+            <span>Shop</span>
           </Link>
-          
-          {/* User Dropdown Menu */}
+
+          {/* Favorites */}
+          <button className="text-slate-600 hover:text-red-500 transition-colors">
+            <Heart className="h-6 w-6" />
+          </button>
+
+          {/* Cart with Badge */}
+          <Link
+            href="/cart"
+            className="text-slate-600 hover:text-primary transition-colors relative"
+          >
+            <div className="relative">
+              <ShoppingCart className="h-6 w-6" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[1.25rem] text-center">
+                  {cartItemsCount}
+                </span>
+              )}
+            </div>
+          </Link>
+
+          {/* List Item Button - SWAPPED TO LEFT OF PROFILE */}
+          <Link
+            href={user ? "/dashboard/listings/create" : "/auth/login"}
+            className="flex items-center space-x-2 bg-gradient-to-r from-secondary to-primary text-white px-5 py-2.5 rounded-full hover:shadow-lg hover:shadow-primary/30 transition-all duration-200 transform hover:-translate-y-0.5 font-medium"
+          >
+            <PlusCircle className="h-5 w-5" />
+            <span className="hidden lg:inline">List Item</span>
+          </Link>
+
+          {/* User Auth Section - SWAPPED TO RIGHT OF LIST ITEM */}
           {user ? (
-            // Logged in user
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="focus:outline-none">
-                  <Avatar className="h-8 w-8 cursor-pointer hover:ring-2 hover:ring-primary transition-all">
+                <button className="focus:outline-none ml-2">
+                  <Avatar className="h-9 w-9 cursor-pointer ring-2 ring-white shadow-sm hover:ring-primary transition-all">
                     <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="bg-primary text-white">
+                    <AvatarFallback className="bg-gradient-to-br from-secondary to-primary text-white font-bold">
                       {user.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-56 mt-2">
                 <DropdownMenuLabel>
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium">{user.name}</p>
-                    <p className="text-xs text-muted-foreground">{user.email}</p>
+                    <p className="text-sm font-medium leading-none">
+                      {user.name}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -136,9 +164,9 @@ const Header = () => {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem 
+                <DropdownMenuItem
                   onClick={handleLogout}
-                  className="cursor-pointer text-red-600 focus:text-red-600"
+                  className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   Logout
@@ -146,110 +174,152 @@ const Header = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            // Not logged in - show login/register buttons
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                asChild
-                className="hidden sm:flex"
+            <div className="flex items-center space-x-3">
+              <Link
+                href="/auth/login"
+                className="text-slate-600 hover:text-primary font-medium text-sm"
               >
-                <Link href="/auth/login">
-                  <LogIn className="mr-2 h-4 w-4" />
-                  Login
-                </Link>
-              </Button>
-              <Button
-                size="sm"
-                asChild
-                className="hidden sm:flex"
+                Log in
+              </Link>
+              <Link
+                href="/auth/register"
+                className="bg-dark text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 font-medium text-sm flex items-center space-x-2"
               >
-                <Link href="/auth/register">
-                  <UserPlus className="mr-2 h-4 w-4" />
-                  Register
-                </Link>
-              </Button>
-              {/* Mobile: Just show login icon */}
-              <Link href="/auth/login" className="sm:hidden text-gray-600 hover:text-primary">
-                <LogIn size={24} />
+                <UserPlus className="w-4 h-4" />
+                <span>Sign Up</span>
               </Link>
             </div>
           )}
-          
-          {/* Mobile Menu Button */}
-          <button 
-            className="md:hidden text-gray-600"
+        </div>
+
+        {/* Mobile Menu Button */}
+        <div className="md:hidden flex items-center space-x-4">
+          {/* Cart Icon on Mobile Header */}
+          <Link href="/cart" className="relative text-slate-600">
+            <ShoppingCart className="h-6 w-6" />
+            {cartItemsCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+                {cartItemsCount}
+              </span>
+            )}
+          </Link>
+
+          <button
+            className="p-2 text-slate-600 hover:bg-slate-50 rounded-lg transition-colors"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            aria-label="Toggle menu"
           >
-            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            {isMenuOpen ? (
+              <X className="h-7 w-7" />
+            ) : (
+              <Menu className="h-7 w-7" />
+            )}
           </button>
         </div>
       </MainPadding>
-      
+
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white shadow-lg">
+        <div className="md:hidden bg-white border-b border-slate-100 shadow-lg animate-accordion-down">
           <MainPadding className="py-4">
-            <form onSubmit={handleSearch} className="relative mb-4">
-              <input
-                type="text"
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
-              />
-              <button type="submit" className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-                <Search size={20} />
-              </button>
-            </form>
-            
-            <nav className="text-base">
-              <ul className="flex flex-col space-y-4">
-                <li>
-                  <Link 
-                    href="/" 
-                    className="text-gray-600 hover:text-primary block py-2"
+            <div className="mb-4">
+              <form onSubmit={handleSearch}>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="block w-full pl-4 pr-3 py-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                  placeholder="Search products..."
+                />
+              </form>
+            </div>
+
+            <div className="flex flex-col space-y-3">
+              {/* Mobile Auth Status */}
+              {user ? (
+                <div className="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl mb-2">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={user.avatar} />
+                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                  </Avatar>
+                  <div>
+                    <p className="font-semibold text-slate-800">{user.name}</p>
+                    <p className="text-xs text-slate-500">{user.email}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <Link
+                    href="/auth/login"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex justify-center items-center py-3 rounded-xl border border-slate-200 font-medium text-slate-700"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/auth/register"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex justify-center items-center py-3 rounded-xl bg-dark text-white font-medium"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+
+              <Link
+                href="/products"
+                className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <ShoppingBag className="h-5 w-5 text-slate-400" />
+                <span>Shop All Items</span>
+              </Link>
+
+              <Link
+                href="/favorites"
+                className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Heart className="h-5 w-5 text-slate-400" />
+                <span>Favorites</span>
+              </Link>
+
+              {user && (
+                <>
+                  <Link
+                    href="/dashboard"
+                    className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    Home
+                    <LayoutDashboard className="h-5 w-5 text-slate-400" />
+                    <span>My Dashboard</span>
                   </Link>
-                </li>
-                <li>
-                  <Link 
-                    href="/products" 
-                    className="text-gray-600 hover:text-primary block py-2"
-                    onClick={() => setIsMenuOpen(false)}
+                  <button
+                    onClick={() => {
+                      handleLogout();
+                      setIsMenuOpen(false);
+                    }}
+                    className="flex items-center space-x-3 text-red-600 font-medium p-3 hover:bg-red-50 rounded-xl transition-colors w-full text-left"
                   >
-                    Products
-                  </Link>
-                </li>
-                <li>
-                  <Link 
-                    href="/about" 
-                    className="text-gray-600 hover:text-primary block py-2"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    About
-                  </Link>
-                </li>
-                <li>
-                  <Link 
-                    href="/contact" 
-                    className="text-gray-600 hover:text-primary block py-2"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    Contact
-                  </Link>
-                </li>
-              </ul>
-            </nav>
+                    <LogOut className="h-5 w-5" />
+                    <span>Log Out</span>
+                  </button>
+                </>
+              )}
+
+              <Link
+                href={user ? "/dashboard/listings/create" : "/auth/login"}
+                onClick={() => setIsMenuOpen(false)}
+                className="w-full bg-gradient-to-r from-secondary to-primary text-white py-3.5 rounded-xl font-bold text-center shadow-md flex items-center justify-center space-x-2 mt-4"
+              >
+                <PlusCircle className="w-5 h-5" />
+                <span>List an Item</span>
+              </Link>
+            </div>
           </MainPadding>
         </div>
       )}
     </header>
-  )
-}
+  );
+};
 
-export default Header
-
+export default Header;

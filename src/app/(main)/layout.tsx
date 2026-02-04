@@ -2,13 +2,13 @@ import Footer from "@/components/home/footer";
 import Header from "@/components/home/header";
 import Providers from "@/services/providers";
 import type { Metadata } from "next";
-import { Kanit } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 import "../globals.css";
 
-const kanit = Kanit({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -24,7 +24,7 @@ export default function MainLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${kanit.className} antialiased`}>
+      <body className={`${inter.className} antialiased`}>
         <Providers>
           <Header />
           {children}

@@ -32,7 +32,7 @@ export default function ListingsPage() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-semibold">My Listings</h2>
-        <Button onClick={() => router.push("/dashboard/listings/new")}>
+        <Button onClick={() => router.push("/dashboard/listings/create")}>
           <Plus className="w-4 h-4 mr-2" />
           Create New Listing
         </Button>

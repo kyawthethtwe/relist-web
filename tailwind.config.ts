@@ -17,15 +17,19 @@ export default {
   	},
   	extend: {
   		colors: {
-			primary: {
-				DEFAULT: "#113B70",
-				light1: "#01427C",
-				light2: "#2C599D",
-			  },
-			  highlight: {
-				DEFAULT: "#F98124",
-				light: "#F29B32",
-			  },
+			// primary: {
+			// 	DEFAULT: "#113B70",
+			// 	light1: "#01427C",
+			// 	light2: "#2C599D",
+			//   },
+			//   highlight: {
+			// 	DEFAULT: "#F98124",
+			// 	light: "#F29B32",
+			//   },
+			primary: '#0ea5e9', // Sky Blue/Deep Blue feel
+            secondary: '#10b981', // Emerald/Mint Green
+            accent: '#f97316', // Orange
+            dark: '#0f172a', // Slate 900
   		},
 		keyframes: {
 		"accordion-down": {

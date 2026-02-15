@@ -123,7 +123,7 @@ export async function getTransactionDetails(transactionId: string): Promise<Tran
 
 //update transaction details
 export async function updateTransactionDetails(transactionId: string, data: Partial<Transaction>): Promise<Transaction> {
-    const response = await axiosInstance.put(`/transaction/${transactionId}`, data);
+    const response = await axiosInstance.patch(`/transaction/${transactionId}`, data);
     return response.data;
 }
 //update transaction item status
@@ -135,6 +135,8 @@ export async function updateTransactionItem(itemId: string, data: UpdateItemStat
 
 //cancel transaction
 export async function cancelTransaction(transactionId: string, reason: string): Promise<Transaction> {
-    const response = await axiosInstance.post(`/transaction/${transactionId}`, { reason });
+    const response = await axiosInstance.delete(`/transaction/${transactionId}`, {
+      data: { reason },
+    });
     return response.data;
 }

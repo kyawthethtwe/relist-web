@@ -76,6 +76,13 @@ const itemVariants = {
 
 const CategoriesGrid: React.FC = () => {
   const { data: categories, isLoading, error } = useGetCategories();
+
+  const toSlug = (value: string) =>
+    value
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
   
   if (isLoading) {
     return <Loading />;
@@ -135,7 +142,7 @@ const CategoriesGrid: React.FC = () => {
           return (
             <motion.div key={category.id} variants={itemVariants}>
               <Link
-                href={`/products?category=${category.name.toLowerCase()}`}
+                href={`/products?category=${category.slug || toSlug(category.name)}`}
                 className="block h-full"
               >
                 <div 

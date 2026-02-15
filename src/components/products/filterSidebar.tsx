@@ -1,252 +1,250 @@
-"use client"
-import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Slider } from "@/components/ui/slider"
-import { X } from "lucide-react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
-import { Controller, useForm } from "react-hook-form"
-import { useGetCategories } from "@/services/queries/categoryQueries"
+"use client";
+
+import { ProductSearchState } from "@/lib/product-search-state";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Slider } from "@/components/ui/slider";
+import { useGetCategories } from "@/services/queries/categoryQueries";
+import { SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+
+const DEFAULT_MIN_PRICE = 0;
+const DEFAULT_MAX_PRICE = 1000;
+
 interface FilterSidebarProps {
-  initialCategory?: string;
-  initialQuery?: string;
+  state: ProductSearchState;
+  onApplyFilters: (filters: {
+    category?: string;
+    minPrice?: number;
+    maxPrice?: number;
+  }) => void;
+  onClearFilters: () => void;
+  onClearAll: () => void;
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
 }
 
-// const categories = [
-//   { id: "clothing", name: "Clothing" },
-//   { id: "electronics", name: "Electronics" },
-//   { id: "furniture", name: "Furniture" },
-//   { id: "books", name: "Books" },
-// ]
+interface FormValues {
+  priceRange: number[];
+  categories: string[];
+}
 
-const FilterSidebar: React.FC<FilterSidebarProps> = ({ 
-  initialCategory, 
-  initialQuery, 
+const toSlug = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+const FilterSidebar: React.FC<FilterSidebarProps> = ({
+  state,
+  onApplyFilters,
+  onClearFilters,
+  onClearAll,
   isOpen = true,
   onClose,
-  className = ""
+  className = "",
 }) => {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const [priceRange, setPriceRange] = useState([0, 1000])
-  const [isMobile, setIsMobile] = useState(false)
-  const [mounted, setMounted] = useState(false)
+  const [priceRange, setPriceRange] = useState([
+    state.minPrice ?? DEFAULT_MIN_PRICE,
+    state.maxPrice ?? DEFAULT_MAX_PRICE,
+  ]);
+  const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const { data: categories, isLoading } = useGetCategories()
+  const { data: categories, isLoading } = useGetCategories();
 
-  // Check if we're on the client-side and handle mobile detection
   useEffect(() => {
-    setMounted(true)
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 1024)
-    }
-    
-    handleResize() // Set initial value
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-  
-  interface FormValues {
-    priceRange: number[];
-    categories: string[];
-  }
+    setMounted(true);
+    const handleResize = () => setIsMobile(window.innerWidth < 1024);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const { control, handleSubmit, setValue } = useForm<FormValues>({
     defaultValues: {
-      priceRange: [0, 1000],
-      categories: initialCategory ? [initialCategory.toLowerCase()] : [],
+      priceRange: [
+        state.minPrice ?? DEFAULT_MIN_PRICE,
+        state.maxPrice ?? DEFAULT_MAX_PRICE,
+      ],
+      categories: state.category ? [state.category] : [],
     },
-  })
+  });
 
-  // Initialize form with URL parameters
   useEffect(() => {
-    if (initialCategory) {
-      setValue('categories', [initialCategory.toLowerCase()])
-    }
-    
-    // Handle price range from URL if present
-    const minPrice = searchParams.get('minPrice')
-    const maxPrice = searchParams.get('maxPrice')
-    
-    if (minPrice && maxPrice) {
-      const newPriceRange = [parseInt(minPrice), parseInt(maxPrice)]
-      setPriceRange(newPriceRange)
-      setValue('priceRange', newPriceRange)
-    }
-  }, [initialCategory, searchParams, setValue])
+    const nextRange = [
+      state.minPrice ?? DEFAULT_MIN_PRICE,
+      state.maxPrice ?? DEFAULT_MAX_PRICE,
+    ];
+    setPriceRange(nextRange);
+    setValue("priceRange", nextRange);
+    setValue("categories", state.category ? [state.category] : []);
+  }, [setValue, state.category, state.maxPrice, state.minPrice]);
 
   const onSubmit = (data: FormValues) => {
-    // Build the query string
-    const params = new URLSearchParams()
-    
-    // Add search query if it exists
-    if (initialQuery) {
-      params.append('q', initialQuery)
-    }
-    
-    // Add category filter (only use the first one for simplicity)
-    if (data.categories.length > 0) {
-      params.append('category', data.categories[0])
-    }
-    
-    // Add price range
-    params.append('minPrice', data.priceRange[0].toString())
-    params.append('maxPrice', data.priceRange[1].toString())
-    
-    // Navigate to the new URL
-    router.push(`/products?${params.toString()}`)
+    const [minPrice, maxPrice] = data.priceRange;
 
-    // Close the filter on mobile after submission
-    if (onClose) {
-      onClose()
-    }
-  }
+    onApplyFilters({
+      category: data.categories[0],
+      minPrice: minPrice === DEFAULT_MIN_PRICE ? undefined : minPrice,
+      maxPrice: maxPrice === DEFAULT_MAX_PRICE ? undefined : maxPrice,
+    });
 
-  // Base classes for filter sidebar
-  const baseClasses = "bg-white p-6 rounded-lg shadow-md h-fit z-40"
-  
-  // Desktop classes
-  const desktopClasses = "hidden lg:block sticky top-20 lg:w-64 xl:w-80 2xl:w-96"
-  
-  // Mobile classes - slide-in panel when open
-  const mobileClasses = "lg:hidden fixed inset-x-0 top-20 w-full  transform transition-transform duration-300 ease-in-out"
-  const mobileOpenClasses = "translate-x-0"
-  const mobileClosedClasses = "-translate-x-full"
+    onClose?.();
+  };
 
-  // Apply mobile or desktop styling based on isOpen state
+  const baseClasses =
+    "z-40 h-fit rounded-3xl border border-amber-100 bg-gradient-to-b from-amber-50/80 to-white p-6 shadow-lg shadow-amber-100/60";
+  const desktopClasses = "hidden lg:block sticky top-24 lg:w-72 xl:w-80";
+  const mobileClasses =
+    "lg:hidden fixed inset-x-0 top-20 w-full transform transition-transform duration-300 ease-in-out";
+  const mobileOpenClasses = "translate-x-0";
+  const mobileClosedClasses = "-translate-x-full";
+
   const sidebarClasses = `${baseClasses} ${
     !isMobile
       ? desktopClasses
       : `${mobileClasses} ${isOpen ? mobileOpenClasses : mobileClosedClasses}`
-  } ${className}`
+  } ${className}`;
 
-  if (isLoading) {
+  if (isLoading || !mounted) {
     return (
       <aside className={`${baseClasses} ${desktopClasses} ${className}`}>
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded mb-4"></div>
-          <div className="h-32 bg-gray-200 rounded mb-4"></div>
-          <div className="h-48 bg-gray-200 rounded mb-4"></div>
+          <div className="mb-4 h-6 rounded bg-amber-100" />
+          <div className="mb-4 h-28 rounded bg-amber-100" />
+          <div className="h-40 rounded bg-amber-100" />
         </div>
       </aside>
-    )
-  }
-  // If we're server-side rendering or not mounted yet, return a basic placeholder
-  if (!mounted) {
-    return (
-      <aside className={`${baseClasses} ${desktopClasses} ${className}`}>
-        <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded mb-4"></div>
-          <div className="h-32 bg-gray-200 rounded mb-4"></div>
-          <div className="h-48 bg-gray-200 rounded mb-4"></div>
-        </div>
-      </aside>
-    )
+    );
   }
 
-  // If on mobile and sidebar is not open, don't render
   if (isMobile && !isOpen) {
-    return null
+    return null;
   }
 
   return (
     <>
-      {/* Overlay for mobile */}
       {isOpen && isMobile && (
-        <div
-          className="fixed inset-0 bg-black/50 z-30"
-          onClick={onClose}
-        />
+        <div className="fixed inset-0 z-30 bg-slate-900/40" onClick={onClose} />
       )}
 
       <aside className={sidebarClasses}>
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl xl:text-2xl font-semibold">Filters</h2>
-          {/* Close button only on mobile */}
+        <div className="mb-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="rounded-full bg-white p-2 shadow-sm">
+              <SlidersHorizontal size={16} />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900">Filters</h2>
+          </div>
           {isMobile && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="lg:hidden"
-              onClick={onClose}
-            >
+            <Button className="lg:hidden" onClick={onClose} size="sm" variant="ghost">
               <X size={18} />
             </Button>
           )}
         </div>
+
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="mb-6">
-            <h3 className="text-lg 2xl:text-xl font-medium mb-2">Price Range</h3>
+          <div className="mb-8 rounded-2xl border border-amber-100 bg-white p-4">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-600">
+              Price Range
+            </h3>
             <Controller
-              name="priceRange"
               control={control}
+              name="priceRange"
               render={({ field }) => (
-                <Slider 
-                min={0} 
-                max={1000} 
-                step={10} 
-                value={field.value} 
-                onValueChange={(value) => {
-                  field.onChange(value)
-                  setPriceRange(value)
-                }} />
+                <Slider
+                  max={DEFAULT_MAX_PRICE}
+                  min={DEFAULT_MIN_PRICE}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    setPriceRange(value);
+                  }}
+                  step={10}
+                  value={field.value}
+                />
               )}
             />
-            <div className="flex justify-between mt-2">
+            <div className="mt-3 flex items-center justify-between text-sm font-semibold text-slate-700">
               <span>${priceRange[0]}</span>
               <span>${priceRange[1]}</span>
             </div>
           </div>
-          <div className="mb-6">
-            <h3 className="text-lg 2xl:text-xl font-medium mb-2">Categories</h3>
-            {categories?.map((category) => (
-              <div key={category.id} className="flex items-center mb-2">
-                <Controller
-                  name="categories"
-                  control={control}
-                  render={({ field }) => (
-                    <Checkbox
-                      id={category.id}
-                      checked={field.value.includes(category.id)}
-                      onCheckedChange={(checked) => {
-                        const newValue = checked
-                          ? [...field.value, category.id]
-                          : field.value.filter((id: string) => id !== category.id)
-                        field.onChange(newValue)
-                      }}
+
+          <div className="mb-8 rounded-2xl border border-amber-100 bg-white p-4">
+            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-600">
+              Category
+            </h3>
+            <div className="space-y-2">
+              {categories?.map((category) => {
+                const slug = category.slug || toSlug(category.name);
+                return (
+                  <div className="flex items-center" key={category.id}>
+                    <Controller
+                      control={control}
+                      name="categories"
+                      render={({ field }) => (
+                        <Checkbox
+                          checked={field.value.includes(slug)}
+                          id={slug}
+                          onCheckedChange={(checked) => {
+                            const nextValue = checked
+                              ? [slug]
+                              : field.value.filter((value) => value !== slug);
+                            field.onChange(nextValue);
+                          }}
+                        />
+                      )}
                     />
-                  )}
-                />
-                <label htmlFor={category.id} className="ml-2 text-sm xl:text-base font-medium">
-                  {category.name}
-                </label>
-              </div>
-            ))}
+                    <label className="ml-2 text-sm font-medium text-slate-700" htmlFor={slug}>
+                      {category.name}
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button type="submit" className="w-full">
+
+          <div className="space-y-2">
+            <Button className="h-11 w-full rounded-xl font-semibold" type="submit">
               Apply Filters
             </Button>
-            <Button 
-              type="button" 
-              variant="outline"
-              className="flex-shrink-0"
-              onClick={() => {
-                router.push('/products')
-                if (onClose) onClose()
-              }}
-            >
-              Reset
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={() => {
+                  setValue("categories", []);
+                  setValue("priceRange", [DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
+                  setPriceRange([DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
+                  onClearFilters();
+                  onClose?.();
+                }}
+                type="button"
+                variant="outline"
+              >
+                Clear Filters
+              </Button>
+              <Button
+                onClick={() => {
+                  setValue("categories", []);
+                  setValue("priceRange", [DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
+                  setPriceRange([DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
+                  onClearAll();
+                  onClose?.();
+                }}
+                type="button"
+                variant="ghost"
+              >
+                Clear All
+              </Button>
+            </div>
           </div>
         </form>
       </aside>
     </>
-  )
-}
+  );
+};
 
-export default FilterSidebar
-
+export default FilterSidebar;

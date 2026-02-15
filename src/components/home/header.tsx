@@ -21,18 +21,27 @@ import {
   ShoppingBag,
   ShoppingCart,
   UserPlus,
+  XCircle,
   X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import MainPadding from "../theme/MainPadding";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    if (pathname.startsWith("/products")) {
+      setSearchQuery(searchParams.get("q") || "");
+    }
+  }, [pathname, searchParams]);
 
   // Stores
   const cartItems = useCartStore((state) => state.items);
@@ -42,11 +51,58 @@ const Header = () => {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/products?q=${encodeURIComponent(searchQuery)}`);
-      setSearchQuery("");
-      setIsMenuOpen(false); // Close mobile menu on search
+    const trimmed = searchQuery.trim();
+
+    if (!trimmed) {
+      if (pathname.startsWith("/products")) {
+        const params = new URLSearchParams(searchParams.toString());
+        if (params.has("q")) {
+          params.delete("q");
+          params.delete("page");
+          if (params.get("sort") === "relevance") {
+            params.delete("sort");
+          }
+          const query = params.toString();
+          router.push(query ? `/products?${query}` : "/products");
+        }
+      }
+      return;
     }
+
+    if (pathname.startsWith("/products")) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("q", trimmed);
+      params.delete("page");
+      if (!params.get("sort")) {
+        params.set("sort", "relevance");
+      }
+      router.push(`/products?${params.toString()}`);
+    } else {
+      router.push(`/products?q=${encodeURIComponent(trimmed)}`);
+    }
+
+    setIsMenuOpen(false); // Close mobile menu on search
+  };
+
+  const clearSearch = () => {
+    setSearchQuery("");
+
+    if (!pathname.startsWith("/products")) {
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+    if (!params.has("q")) {
+      return;
+    }
+
+    params.delete("q");
+    params.delete("page");
+    if (params.get("sort") === "relevance") {
+      params.delete("sort");
+    }
+    const query = params.toString();
+    router.push(query ? `/products?${query}` : "/products");
   };
 
   const handleLogout = () => {
@@ -87,9 +143,19 @@ const Header = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-full leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all duration-200 shadow-sm focus:shadow-md"
+            className="block w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-full leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all duration-200 shadow-sm focus:shadow-md"
             placeholder="Search for vintage, tech, furniture..."
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+              aria-label="Clear search"
+            >
+              <XCircle className="h-4 w-4" />
+            </button>
+          )}
         </form>
 
         {/* Desktop Actions */}
@@ -222,14 +288,24 @@ const Header = () => {
         <div className="md:hidden bg-white border-b border-slate-100 shadow-lg animate-accordion-down">
           <MainPadding className="py-4">
             <div className="mb-4">
-              <form onSubmit={handleSearch}>
+              <form onSubmit={handleSearch} className="relative">
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full pl-4 pr-3 py-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                  className="block w-full pl-4 pr-10 py-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
                   placeholder="Search products..."
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                    aria-label="Clear search"
+                  >
+                    <XCircle className="h-4 w-4" />
+                  </button>
+                )}
               </form>
             </div>
 
@@ -286,7 +362,7 @@ const Header = () => {
               {user && (
                 <>
                   <Link
-                    href="/dashboard"
+                    href="/dashboard/listings"
                     className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
                     onClick={() => setIsMenuOpen(false)}
                   >

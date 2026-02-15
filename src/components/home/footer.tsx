@@ -34,7 +34,7 @@ const Footer = () => {
             <h4 className="font-bold text-lg mb-6">Marketplace</h4>
             <ul className="space-y-4 text-sm text-slate-400">
                 <li><Link href="/products" className="hover:text-white transition-colors">Browse All</Link></li>
-                <li><Link href="/products?category=electronic" className="hover:text-white transition-colors">Electronics</Link></li>
+                <li><Link href="/products?category=electronics" className="hover:text-white transition-colors">Electronics</Link></li>
                 <li><Link href="/products?category=fashion" className="hover:text-white transition-colors">Fashion</Link></li>
                 <li><Link href="/products?category=furniture" className="hover:text-white transition-colors">Home & Living</Link></li>
             </ul>

@@ -6,6 +6,7 @@ export interface ProductQuery {
   limit?: number;
   search?: string;
   categoryId?: string;
+  categorySlug?: string;
   condition?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -296,17 +297,37 @@ export const updateProduct = async (
   imageFiles: File[]
 ): Promise<ProductWithImages> => {
   const formData = new FormData()
-  // Append all fields to formData
+
   Object.entries(data).forEach(([key, value]) => {
-    if (value !== undefined) {
-      formData.append(key, String(value))
+    if (value === undefined || value === null) return
+
+    if (key === 'attributes' && typeof value === 'object') {
+      formData.append(key, JSON.stringify(value))
+      return
     }
+
+    if (value instanceof Date) {
+      formData.append(key, value.toISOString())
+      return
+    }
+
+    if (typeof value === 'boolean' || typeof value === 'number') {
+      formData.append(key, value.toString())
+      return
+    }
+
+    if (typeof value === 'string') {
+      formData.append(key, value)
+      return
+    }
+
+    formData.append(key, JSON.stringify(value))
   })
-  // Append image files
+
   imageFiles.forEach((file) => {
     formData.append('images', file)
   })
-  const response = await axiosInstance.put<ProductWithImages>(`/products/${id}`, formData, {
+  const response = await axiosInstance.patch<ProductWithImages>(`/products/${id}`, formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },

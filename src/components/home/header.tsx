@@ -127,7 +127,7 @@ const Header = () => {
             <span className="text-white font-bold text-xl">R</span>
           </div>
           <span className="font-bold text-2xl text-dark tracking-tight">
-            ReNew
+            ReVibe
           </span>
         </Link>
 

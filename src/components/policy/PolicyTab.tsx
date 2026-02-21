@@ -1,104 +1,139 @@
-"use client"
+"use client";
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { policyData } from "@/data/PolicyData"
-import { AnimatePresence, motion } from "framer-motion"
-import { useSearchParams } from "next/navigation"
-import { Suspense, useEffect, useState } from "react"
-import MainPadding from "../theme/MainPadding"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { policyData } from "@/data/PolicyData";
+import { motion } from "framer-motion";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import MainPadding from "../theme/MainPadding";
 
 function PolicyTabs() {
-  const [activeTab, setActiveTab] = useState(policyData[0].id)
-  const searchParams = useSearchParams()
-  const tabParam = searchParams.get("tab")
+  const [activeTab, setActiveTab] = useState(policyData[0].id);
+  const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
 
   useEffect(() => {
     if (tabParam && policyData.some((policy) => policy.id === tabParam)) {
-      setActiveTab(tabParam)
+      setActiveTab(tabParam);
     }
-  }, [tabParam])
+  }, [tabParam]);
+
+  const onTabChange = (nextTab: string) => {
+    setActiveTab(nextTab);
+
+    const nextSearchParams = new URLSearchParams(searchParams.toString());
+    nextSearchParams.set("tab", nextTab);
+    router.replace(`${pathname}?${nextSearchParams.toString()}`, { scroll: false });
+  };
 
   const renderPolicyContent = (content: string | string[]) => {
     if (Array.isArray(content)) {
+      const [intro, ...items] = content;
+
       return (
-        <ul className="list-disc pl-6 space-y-2">
-          {content.map((item, index) => (
-            <li key={index} className="text-gray-700">
-              {item}
-            </li>
-          ))}
-        </ul>
-      )
+        <div className="space-y-3">
+          {intro && <p className="text-slate-600">{intro}</p>}
+          {items.length > 0 && (
+            <ul className="list-disc space-y-2 pl-6 text-slate-600">
+              {items.map((item, index) => (
+                <li key={index}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      );
     }
-    return <p className="text-gray-700">{content}</p>
-  }
+
+    return <p className="text-slate-600">{content}</p>;
+  };
 
   return (
-    <section className="py-16 md:py-20">
+    <section className="pt-2">
       <MainPadding>
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="flex w-full overflow-x-auto justify-start h-auto p-0">
-            {policyData.map((policy) => (
-              <TabsTrigger key={policy.id} value={policy.id} className="gap-2 text-sm md:text-base 2xl:text-lg whitespace-nowrap">
-                {policy.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          <AnimatePresence mode="wait">
-            {policyData.map((policy) => (
-              <TabsContent key={policy.id} value={policy.id}>
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="bg-white rounded-lg shadow-sm border p-6 md:p-8"
+        <Tabs className="space-y-4 md:space-y-5" onValueChange={onTabChange} value={activeTab}>
+          <div className="page-card overflow-x-auto">
+            <TabsList className="h-auto min-w-full justify-start gap-2 bg-transparent p-3">
+              {policyData.map((policy) => (
+                <TabsTrigger
+                  className="rounded-xl border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 data-[state=active]:border-slate-200 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm md:px-4 md:text-sm"
+                  key={policy.id}
+                  value={policy.id}
                 >
-                  <div className="mb-6 md:mb-8">
-                    <h2 className="text-2xl md:text-3xl font-semibold mb-2">{policy.title}</h2>
-                    <p className="text-gray-600 text-sm md:text-base 2xl:text-lg">{policy.description}</p>
-                  </div>
+                  {policy.title}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
 
+          {policyData.map((policy) => (
+            <TabsContent key={policy.id} value={policy.id}>
+              <motion.div
+                animate={{ opacity: 1, y: 0 }}
+                className="page-card p-5 md:p-8"
+                initial={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.22 }}
+              >
+                <div className="mb-6 border-b border-slate-200 pb-5 md:mb-8 md:pb-6">
+                  <p className="page-kicker mb-2">Policy Detail</p>
+                  <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+                    {policy.title}
+                  </h2>
+                  <p className="mt-2 text-sm text-slate-600 md:text-base">{policy.description}</p>
+                </div>
+
+                <div className="space-y-6 md:space-y-8">
                   {policy.sections.map((section, sectionIndex) => (
-                    <div key={sectionIndex} className="mb-6 md:mb-8">
-                      <h3 className="text-xl md:text-2xl font-semibold mb-4 text-primary">{section.title}</h3>
+                    <section key={sectionIndex}>
+                      <h3 className="mb-4 text-xl font-bold text-slate-900 md:text-2xl">
+                        {section.title}
+                      </h3>
 
-                      <Accordion type="single" collapsible className="space-y-4 md:space-y-6">
+                      <Accordion className="space-y-3" collapsible type="single">
                         {section.content.map((item, itemIndex) => (
                           <AccordionItem
+                            className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 px-4 md:px-6"
                             key={itemIndex}
                             value={`${policy.id}-${sectionIndex}-${itemIndex}`}
-                            className="border rounded-lg px-4 md:px-6"
                           >
-                            <AccordionTrigger className="text-left font-medium py-4 md:py-5 text-sm md:text-base 2xl:text-lg leading-normal">
+                            <AccordionTrigger className="py-4 text-left text-sm font-semibold leading-normal text-slate-900 md:text-base">
                               {item.heading}
                             </AccordionTrigger>
-                            <AccordionContent className="pt-2 pb-4 md:pb-6 text-gray-600 text-sm md:text-base 2xl:text-lg leading-relaxed">
+                            <AccordionContent className="pb-5 text-sm leading-relaxed md:text-base">
                               {renderPolicyContent(item.text)}
                             </AccordionContent>
                           </AccordionItem>
                         ))}
                       </Accordion>
-                    </div>
+                    </section>
                   ))}
-                </motion.div>
-              </TabsContent>
-            ))}
-          </AnimatePresence>
+                </div>
+              </motion.div>
+            </TabsContent>
+          ))}
         </Tabs>
       </MainPadding>
     </section>
-  )
+  );
 }
 
 export default function PolicyTab() {
   return (
-    <Suspense fallback={<div className="flex justify-center items-center min-h-[400px]">
-      <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-    </div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[280px] items-center justify-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
+        </div>
+      }
+    >
       <PolicyTabs />
     </Suspense>
-  )
+  );
 }

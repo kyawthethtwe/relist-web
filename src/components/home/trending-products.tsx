@@ -1,147 +1,146 @@
 "use client";
+
 import ProductCard from "@/components/products/product-card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { useGetProducts } from "@/services/queries/productQueries";
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { ListFilter } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Loading } from "../theme/Loading";
 
-// Animation variants
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-}
+    transition: { staggerChildren: 0.1 },
+  },
+};
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.3 }
-  }
-}
+    transition: { duration: 0.3 },
+  },
+};
 
 const EmptyState = () => (
   <motion.div
     initial={{ opacity: 0 }}
     animate={{ opacity: 1 }}
-    className="col-span-full flex flex-col items-center justify-center py-12 text-center"
+    className="col-span-full rounded-3xl border border-dashed border-slate-300 bg-slate-50/80 px-6 py-12 text-center"
   >
-    <div className="text-gray-400 mb-4">
-      <svg
-        className="mx-auto h-12 w-12 2xl:h-16 2xl:w-16"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={2}
-          d="M4 6h16M4 10h16M4 14h16M4 18h16"
-        />
-      </svg>
+    <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-sm">
+      <ListFilter className="h-7 w-7 text-sky-600" />
     </div>
-    <h3 className="text-lg 2xl:text-xl font-medium text-gray-900 mb-1">
-      No items found
-    </h3>
-    <p className="text-gray-500 text-base 2xl:text-lg">
-      There are no items available in this category yet.
+    <h3 className="text-lg font-bold text-slate-900 md:text-xl">No items found</h3>
+    <p className="mt-2 text-sm text-slate-600 md:text-base">
+      No products match the selected category in this trending selection.
     </p>
   </motion.div>
 );
-  
-const TrendingItems = () => {
-  const { data, isLoading } = useGetProducts()
-  const [selectedCategory, setSelectedCategory] = useState("All")
-  
-  // Extract unique categories from products
-  const productCategories = data?.products 
-    ? ["All", ...new Set(data.products.map(p => p.category?.name ?? "Uncategorized"))]
-    : ["All"]
-  
-  // Get trending products (could use different criteria like newest, most viewed, etc.)
-  const trendingProducts = data?.products?.slice(0, 6) || []
 
-  const filteredItems = selectedCategory === "All" 
-    ? trendingProducts 
-    : trendingProducts.filter(item => (item.category?.name ?? "Uncategorized") === selectedCategory)
+const TrendingItems = () => {
+  const { data, isLoading } = useGetProducts();
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const trendingProducts = data?.products?.slice(0, 6) || [];
+
+  const productCategories = useMemo(() => {
+    if (!trendingProducts.length) {
+      return ["All"];
+    }
+
+    return [
+      "All",
+      ...new Set(trendingProducts.map((product) => product.category?.name ?? "Uncategorized")),
+    ];
+  }, [trendingProducts]);
+
+  const filteredItems =
+    selectedCategory === "All"
+      ? trendingProducts
+      : trendingProducts.filter(
+          (item) => (item.category?.name ?? "Uncategorized") === selectedCategory
+        );
 
   if (isLoading) {
     return (
       <section className="py-12">
-        <h2 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold mb-8">Trending Now</h2>
-        <div className="h-[400px] flex items-center justify-center">
+        <div className="mb-6">
+          <p className="page-kicker">Discover</p>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+            Trending Now
+          </h2>
+        </div>
+        <div className="page-card flex h-[320px] items-center justify-center p-6">
           <Loading />
         </div>
       </section>
-    )
+    );
   }
 
   return (
     <section className="py-12">
-      <div className="flex flex-col items-center gap-8">
-        <h2 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold">Trending Now</h2>
-        
-        {/* Responsive tabs with overflow scrolling on small screens */}
-        <div className="w-full overflow-x-auto scrollbar-hide">
-          <Tabs defaultValue="All" className="w-full min-w-max">
-            <TabsList className={cn(
+      <div className="mb-6 text-center">
+        <p className="page-kicker">Discover</p>
+        <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          Trending Now
+        </h2>
+      </div>
+
+      <div className="mb-6 w-full overflow-x-auto pb-1">
+        <Tabs
+          value={selectedCategory}
+          onValueChange={setSelectedCategory}
+          className="w-full min-w-max"
+        >
+          <TabsList
+            className={cn(
               "flex w-full",
               productCategories.length > 5 ? "justify-start" : "justify-center"
-            )}>
-              {productCategories.map((category) => (
-                <TabsTrigger
-                  key={category}
-                  value={category}
-                  onClick={() => setSelectedCategory(category)}
-                >
-                  {category}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </div>
-
-        <motion.div 
-          layout
-          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-1 sm:gap-2 md:gap-5 w-full"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          <AnimatePresence mode="wait">
-            {filteredItems.length > 0 ? (
-              filteredItems.map((item) => (
-                <motion.div
-                  key={item.id}
-                  layout
-                  variants={itemVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit={{ opacity: 0, y: 20 }}
-                >
-                  <ProductCard product={item} />
-                </motion.div>
-              ))
-            ) : (
-              <EmptyState />
             )}
-          </AnimatePresence>
-        </motion.div>
+          >
+            {productCategories.map((category) => (
+              <TabsTrigger key={category} value={category}>
+                {category}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
+
+      <motion.div
+        layout
+        className="grid w-full grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4"
+        variants={containerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+      >
+        <AnimatePresence mode="wait">
+          {filteredItems.length > 0 ? (
+            filteredItems.map((item) => (
+              <motion.div
+                key={item.id}
+                layout
+                variants={itemVariants}
+                initial="hidden"
+                animate="visible"
+                exit={{ opacity: 0, y: 20 }}
+              >
+                <ProductCard product={item} />
+              </motion.div>
+            ))
+          ) : (
+            <EmptyState />
+          )}
+        </AnimatePresence>
+      </motion.div>
     </section>
   );
 };
 
 export default TrendingItems;
-
-
-

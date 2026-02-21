@@ -1,78 +1,91 @@
-'use client'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useGetProducts } from "@/services/queries/productQueries"
-import { useSearchParams } from "next/navigation"
-import React, { useState } from "react"
-import RenderPagination from "../pagination"
-import { Loading } from "../theme/Loading"
-import ProductCard from "./product-card"
+"use client";
+
+import {
+  ProductSearchState,
+  ProductSortOption,
+  toProductsApiQuery,
+} from "@/lib/product-search-state";
+import { useGetProducts } from "@/services/queries/productQueries";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import React from "react";
+import RenderPagination from "../pagination";
+import { Loading } from "../theme/Loading";
+import ProductCard from "./product-card";
+import { Compass } from "lucide-react";
 
 interface ProductListingsProps {
-  searchQuery?: string;
-  categoryFilter?: string;
+  state: ProductSearchState;
+  onSortChange: (sort: ProductSortOption) => void;
+  onPageChange: (page: number) => void;
 }
 
-const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, categoryFilter }) => {
-  const searchParams = useSearchParams();
-  const [currentPage, setCurrentPage] = useState(Number(searchParams.get('page')) || 1);
-  const [sortOrder, setSortOrder] = useState(searchParams.get('sortBy') || "featured");
-
-  const params = {
-    page: currentPage,
-    limit: 12,
-    search: searchQuery,
-    categoryId: categoryFilter,
-    minPrice: searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined,
-    maxPrice: searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined,
-    sortBy: sortOrder === 'featured' ? 'viewCount' : (sortOrder === 'newest' ? 'createdAt' : 'price'),
-    sortOrder: (sortOrder.includes('high-low') ? 'DESC' : 'ASC') as 'ASC' | 'DESC',
-  };
-
+const ProductListings: React.FC<ProductListingsProps> = ({ state, onSortChange, onPageChange }) => {
+  const params = toProductsApiQuery(state, 12);
   const { data, isLoading, isError } = useGetProducts(params);
-
   const { products: paginatedProducts, total, totalPages } = data || {};
-  console.log("paginatedProducts ==> ", paginatedProducts)
+
+  const sortOptions: Array<{ value: ProductSortOption; label: string }> = [
+    ...(state.q ? [{ value: "relevance" as const, label: "Relevance" }] : []),
+    { value: "newest", label: "Newest" },
+    { value: "featured", label: "Most Popular" },
+    { value: "price-low-high", label: "Price: Low to High" },
+    { value: "price-high-low", label: "Price: High to Low" },
+  ];
 
   if (isLoading) {
-    return <Loading />
+    return <Loading />;
   }
 
   if (isError) {
-    return <div className="flex flex-grow justify-center items-center text-center text-4xl text-primary ">
-      Something went wrong! Please try again!
-    </div>
+    return (
+      <div className="flex flex-grow items-center justify-center text-center text-3xl text-primary">
+        Something went wrong! Please try again!
+      </div>
+    );
   }
 
   if (!paginatedProducts || paginatedProducts.length === 0) {
-    return <div className="flex-1 flex flex-col items-center justify-center py-16">
-      <h3 className="text-xl font-semibold mb-2">No products found</h3>
-      <p className="text-gray-500">Try adjusting your search or filter criteria</p>
-    </div>
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center py-16">
+        <div className="mb-3 rounded-full bg-amber-100 p-3 text-amber-700">
+          <Compass size={20} />
+        </div>
+        <h3 className="mb-2 text-xl font-semibold text-slate-900">No products found</h3>
+        <p className="text-slate-500">Try adjusting your search or filter criteria</p>
+      </div>
+    );
   }
 
   return (
-    <div className="flex-1">
-      <div className="flex justify-between items-center mb-4">
-        <p className="text-sm text-gray-500">
+    <div className="flex-1 pt-1 md:pt-2">
+      <div className="mb-5 flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <p className="text-sm text-slate-600">
           Showing {paginatedProducts.length} of {total} products
         </p>
         <Select
-          defaultValue={sortOrder}
-          onValueChange={setSortOrder}
+          onValueChange={(value) => onSortChange(value as ProductSortOption)}
+          value={state.sort}
         >
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-[190px]">
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="featured">Featured</SelectItem>
-            <SelectItem value="price-low-high">Price: Low to High</SelectItem>
-            <SelectItem value="price-high-low">Price: High to Low</SelectItem>
-            <SelectItem value="newest">Newest</SelectItem>
+            {sortOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 gap-1 sm:gap-2 md:gap-5 w-full">
+      <div className="grid w-full grid-cols-2 gap-2 sm:gap-3 md:gap-5 lg:grid-cols-3">
         {paginatedProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}
@@ -80,16 +93,16 @@ const ProductListings: React.FC<ProductListingsProps> = ({ searchQuery, category
 
       {totalPages && totalPages > 1 && (
         <RenderPagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => setCurrentPage(page)}
-          nextPage={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          prevPage={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
           className="my-16"
+          currentPage={state.page}
+          nextPage={() => onPageChange(Math.min(state.page + 1, totalPages))}
+          onPageChange={onPageChange}
+          prevPage={() => onPageChange(Math.max(state.page - 1, 1))}
+          totalPages={totalPages}
         />
       )}
     </div>
-  )
-}
+  );
+};
 
-export default ProductListings
+export default ProductListings;

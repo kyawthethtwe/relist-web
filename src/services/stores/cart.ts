@@ -37,9 +37,7 @@ export const useCartStore = create<CartStore>()(
             const quantityToAdd = item.quantity || 1;
             return {
               items: items.map((i) =>
-                i.id === normalizedId
-                  ? { ...i, quantity: i.quantity + quantityToAdd }
-                  : i
+                i.id === normalizedId ? { ...i, quantity: i.quantity + quantityToAdd } : i
               ),
             };
           }
@@ -60,19 +58,14 @@ export const useCartStore = create<CartStore>()(
         set((state) => ({
           items: state.items
             .map((item) => ({ ...item, id: String(item.id) }))
-            .map((item) =>
-              item.id === String(id) ? { ...item, quantity } : item
-            ), // find the item and update the quantity
+            .map((item) => (item.id === String(id) ? { ...item, quantity } : item)), // find the item and update the quantity
         })),
       // clear the cart
       clearCart: () => set({ items: [] }),
       // get the total price of all items in the cart
       getTotal: () => {
         const items = get().items;
-        return items.reduce(
-          (total, item) => total + item.price * item.quantity,
-          0
-        );
+        return items.reduce((total, item) => total + item.price * item.quantity, 0);
       },
       setInstantBuyItem: (item) => set({ instantBuyItem: item }),
     }),

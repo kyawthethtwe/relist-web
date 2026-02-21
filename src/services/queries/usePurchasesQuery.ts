@@ -7,7 +7,7 @@ import {
   getTransactionDetails,
   updateTransactionDetails,
   updateTransactionItem,
-  cancelTransaction
+  cancelTransaction,
 } from "../api/purchase";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TransactionQueryParams, UpdateItemStatus } from "../api/purchase";
@@ -48,10 +48,7 @@ export function useGetAllTransactions(params?: TransactionQueryParams) {
   });
 }
 
-export function useGetTransactionDetails(
-  transactionId: string | null,
-  enabled = true
-) {
+export function useGetTransactionDetails(transactionId: string | null, enabled = true) {
   return useQuery({
     queryKey: ["transactionDetails", transactionId],
     queryFn: () => getTransactionDetails(transactionId!),
@@ -69,32 +66,33 @@ export function useUpdateTransactionDetails(transactionId: string) {
     onError: (error) => {
       console.error("Error updating transaction:", error);
       toast.error("Failed to update transaction. Please try again.");
-    }
-  })
+    },
+  });
 }
 
 export function useUpdateTransactionItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ itemId, data}: {itemId: string; data: UpdateItemStatus}) => updateTransactionItem(itemId, data),
-    
+    mutationFn: ({ itemId, data }: { itemId: string; data: UpdateItemStatus }) =>
+      updateTransactionItem(itemId, data),
+
     onSuccess: () => {
       toast.success("Transaction item updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["mySales"] });
       queryClient.invalidateQueries({ queryKey: ["mySalesItems"] });
     },
-    
+
     onError: (error) => {
       console.error("Error updating transaction item:", error);
       toast.error("Failed to update transaction item. Please try again.");
-    }
-  })
+    },
+  });
 }
 
 export function useCancelTransaction() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ transactionId, reason }: { transactionId: string; reason: string }) => 
+    mutationFn: ({ transactionId, reason }: { transactionId: string; reason: string }) =>
       cancelTransaction(transactionId, reason),
 
     onSuccess: () => {
@@ -105,6 +103,6 @@ export function useCancelTransaction() {
     onError: (error) => {
       console.error("Error cancelling transaction:", error);
       toast.error("Failed to cancel transaction. Please try again.");
-    }
-  })
+    },
+  });
 }

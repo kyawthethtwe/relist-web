@@ -11,13 +11,13 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "i.imgur.com",
-        pathname: "/**", 
+        pathname: "/**",
       },
       {
         protocol: "https",
         hostname: "res.cloudinary.com",
         pathname: "/**",
-      }
+      },
     ],
   },
 };

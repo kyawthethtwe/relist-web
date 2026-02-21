@@ -1,18 +1,24 @@
 import Providers from "@/services/providers";
 import type { Metadata } from "next";
-import { Kanit } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
 import { Toaster } from "sonner";
-import "../../globals.css"
-const kanit = Kanit({
+import "../../globals.css";
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: 'SecondHand - Authentication',
-  description: 'Sign in or create an account for SecondHand marketplace',
-}
+  title: "ReVibe Authentication",
+  description: "Sign in or create an account to buy and sell on ReVibe.",
+};
 
 export default function AuthLayout({
   children,
@@ -21,7 +27,7 @@ export default function AuthLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${kanit.className} antialiased`}>
+      <body className={`${manrope.variable} ${sora.variable} antialiased`}>
         <Providers>
           {children}
           <Toaster position="top-right" richColors />

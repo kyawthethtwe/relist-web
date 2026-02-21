@@ -1,244 +1,238 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery"
-import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck, TruckIcon } from "lucide-react"
-import Image from "next/image"
-import { useParams, useRouter } from "next/navigation"
-
-const getStatusBadge = (status: string) => {
-    const statusConfig = {
-        completed: { bg: "bg-green-500", text: "text-white" },
-        pending: { bg: "bg-yellow-500", text: "text-white" },
-        cancelled: { bg: "bg-red-500", text: "text-white" },
-        paid: { bg: "bg-blue-500", text: "text-white" },
-        shipping: { bg: "bg-purple-500", text: "text-white" },
-        refunded: { bg: "bg-gray-500", text: "text-white" },
-        expired: { bg: "bg-orange-500", text: "text-white" },
-    }
-
-    const config = statusConfig[status as keyof typeof statusConfig] || { bg: "bg-gray-500", text: "text-white" }
-
-    return (
-        <span className={`px-3 py-1 text-sm font-semibold rounded-full ${config.bg} ${config.text}`}>
-            {status.charAt(0).toUpperCase() + status.slice(1)}
-        </span>
-    )
-}
+import { Button } from "@/components/ui/button";
+import StatusBadge from "@/components/theme/StatusBadge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
+import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck, TruckIcon } from "lucide-react";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 
 export default function TransactionDetailsPage() {
-    const params = useParams()
-    const router = useRouter()
-    const transactionId = params.id as string
+  const params = useParams();
+  const router = useRouter();
+  const transactionId = params.id as string;
 
-    const { data: transaction, isLoading, error } = useGetTransactionDetails(transactionId)
+  const { data: transaction, isLoading, error } = useGetTransactionDetails(transactionId);
 
-    if (isLoading) {
-        return (
-            <div className="flex items-center justify-center py-12">
-                <div className="text-center">
-                    <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-                    <p>Loading transaction details...</p>
-                </div>
-            </div>
-        )
-    }
-
-    if (error || !transaction) {
-        return (
-            <div className="text-center py-12">
-                <h2 className="text-2xl font-semibold mb-4 text-red-600">Error</h2>
-                <p className="text-muted-foreground">Failed to load transaction details.</p>
-                <Button onClick={() => router.back()} className="mt-4">
-                    Go Back
-                </Button>
-            </div>
-        )
-    }
-
+  if (isLoading) {
     return (
-        <div className="space-y-6 max-w-5xl mx-auto">
-            <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => router.back()}>
-                    <ArrowLeft className="h-5 w-5" />
-                </Button>
-                <div>
-                    <h1 className="text-2xl font-bold">Transaction Details</h1>
-                    <p className="text-muted-foreground text-sm">ID: #{transaction.id}</p>
-                </div>
-                <div className="ml-auto">
-                    {getStatusBadge(transaction.status)}
-                </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {/* Main Content - Items */}
-                <div className="md:col-span-2 space-y-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Package className="h-5 w-5" />
-                                Items
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            {transaction.items.map((item) => (
-                                <div key={item.id} className="flex flex-wrap gap-4 pb-4 border-b last:border-0 last:pb-0">
-                                    <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border bg-gray-100">
-                                        <Image
-                                            src={item.product.images.find(img => img.isMain)?.url || "/placeholder.jpg"}
-                                            alt={item.product.title}
-                                            fill
-                                            className="object-cover"
-                                        />
-                                    </div>
-                                    <div className="flex-grow">
-                                        <div className="flex justify-between items-start">
-                                            <div>
-                                                <h4 className="font-medium">{item.product.title}</h4>
-                                                <p className="text-sm text-muted-foreground">Seller: {item.seller.name}</p>
-                                            </div>
-                                            {getStatusBadge(item.status)}
-                                        </div>
-                                        <div className="flex items-center gap-4 mt-2 text-sm">
-                                            <span className="bg-gray-100 px-2 py-1 rounded">Qty: {item.quantity}</span>
-                                            <span className="font-medium">${item.unitPrice.toFixed(2)}</span>
-                                        </div>
-                                    </div>
-                                    <div className="text-right self-end">
-                                        <p className="font-bold">${(item.unitPrice * item.quantity).toFixed(2)}</p>
-                                    </div>
-                                    { (item.status === 'shipped' || item.status === 'delivered') && item.trackingNumber && (
-                                        <div className="bg-blue-50 border border-blue-100 rounded p-3 text-sm mt-2 w-full">
-                                            <div className="flex items-center gap-2">
-                                                <TruckIcon className="h-4 w-4 text-blue-500" />
-                                                <span className="font-semibold">Tracking #: {item.trackingNumber}</span>
-                                            </div>
-                                            {item.shippingMethod && (
-                                                <div className="text-xs text-muted-foreground mt-1">
-                                                    Carrier: {item.shippingMethod}
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}   
-                                </div>
-                            ))}
-
-                            <div className="pt-4 flex justify-between items-center border-t mt-4">
-                                <span className="font-semibold">Total Amount</span>
-                                <span className="text-xl font-bold">${transaction.totalAmount.toFixed(2)}</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Timeline / Status (Placeholder for now as we don't have full history API) */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Truck className="h-5 w-5" />
-                                Order Status
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="space-y-4">
-                                <div className="flex gap-4">
-                                    <div className="flex flex-col items-center">
-                                        <div className="w-3 h-3 bg-primary rounded-full"></div>
-                                        <div className="w-0.5 h-full bg-gray-200"></div>
-                                    </div>
-                                    <div className="pb-4">
-                                        <p className="font-medium">Order Placed</p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {new Date(transaction.createdAt).toLocaleString()}
-                                        </p>
-                                    </div>
-                                </div>
-                                {/* Add more status steps based on transaction.status if needed */}
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                {/* Sidebar - Info */}
-                <div className="space-y-6">
-                    {/* Shipping Info */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <MapPin className="h-4 w-4" />
-                                Shipping Details
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-sm space-y-3">
-                            {transaction.shippingInstructions ? (
-                                <>
-                                    <div>
-                                        <p className="font-medium text-gray-900">{transaction.shippingInstructions.recipientName}</p>
-                                        <p className="text-muted-foreground">{transaction.shippingInstructions.phone}</p>
-                                    </div>
-                                    <div>
-                                        <p className="text-muted-foreground">{transaction.shippingInstructions.address}</p>
-                                    </div>
-                                    {transaction.shippingInstructions.notes && (
-                                        <div className="pt-2 border-t">
-                                            <p className="text-xs text-muted-foreground uppercase mb-1">Notes</p>
-                                            <p className="text-muted-foreground italic">{transaction.shippingInstructions.notes}</p>
-                                        </div>
-                                    )}
-                                </>
-                            ) : (
-                                <p className="text-muted-foreground">No shipping information available.</p>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    {/* Payment Info */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <CreditCard className="h-4 w-4" />
-                                Payment Info
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-sm space-y-3">
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">Payment Method</span>
-                                <span className="font-medium">Stripe</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="text-muted-foreground">Payment Status</span>
-                                <span className={`font-medium ${transaction.status === 'paid' || transaction.status === 'completed' ? 'text-green-600' : 'text-yellow-600'}`}>
-                                    {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
-                                </span>
-                            </div>
-                            {transaction.paymentIntentId && (
-                                <div className="pt-2 border-t">
-                                    <p className="text-xs text-muted-foreground mb-1">Transaction ID</p>
-                                    <p className="font-mono text-xs break-all">{transaction.paymentIntentId}</p>
-                                </div>
-                            )}
-                        </CardContent>
-                    </Card>
-
-                    {/* Buyer/Seller Info (Context dependent) */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2 text-base">
-                                <Box className="h-4 w-4" />
-                                Participants
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent className="text-sm space-y-4">
-                            <div>
-                                <p className="text-xs text-muted-foreground uppercase mb-1">Buyer</p>
-                                <p className="font-medium">{transaction.buyer.name}</p>
-                                <p className="text-muted-foreground">{transaction.buyer.email}</p>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
+      <div className="flex items-center justify-center py-16">
+        <div className="text-center">
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="text-sm text-slate-600">Loading transaction details...</p>
         </div>
-    )
+      </div>
+    );
+  }
+
+  if (error || !transaction) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+        <h2 className="text-xl font-bold text-red-700">Failed to load details</h2>
+        <p className="mt-2 text-sm text-red-600">Please try again.</p>
+        <Button className="mt-4 h-10 rounded-xl" onClick={() => router.back()}>
+          Go back
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+        <div className="mb-3 flex items-center gap-2">
+          <Button
+            className="h-9 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            onClick={() => router.back()}
+            size="sm"
+            variant="outline"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back
+          </Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="page-kicker mb-1">Purchase Detail</p>
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+              Order #{transaction.id.slice(0, 10)}
+            </h1>
+            <p className="mt-2 text-sm text-slate-600">
+              Placed {new Date(transaction.createdAt).toLocaleString()}
+            </p>
+          </div>
+          <StatusBadge status={transaction.status} />
+        </div>
+      </section>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+        <div className="space-y-5">
+          <Card className="rounded-2xl border-slate-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Package className="h-5 w-5" />
+                Items
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {transaction.items.map((item) => (
+                <article
+                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 md:p-4"
+                  key={item.id}
+                >
+                  <div className="flex gap-3">
+                    <Image
+                      alt={item.product.title}
+                      className="h-20 w-20 rounded-xl object-cover"
+                      height={80}
+                      src={item.product.images.find((img) => img.isMain)?.url || "/placeholder.jpg"}
+                      width={80}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <h4 className="text-sm font-semibold text-slate-900 md:text-base">
+                            {item.product.title}
+                          </h4>
+                          <p className="text-xs text-slate-500 md:text-sm">
+                            Seller: {item.seller.name}
+                          </p>
+                        </div>
+                        <StatusBadge status={item.status} />
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                        <span className="rounded-md bg-white px-2 py-1 text-slate-600">
+                          Qty {item.quantity}
+                        </span>
+                        <span className="font-semibold text-slate-900">
+                          ${item.unitPrice.toFixed(2)}
+                        </span>
+                        <span className="font-semibold text-slate-900">
+                          ${(item.unitPrice * item.quantity).toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {(item.status === "shipped" || item.status === "delivered") &&
+                    item.trackingNumber && (
+                      <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm">
+                        <div className="flex items-center gap-2 text-sky-700">
+                          <TruckIcon className="h-4 w-4" />
+                          <span className="font-semibold">Tracking: {item.trackingNumber}</span>
+                        </div>
+                        {item.shippingMethod && (
+                          <p className="mt-1 text-xs text-slate-600">
+                            Carrier: {item.shippingMethod}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                </article>
+              ))}
+
+              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
+                <span className="text-sm font-semibold text-slate-600">Total amount</span>
+                <span className="text-xl font-black text-slate-900">
+                  ${transaction.totalAmount.toFixed(2)}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-slate-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg">
+                <Truck className="h-5 w-5" />
+                Order status
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-3">
+                <div className="mt-1 h-3 w-3 rounded-full bg-primary" />
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">Order placed</p>
+                  <p className="text-sm text-slate-600">
+                    {new Date(transaction.createdAt).toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="space-y-5">
+          <Card className="rounded-2xl border-slate-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <MapPin className="h-4 w-4" />
+                Shipping details
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {transaction.shippingInstructions ? (
+                <>
+                  <div>
+                    <p className="font-semibold text-slate-900">
+                      {transaction.shippingInstructions.recipientName}
+                    </p>
+                    <p className="text-slate-600">{transaction.shippingInstructions.phone}</p>
+                  </div>
+                  <p className="text-slate-600">{transaction.shippingInstructions.address}</p>
+                  {transaction.shippingInstructions.notes && (
+                    <p className="rounded-lg bg-slate-50 p-2 text-slate-500">
+                      {transaction.shippingInstructions.notes}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <p className="text-slate-500">No shipping details available.</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-slate-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <CreditCard className="h-4 w-4" />
+                Payment
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-slate-500">Method</span>
+                <span className="font-medium text-slate-900">Stripe</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">Status</span>
+                <span className="font-medium capitalize text-slate-900">{transaction.status}</span>
+              </div>
+              {transaction.paymentIntentId && (
+                <div className="rounded-lg bg-slate-50 p-2">
+                  <p className="text-xs text-slate-500">Payment intent</p>
+                  <p className="mt-1 break-all font-mono text-xs text-slate-700">
+                    {transaction.paymentIntentId}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-2xl border-slate-200">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Box className="h-4 w-4" />
+                Buyer
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1 text-sm">
+              <p className="font-semibold text-slate-900">{transaction.buyer.name}</p>
+              <p className="text-slate-600">{transaction.buyer.email}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
 }

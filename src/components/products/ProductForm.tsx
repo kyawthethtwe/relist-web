@@ -12,11 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -25,12 +21,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  createProductSchema,
-  type CreateProductFormData,
-} from "@/lib/product-schema";
+import { createProductSchema, type CreateProductFormData } from "@/lib/product-schema";
 import type { CreateProductPayload } from "@/services/api/product";
-import { useCreateProduct, useGetSingleProduct, useUpdateProduct } from "@/services/queries/productQueries";
+import {
+  useCreateProduct,
+  useGetSingleProduct,
+  useUpdateProduct,
+} from "@/services/queries/productQueries";
 import { useGetCategories } from "@/services/queries/categoryQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
@@ -55,8 +52,10 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
   const { data: categories, isLoading: categoriesLoading } = useGetCategories();
   const { mutateAsync: createProduct, isPending } = useCreateProduct();
 
-  const { data: productData, isLoading: productLoading } = useGetSingleProduct(productId, { enabled: mode === "edit" && !!productId });
-  
+  const { data: productData, isLoading: productLoading } = useGetSingleProduct(productId, {
+    enabled: mode === "edit" && !!productId,
+  });
+
   const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
 
   const form = useForm<CreateProductFormData>({
@@ -92,33 +91,40 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
 
   useEffect(() => {
     if (mode === "edit" && productData) {
-      const attributesArray = productData.attributes 
-      ? Object.entries(productData.attributes).map(([key, value]) => ({ key, value: String(value) }))
-      : [];
+      const attributesArray = productData.attributes
+        ? Object.entries(productData.attributes).map(([key, value]) => ({
+            key,
+            value: String(value),
+          }))
+        : [];
       form.reset({
-      title: productData.title,
-      description: productData.description,
-      price: productData.price,
-      quantity: productData.quantity || 1,
-      condition: productData.condition,
-      status: productData.status,
-      categoryId: productData.categoryId,
-      brand: productData.brand || "",
-      model: productData.model || "",
-      yearOfPurchase: productData.yearOfPurchase || undefined,
-      originalPrice: productData.originalPrice || undefined,
-      isNegotiable: productData.isNegotiable || false,
-      location: productData.location || "",
-      latitude: productData.latitude || undefined,
-      longitude: productData.longitude || undefined,
-      availableUntil: productData.availableUntil ? new Date(productData.availableUntil) : undefined,
-      isUrgentSale: productData.isUrgentSale || false,
-      hasWarranty: productData.hasWarranty || false,
-      warrantyExpiration: productData.warrantyExpiration ? new Date(productData.warrantyExpiration) : undefined,
-      reasonForSelling: productData.reasonForSelling || "",
-      attributes: attributesArray,
-      images: [], // New images to upload
-    });
+        title: productData.title,
+        description: productData.description,
+        price: productData.price,
+        quantity: productData.quantity || 1,
+        condition: productData.condition,
+        status: productData.status,
+        categoryId: productData.categoryId,
+        brand: productData.brand || "",
+        model: productData.model || "",
+        yearOfPurchase: productData.yearOfPurchase || undefined,
+        originalPrice: productData.originalPrice || undefined,
+        isNegotiable: productData.isNegotiable || false,
+        location: productData.location || "",
+        latitude: productData.latitude || undefined,
+        longitude: productData.longitude || undefined,
+        availableUntil: productData.availableUntil
+          ? new Date(productData.availableUntil)
+          : undefined,
+        isUrgentSale: productData.isUrgentSale || false,
+        hasWarranty: productData.hasWarranty || false,
+        warrantyExpiration: productData.warrantyExpiration
+          ? new Date(productData.warrantyExpiration)
+          : undefined,
+        reasonForSelling: productData.reasonForSelling || "",
+        attributes: attributesArray,
+        images: [], // New images to upload
+      });
     }
   }, [mode, productData, form]);
 
@@ -146,15 +152,17 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
         warrantyExpiration: data.warrantyExpiration?.toISOString(),
         reasonForSelling: data.reasonForSelling || undefined,
         // Convert attributes array to object
-        attributes: (data.attributes || []).reduce((acc, attr) => {
-          acc[attr.key] = attr.value;
-          return acc;
-        }, {} as Record<string, string>),
+        attributes: (data.attributes || []).reduce(
+          (acc, attr) => {
+            acc[attr.key] = attr.value;
+            return acc;
+          },
+          {} as Record<string, string>
+        ),
       };
 
       if (mode === "edit" && productId) {
         await updateProduct({ id: productId, data: payload, imageFiles });
-        console.log("Edit mode - productId:", productId, "payload:", payload);
         router.push(`/dashboard/listings`);
       } else {
         // Create mode
@@ -173,23 +181,11 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
     },
     {
       title: "Product Details",
-      fields: [
-        "brand",
-        "model",
-        "yearOfPurchase",
-        "originalPrice",
-        "isNegotiable",
-      ],
+      fields: ["brand", "model", "yearOfPurchase", "originalPrice", "isNegotiable"],
     },
     {
       title: "Location & Availability",
-      fields: [
-        "location",
-        "latitude",
-        "longitude",
-        "availableUntil",
-        "isUrgentSale",
-      ],
+      fields: ["location", "latitude", "longitude", "availableUntil", "isUrgentSale"],
     },
     {
       title: "Warranty & Selling Info",
@@ -198,18 +194,18 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
   ];
   if (mode === "edit" && productLoading) return <Loading />;
   if (mode === "edit" && !productData) {
+    return (
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+        <h2 className="mb-4 text-2xl font-bold text-red-700">Product not found</h2>
+        <p className="mb-4 text-sm text-red-600 md:text-base">
+          The product you&apos;re trying to edit doesn&apos;t exist.
+        </p>
+        <Button onClick={() => router.push("/dashboard/listings")}>Back to Listings</Button>
+      </div>
+    );
+  }
   return (
-    <div className="text-center py-12">
-      <h2 className="text-2xl font-semibold mb-4 text-red-600">Product Not Found</h2>
-      <p className="text-muted-foreground mb-4">The product you&apos;re trying to edit doesn&apos;t exist.</p>
-      <Button onClick={() => router.push("/dashboard/listings")}>
-        Back to Listings
-      </Button>
-    </div>
-  );
-}
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
       {/* Form */}
       <div className="lg:col-span-2">
         <Form {...form}>
@@ -218,9 +214,11 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-lg p-6 shadow-sm border"
+              className="page-card p-6 md:p-7"
             >
-              <h2 className="text-xl font-semibold mb-4">Product Images</h2>
+              <h2 className="mb-4 text-2xl font-black tracking-tight text-slate-900">
+                Product Images
+              </h2>
               <FormField
                 control={form.control}
                 name="images"
@@ -268,10 +266,12 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 + sectionIndex * 0.1 }}
-                className="bg-white rounded-lg p-6 shadow-sm border"
+                className="page-card p-6 md:p-7"
               >
-                <h2 className="text-xl font-semibold mb-6">{section.title}</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <h2 className="mb-6 text-xl font-black tracking-tight text-slate-900">
+                  {section.title}
+                </h2>
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {/* Basic Information Fields */}
                   {section.title === "Basic Information" && (
                     <>
@@ -283,10 +283,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                             <FormItem>
                               <FormLabel>Title *</FormLabel>
                               <FormControl>
-                                <Input
-                                  placeholder="Enter product title"
-                                  {...field}
-                                />
+                                <Input placeholder="Enter product title" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -328,9 +325,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="0.00"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseFloat(e.target.value) || 0
-                                  )
+                                  field.onChange(Number.parseFloat(e.target.value) || 0)
                                 }
                               />
                             </FormControl>
@@ -352,9 +347,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="1"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseInt(e.target.value) || 1
-                                  )
+                                  field.onChange(Number.parseInt(e.target.value) || 1)
                                 }
                               />
                             </FormControl>
@@ -369,10 +362,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>Condition *</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                            >
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
                                 <SelectTrigger>
                                   <SelectValue placeholder="Select condition" />
@@ -380,9 +370,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                               </FormControl>
                               <SelectContent>
                                 <SelectItem value="new">New</SelectItem>
-                                <SelectItem value="like_new">
-                                  Like New
-                                </SelectItem>
+                                <SelectItem value="like_new">Like New</SelectItem>
                                 <SelectItem value="good">Good</SelectItem>
                                 <SelectItem value="fair">Fair</SelectItem>
                                 <SelectItem value="poor">Poor</SelectItem>
@@ -418,10 +406,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 </FormControl>
                                 <SelectContent>
                                   {categories?.map((category) => (
-                                    <SelectItem
-                                      key={category.id}
-                                      value={category.id}
-                                    >
+                                    <SelectItem key={category.id} value={category.id}>
                                       {category.name}
                                     </SelectItem>
                                   ))}
@@ -480,9 +465,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="2023"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseInt(e.target.value) || undefined
-                                  )
+                                  field.onChange(Number.parseInt(e.target.value) || undefined)
                                 }
                               />
                             </FormControl>
@@ -505,10 +488,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="0.00"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseFloat(e.target.value) ||
-                                      undefined
-                                  )
+                                  field.onChange(Number.parseFloat(e.target.value) || undefined)
                                 }
                               />
                             </FormControl>
@@ -524,10 +504,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                               <FormControl>
-                                <Checkbox
-                                  checked={field.value}
-                                  onCheckedChange={field.onChange}
-                                />
+                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                               </FormControl>
                               <FormLabel>Price is negotiable</FormLabel>
                             </FormItem>
@@ -569,10 +546,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="40.7128"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseFloat(e.target.value) ||
-                                      undefined
-                                  )
+                                  field.onChange(Number.parseFloat(e.target.value) || undefined)
                                 }
                               />
                             </FormControl>
@@ -594,10 +568,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 placeholder="-74.0060"
                                 {...field}
                                 onChange={(e) =>
-                                  field.onChange(
-                                    Number.parseFloat(e.target.value) ||
-                                      undefined
-                                  )
+                                  field.onChange(Number.parseFloat(e.target.value) || undefined)
                                 }
                               />
                             </FormControl>
@@ -617,7 +588,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                 <FormControl>
                                   <Button
                                     variant="outline"
-                                    className="w-full pl-3 text-left font-normal bg-transparent text-black"
+                                    className="w-full bg-transparent pl-3 text-left font-normal text-black"
                                   >
                                     {field.value ? (
                                       format(field.value, "PPP")
@@ -628,10 +599,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                   </Button>
                                 </FormControl>
                               </PopoverTrigger>
-                              <PopoverContent
-                                className="w-fit p-0"
-                                align="start"
-                              >
+                              <PopoverContent className="w-fit p-0" align="start">
                                 <Calendar
                                   mode="single"
                                   selected={field.value}
@@ -653,10 +621,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                           render={({ field }) => (
                             <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                               <FormControl>
-                                <Checkbox
-                                  checked={field.value}
-                                  onCheckedChange={field.onChange}
-                                />
+                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                               </FormControl>
                               <FormLabel>This is an urgent sale</FormLabel>
                             </FormItem>
@@ -675,10 +640,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                         render={({ field }) => (
                           <FormItem className="flex flex-row items-center space-x-3 space-y-0">
                             <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                              />
+                              <Checkbox checked={field.value} onCheckedChange={field.onChange} />
                             </FormControl>
                             <FormLabel>Product has warranty</FormLabel>
                           </FormItem>
@@ -697,7 +659,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                   <FormControl>
                                     <Button
                                       variant="outline"
-                                      className="w-full pl-3 text-left text-black font-normal bg-transparent"
+                                      className="w-full bg-transparent pl-3 text-left font-normal text-black"
                                     >
                                       {field.value ? (
                                         format(field.value, "PPP")
@@ -708,10 +670,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                                     </Button>
                                   </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent
-                                  className="w-auto p-0"
-                                  align="start"
-                                >
+                                <PopoverContent className="w-auto p-0" align="start">
                                   <Calendar
                                     mode="single"
                                     selected={field.value}
@@ -756,17 +715,20 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="bg-white rounded-lg p-6 shadow-sm border"
+              className="page-card p-6 md:p-7"
             >
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold">Additional Attributes</h2>
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="text-xl font-black tracking-tight text-slate-900">
+                  Additional Attributes
+                </h2>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                   onClick={() => appendAttribute({ key: "", value: "" })}
                 >
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="mr-2 h-4 w-4" />
                   Add Attribute
                 </Button>
               </div>
@@ -816,21 +778,23 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7 }}
-              className="flex flex-col sm:flex-row gap-4 justify-end"
+              className="flex flex-col justify-end gap-4 sm:flex-row"
             >
               <Button
                 type="button"
                 onClick={form.handleSubmit(handleSubmit)}
-                disabled={(isPending || isUpdating || productLoading) || !form.formState.isValid}
-                className="sm:w-auto w-full"
+                disabled={isPending || isUpdating || productLoading || !form.formState.isValid}
+                className="h-11 w-full rounded-xl sm:w-auto"
               >
-                {(isPending || isUpdating)? (
+                {isPending || isUpdating ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     {mode === "edit" ? "Updating..." : "Publishing..."}
                   </>
+                ) : mode === "edit" ? (
+                  "Update Product"
                 ) : (
-                  mode === "edit" ? "Update Product" : "Publish Product"
+                  "Publish Product"
                 )}
               </Button>
             </motion.div>

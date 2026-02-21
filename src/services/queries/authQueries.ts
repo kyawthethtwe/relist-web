@@ -2,15 +2,14 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { loginUser, logoutUser, registerUser } from "../api/auths";
 import { useUserStore } from "../stores/user";
-import Cookies from "js-cookie";
 
 export function useRegister() {
+  const { setUser } = useUserStore();
   return useMutation({
-    mutationFn: (data: { name: string, email: string, password: string }) => registerUser(data),
+    mutationFn: (data: { name: string; email: string; password: string }) => registerUser(data),
     onSuccess: (response) => {
-      // Save JWT token to cookies  
-      if (response.access_token) {
-        Cookies.set("access_token", response.access_token, { expires: 7 }); // Expires in 7 days
+      if (response.user) {
+        setUser(response.user);
       }
       toast.success("Registration successful!");
     },
@@ -23,13 +22,11 @@ export function useRegister() {
 export function useLogin() {
   const { setUser } = useUserStore();
   return useMutation({
-    mutationFn: (data: { email: string, password: string }) => loginUser(data),
+    mutationFn: (data: { email: string; password: string }) => loginUser(data),
     onSuccess: (response) => {
-      // Save JWT token to cookies
-      if (response.access_token) {
-        Cookies.set("access_token", response.access_token, { expires: 7 }); // Expires in 7 days
+      if (response.user) {
+        setUser(response.user);
       }
-      setUser(response.user);
       toast.success("Login successful!");
     },
     onError: () => {
@@ -64,8 +61,6 @@ export function useLogout() {
   return useMutation({
     mutationFn: logoutUser,
     onSuccess: () => {
-      // Clear token and user data
-      Cookies.remove("access_token");
       setUser(null);
       toast.success("Logged out successfully!");
 

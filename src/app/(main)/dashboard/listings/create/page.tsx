@@ -1,30 +1,34 @@
-"use client"
+"use client";
 
-import ProductForm from "@/components/products/ProductForm"
-import { Button } from "@/components/ui/button"
-import { motion } from "framer-motion"
-import { ArrowLeft } from "lucide-react"
-import { useRouter } from "next/navigation"
+import ProductForm from "@/components/products/ProductForm";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function CreateProductPage() {
-  const router = useRouter()
+  const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-          <Button variant="ghost" onClick={() => router.back()} className="mb-4">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Listings
-          </Button>
-          <h1 className="text-3xl font-bold">Create New Product</h1>
-          <p className="text-gray-600 mt-2">Fill in the details below to list your product for sale</p>
-        </motion.div>
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+        <Button
+          className="mb-4 h-9 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+          onClick={() => router.back()}
+          variant="outline"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to listings
+        </Button>
+        <p className="page-kicker mb-1">Create Listing</p>
+        <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          Add a new product
+        </h1>
+        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+          Fill in product details, pricing, and photos to publish a new listing.
+        </p>
+      </section>
 
-        {/* Form - ProductForm handles submission internally */}
-        <ProductForm />
-      </div>
+      <ProductForm />
     </div>
-  )
+  );
 }

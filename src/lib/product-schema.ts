@@ -1,10 +1,20 @@
-import { z } from "zod"
+import { z } from "zod";
 
-export const productConditionEnum = z.enum(["new", "like_new", "good", "fair", "poor"])
-export const productStatusEnum = z.enum(["active", "sold", "hidden", "pending_review", "reserved", "expired"])
+export const productConditionEnum = z.enum(["new", "like_new", "good", "fair", "poor"]);
+export const productStatusEnum = z.enum([
+  "active",
+  "sold",
+  "hidden",
+  "pending_review",
+  "reserved",
+  "expired",
+]);
 
 export const createProductSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters").max(100, "Title must be less than 100 characters"),
+  title: z
+    .string()
+    .min(3, "Title must be at least 3 characters")
+    .max(100, "Title must be less than 100 characters"),
   description: z
     .string()
     .min(10, "Description must be at least 10 characters")
@@ -25,7 +35,7 @@ export const createProductSchema = z.object({
       z.object({
         key: z.string().min(1, "Key is required"),
         value: z.string().min(1, "Value is required"),
-      }),
+      })
     )
     .optional(),
   location: z.string().optional(),
@@ -52,6 +62,6 @@ export const createProductSchema = z.object({
   availableUntil: z.date().optional(),
   images: z.array(z.string()).min(1, "At least one image is required"),
   modelUrl: z.string().optional(),
-})
+});
 
-export type CreateProductFormData = z.infer<typeof createProductSchema>
+export type CreateProductFormData = z.infer<typeof createProductSchema>;

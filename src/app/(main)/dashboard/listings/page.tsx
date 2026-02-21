@@ -1,77 +1,123 @@
-"use client"
-import { Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import ListingCard from "@/components/listings/ListingCard"
-// import { useGetListings } from "@/services/queries/listingQueries"
-import { useGetUserProducts, useDeleteProduct } from "@/services/queries/productQueries"
+"use client";
+
+import ListingCard from "@/components/listings/ListingCard";
+import { Button } from "@/components/ui/button";
+import { useDeleteProduct, useGetUserProducts } from "@/services/queries/productQueries";
+import { Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+
 export default function ListingsPage() {
-  const router = useRouter()
-  // const{ data, isLoading, error } = useGetListings()
-  const{ data, isLoading, error } = useGetUserProducts()
-  const { mutateAsync: deleteProductMutate } = useDeleteProduct()
+  const router = useRouter();
+  const { data, isLoading, error } = useGetUserProducts();
+  const { mutateAsync: deleteProductMutate } = useDeleteProduct();
+
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-12">
+      <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p>Loading your wishlist...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <p className="text-sm text-slate-600">Loading your listings...</p>
         </div>
       </div>
-    )
+    );
   }
+
   if (error) {
     return (
-      <div className="text-center py-12">
-        <h2 className="text-2xl font-semibold mb-4 text-red-600">Error</h2>
-        <p className="text-muted-foreground">Failed to load listings. Please try again later.</p>
+      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+        <h2 className="text-xl font-bold text-red-700">Failed to load listings</h2>
+        <p className="mt-2 text-sm text-red-600">Please refresh and try again.</p>
       </div>
-    )
+    );
   }
+
+  if (!data?.length) {
+    return (
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="page-kicker mb-1">Listings</p>
+            <h2 className="text-2xl font-black tracking-tight text-slate-900">Your products</h2>
+          </div>
+          <Button
+            className="h-10 rounded-xl"
+            onClick={() => router.push("/dashboard/listings/create")}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Create listing
+          </Button>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
+          <h3 className="text-lg font-bold text-slate-900">No listings yet</h3>
+          <p className="mt-2 text-sm text-slate-600">
+            Add your first product to start selling on ReVibe.
+          </p>
+          <Button
+            className="mt-5 h-10 rounded-xl"
+            onClick={() => router.push("/dashboard/listings/create")}
+          >
+            Create your first listing
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-semibold">My Listings</h2>
-        <Button onClick={() => router.push("/dashboard/listings/create")}>
-          <Plus className="w-4 h-4 mr-2" />
-          Create New Listing
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="page-kicker mb-1">Listings</p>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900">
+            Your products ({data.length})
+          </h2>
+        </div>
+        <Button
+          className="h-10 rounded-xl"
+          onClick={() => router.push("/dashboard/listings/create")}
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          Create listing
         </Button>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {data?.map((listing) => (
+
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {data.map((listing) => (
           <ListingCard
-            key={listing.id}
-            listing={{
-              id: listing.id,
-              title: listing.title,
-              price: listing.price,
-              image: listing.images?.[0]?.url || "/placeholder.jpg",
-              status: listing.status,
-            }}
             actions={
-              <div className="flex gap-2">
+              <div className="flex w-full gap-2">
                 <Button
+                  className="h-9 flex-1 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  onClick={() => router.push(`/dashboard/listings/${listing.id}/edit`)}
                   size="sm"
                   variant="outline"
-                  onClick={() => router.push(`/dashboard/listings/${listing.id}/edit`)}
                 >
                   Edit
                 </Button>
                 <Button
+                  className="h-9 flex-1 rounded-lg"
+                  onClick={() => {
+                    deleteProductMutate(listing.id);
+                  }}
                   size="sm"
                   variant="destructive"
-                  onClick={() => {
-                    deleteProductMutate(listing.id)
-                  }}
                 >
                   Delete
                 </Button>
               </div>
             }
+            key={listing.id}
+            listing={{
+              id: listing.id,
+              image: listing.images?.[0]?.url || "/placeholder.jpg",
+              price: listing.price,
+              status: listing.status,
+              title: listing.title,
+            }}
           />
         ))}
       </div>
     </div>
-  )
+  );
 }
-

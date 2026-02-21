@@ -6,7 +6,7 @@ import { useUserStore } from "../stores/user";
 export function useRegister() {
   const { setUser } = useUserStore();
   return useMutation({
-    mutationFn: (data: { name: string, email: string, password: string }) => registerUser(data),
+    mutationFn: (data: { name: string; email: string; password: string }) => registerUser(data),
     onSuccess: (response) => {
       if (response.user) {
         setUser(response.user);
@@ -22,7 +22,7 @@ export function useRegister() {
 export function useLogin() {
   const { setUser } = useUserStore();
   return useMutation({
-    mutationFn: (data: { email: string, password: string }) => loginUser(data),
+    mutationFn: (data: { email: string; password: string }) => loginUser(data),
     onSuccess: (response) => {
       if (response.user) {
         setUser(response.user);

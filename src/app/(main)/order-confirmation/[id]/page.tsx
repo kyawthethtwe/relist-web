@@ -1,154 +1,174 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
-import { useGetTransaction } from "@/services/queries/paymentQueries"
-import { CheckCircle, Loader2, Package } from "lucide-react"
-import Image from "next/image"
-import { useParams, useRouter } from "next/navigation"
+import MainPadding from "@/components/theme/MainPadding";
+import PageIntro from "@/components/theme/PageIntro";
+import { Button } from "@/components/ui/button";
+import { useGetTransaction } from "@/services/queries/paymentQueries";
+import { CheckCircle2, Loader2, Package } from "lucide-react";
+import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 
 export default function OrderConfirmationPage() {
-  const params = useParams()
-  const router = useRouter()
-  
-  const { data: transaction, isLoading, error } = useGetTransaction(params.id as string)
+  const params = useParams();
+  const router = useRouter();
+  const { data: transaction, isLoading, error } = useGetTransaction(params.id as string);
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-16 flex flex-col items-center justify-center">
-        <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-        <p className="text-muted-foreground">Loading order details...</p>
-      </div>
-    )
+      <MainPadding className="pb-16">
+        <div className="flex items-center justify-center py-20">
+          <div className="text-center">
+            <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-primary" />
+            <p className="text-sm text-slate-600">Loading order details...</p>
+          </div>
+        </div>
+      </MainPadding>
+    );
   }
 
   if (error || !transaction) {
     return (
-      <div className="container mx-auto px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold mb-4 text-red-600">Error</h1>
-        <p className="text-muted-foreground mb-8">
-          {error instanceof Error ? error.message : "Order not found"}
-        </p>
-        <Button onClick={() => router.push("/")}>Return to Home</Button>
-      </div>
-    )
+      <MainPadding className="pb-16">
+        <PageIntro
+          description="We could not find this order confirmation."
+          kicker="Order"
+          title="Order unavailable"
+        />
+        <div className="page-card p-8 text-center">
+          <p className="text-sm text-slate-600">
+            {error instanceof Error ? error.message : "Order not found"}
+          </p>
+          <Button className="mt-5 h-10 rounded-xl" onClick={() => router.push("/")}>
+            Return home
+          </Button>
+        </div>
+      </MainPadding>
+    );
   }
 
+  const orderCode = transaction.id.slice(0, 8).toUpperCase();
+  const orderedDate = new Date(transaction.createdAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      {/* Success Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
-          <CheckCircle className="h-10 w-10 text-green-600" />
+    <MainPadding className="pb-16">
+      <PageIntro
+        description="Your payment has been received. We will keep you updated as sellers process shipment."
+        kicker="Order Confirmed"
+        title={`Thanks for your order #${orderCode}`}
+      />
+
+      <section className="page-card mb-6 overflow-hidden">
+        <div className="bg-gradient-to-r from-emerald-100/70 via-green-50 to-teal-50 px-5 py-6 md:px-8 md:py-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white">
+              <CheckCircle2 className="h-6 w-6" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-emerald-700">Payment successful</p>
+              <p className="text-sm text-slate-600">Ordered on {orderedDate}</p>
+            </div>
+          </div>
         </div>
-        <h1 className="text-3xl font-bold mb-2">Order Confirmed!</h1>
-        <p className="text-muted-foreground">
-          Thank you for your purchase. Your order has been received and is being processed.
-        </p>
-      </div>
 
-      {/* Order Details */}
-      <Card className="mb-6">
-        <CardContent className="p-6">
-          <div className="grid md:grid-cols-2 gap-6 mb-6">
-            <div>
-              <h3 className="font-semibold mb-2">Order Number</h3>
-              <p className="text-muted-foreground">#{transaction.id.slice(0, 8).toUpperCase()}</p>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2">Order Date</h3>
-              <p className="text-muted-foreground">
-                {new Date(transaction.createdAt).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+        <div className="grid gap-4 p-5 md:grid-cols-4 md:p-8">
+          <article className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Order number</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">#{orderCode}</p>
+          </article>
+          <article className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Status</p>
+            <p className="mt-1 text-sm font-semibold capitalize text-slate-900">
+              {transaction.status}
+            </p>
+          </article>
+          <article className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Items</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">{transaction.items.length}</p>
+          </article>
+          <article className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-xs uppercase tracking-wide text-slate-500">Total paid</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">
+              ${transaction.totalAmount.toFixed(2)}
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section className="page-card mb-6 p-5 md:p-8">
+        <h2 className="text-xl font-black tracking-tight text-slate-900 md:text-2xl">
+          Order items
+        </h2>
+        <div className="mt-5 space-y-4">
+          {transaction.items.map((item) => (
+            <article
+              className="flex gap-4 rounded-xl border border-slate-200 bg-white p-3 md:p-4"
+              key={item.id}
+            >
+              <Image
+                alt={item.product.title}
+                className="h-20 w-20 rounded-xl object-cover"
+                height={80}
+                src={item.product.images.find((img) => img.isMain)?.url || "/placeholder.jpg"}
+                width={80}
+              />
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
+                  {item.product.title}
+                </p>
+                <p className="mt-1 text-xs text-slate-500 md:text-sm">Sold by {item.seller.name}</p>
+                <p className="mt-1 text-xs text-slate-500 md:text-sm">
+                  Qty {item.quantity} x ${item.unitPrice.toFixed(2)}
+                </p>
+              </div>
+              <p className="text-sm font-semibold text-slate-900 md:text-base">
+                ${(item.unitPrice * item.quantity).toFixed(2)}
               </p>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2">Status</h3>
-              <span className="inline-block px-3 py-1 text-sm font-semibold rounded-full bg-blue-100 text-blue-800">
-                {transaction.status.charAt(0).toUpperCase() + transaction.status.slice(1)}
-              </span>
-            </div>
-            <div>
-              <h3 className="font-semibold mb-2">Total Amount</h3>
-              <p className="text-2xl font-bold">${transaction.totalAmount.toFixed(2)}</p>
-            </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {transaction.shippingInstructions && (
+        <section className="page-card mb-6 p-5 md:p-8">
+          <div className="mb-4 flex items-center gap-2">
+            <Package className="h-5 w-5 text-slate-700" />
+            <h2 className="text-xl font-black tracking-tight text-slate-900 md:text-2xl">
+              Shipping details
+            </h2>
           </div>
-
-          {/* Shipping Information */}
-          {transaction.shippingInstructions && (
-            <div className="border-t pt-6">
-              <h3 className="font-semibold mb-3 flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                Shipping Information
-              </h3>
-              <div className="space-y-1 text-muted-foreground">
-                <p>{transaction.shippingInstructions.recipientName}</p>
-                <p>{transaction.shippingInstructions.phone}</p>
-                <p>{transaction.shippingInstructions.address}</p>
-                {transaction.shippingInstructions.notes && (
-                  <p className="text-sm italic">{transaction.shippingInstructions.notes}</p>
-                )}
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Order Items */}
-      <Card className="mb-6">
-        <CardContent className="p-6">
-          <h3 className="font-semibold mb-4">Order Items</h3>
-          <div className="space-y-4">
-            {transaction.items.map((item) => (
-              <div key={item.id} className="flex gap-4 pb-4 border-b last:border-0 last:pb-0">
-                <Image
-                  src={item.product.images.find(img => img.isMain)?.url || "/placeholder.jpg"}
-                  alt={item.product.title}
-                  width={80}
-                  height={80}
-                  className="rounded-md object-cover"
-                />
-                <div className="flex-grow">
-                  <h4 className="font-medium">{item.product.title}</h4>
-                  <p className="text-sm text-muted-foreground">Quantity: {item.quantity}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Sold by: {item.seller.name}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold">${(item.unitPrice * item.quantity).toFixed(2)}</p>
-                  <p className="text-sm text-muted-foreground">${item.unitPrice.toFixed(2)} each</p>
-                </div>
-              </div>
-            ))}
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <p className="text-sm font-semibold text-slate-900">
+              {transaction.shippingInstructions.recipientName}
+            </p>
+            <p className="mt-1 text-sm text-slate-600">{transaction.shippingInstructions.phone}</p>
+            <p className="mt-1 text-sm text-slate-600">
+              {transaction.shippingInstructions.address}
+            </p>
+            {transaction.shippingInstructions.notes && (
+              <p className="mt-2 text-sm italic text-slate-500">
+                {transaction.shippingInstructions.notes}
+              </p>
+            )}
           </div>
+        </section>
+      )}
 
-          {/* Order Summary */}
-          <div className="border-t mt-6 pt-6 space-y-2">
-            <div className="flex justify-between text-sm">
-              <span>Subtotal</span>
-              <span>${transaction.totalAmount.toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between font-bold text-lg pt-2 border-t">
-              <span>Total</span>
-              <span>${transaction.totalAmount.toFixed(2)}</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row gap-4 justify-center">
-        <Button onClick={() => router.push("/dashboard/purchases")} variant="outline">
-          View All Orders
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          className="h-11 rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+          onClick={() => router.push("/dashboard/purchases")}
+          variant="outline"
+        >
+          View purchase history
         </Button>
-        <Button onClick={() => router.push("/products")}>
-          Continue Shopping
+        <Button className="h-11 rounded-xl" onClick={() => router.push("/products")}>
+          Continue shopping
         </Button>
       </div>
-    </div>
-  )
+    </MainPadding>
+  );
 }

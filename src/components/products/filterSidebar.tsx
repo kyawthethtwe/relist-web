@@ -14,11 +14,7 @@ const DEFAULT_MAX_PRICE = 1000;
 
 interface FilterSidebarProps {
   state: ProductSearchState;
-  onApplyFilters: (filters: {
-    category?: string;
-    minPrice?: number;
-    maxPrice?: number;
-  }) => void;
+  onApplyFilters: (filters: { category?: string; minPrice?: number; maxPrice?: number }) => void;
   onClearFilters: () => void;
   onClearAll: () => void;
   isOpen?: boolean;
@@ -66,19 +62,13 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
 
   const { control, handleSubmit, setValue } = useForm<FormValues>({
     defaultValues: {
-      priceRange: [
-        state.minPrice ?? DEFAULT_MIN_PRICE,
-        state.maxPrice ?? DEFAULT_MAX_PRICE,
-      ],
+      priceRange: [state.minPrice ?? DEFAULT_MIN_PRICE, state.maxPrice ?? DEFAULT_MAX_PRICE],
       categories: state.category ? [state.category] : [],
     },
   });
 
   useEffect(() => {
-    const nextRange = [
-      state.minPrice ?? DEFAULT_MIN_PRICE,
-      state.maxPrice ?? DEFAULT_MAX_PRICE,
-    ];
+    const nextRange = [state.minPrice ?? DEFAULT_MIN_PRICE, state.maxPrice ?? DEFAULT_MAX_PRICE];
     setPriceRange(nextRange);
     setValue("priceRange", nextRange);
     setValue("categories", state.category ? [state.category] : []);

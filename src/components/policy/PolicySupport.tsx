@@ -1,92 +1,75 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { motion } from "framer-motion"
-import { FileText, HelpCircle, Mail } from "lucide-react"
-import Link from "next/link"
-import { useInView } from "react-intersection-observer"
-import MainPadding from "../theme/MainPadding"
+import { Button } from "@/components/ui/button";
+import { motion } from "framer-motion";
+import { FileText, HelpCircle, Mail } from "lucide-react";
+import Link from "next/link";
+import MainPadding from "../theme/MainPadding";
+
+const supportCards = [
+  {
+    icon: HelpCircle,
+    title: "FAQ",
+    description: "Find fast answers to account, checkout, and listing questions.",
+    href: "/faq",
+    cta: "Open FAQ",
+  },
+  {
+    icon: Mail,
+    title: "Contact Support",
+    description: "Reach our team if you need clarification about policy details.",
+    href: "/contact",
+    cta: "Contact us",
+  },
+  {
+    icon: FileText,
+    title: "Shipping Guide",
+    description: "Review delivery speeds, fulfillment windows, and shipping terms.",
+    href: "/shipping",
+    cta: "View shipping",
+  },
+];
 
 export default function PolicySupport() {
-  const [ref, inView] = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  })
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  }
-
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="pt-8">
       <MainPadding>
         <motion.div
-          ref={ref}
-          variants={containerVariants}
-          initial="hidden"
-          animate={inView ? "visible" : "hidden"}
-          className="max-w-3xl 2xl:max-w-4xl mx-auto text-center"
+          animate={{ opacity: 1, y: 0 }}
+          className="page-card overflow-hidden"
+          initial={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.24 }}
         >
-          <motion.h2 variants={itemVariants} className="text-3xl 2xl:text-4xl font-bold mb-4">
-            Need Further Clarification?
-          </motion.h2>
-          <motion.p variants={itemVariants} className="text-lg 2xl:text-xl text-gray-600 mb-8">
-            If you have any questions about our policies or need assistance, our support team is here to help.
-          </motion.p>
-
-          <motion.div variants={itemVariants} className="grid md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-lg shadow-sm border">
-              <HelpCircle className="h-10 w-10 text-primary mx-auto mb-4" />
-              <h3 className="text-xl 2xl:text-2xl font-semibold mb-2">FAQ</h3>
-              <p className="text-gray-600 mb-4 text-base 2xl:text-lg">Find answers to common questions in our FAQ section.</p>
-              <Button asChild className="w-full">
-                <Link href="/faq">View FAQ</Link>
-              </Button>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg shadow-sm border">
-              <Mail className="h-10 w-10 text-primary mx-auto mb-4" />
-              <h3 className="text-xl 2xl:text-2xl font-semibold mb-2">Contact Support</h3>
-              <p className="text-gray-600 mb-4 text-base 2xl:text-lg">Reach out to our support team for personalized assistance.</p>
-              <Button asChild className="w-full">
-                <Link href="/contact">Contact Us</Link>
-              </Button>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg shadow-sm border">
-              <FileText className="h-10 w-10 text-primary mx-auto mb-4" />
-              <h3 className="text-xl 2xl:text-2xl font-semibold mb-2">Legal Resources</h3>
-              <p className="text-gray-600 mb-4 text-base 2xl:text-lg">Access additional legal resources and documentation.</p>
-              <Button asChild className="w-full">
-                <Link href="/legal">View Resources</Link>
-              </Button>
-            </div>
-          </motion.div>
-
-          <motion.div variants={itemVariants} className="mt-12 p-6 bg-primary/5 rounded-lg border border-primary/20">
-            <h3 className="text-xl 2xl:text-2xl font-semibold mb-2">Policy Updates</h3>
-            <p className="text-gray-600 mb-4 text-base 2xl:text-lg">
-              We regularly update our policies to improve our services and comply with regulations. Subscribe to our
-              newsletter to stay informed about policy changes.
+          <div className="bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 px-5 py-6 md:px-8 md:py-8">
+            <p className="page-kicker mb-2">Support</p>
+            <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+              Need help understanding a policy?
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">
+              If something is unclear, use one of these channels and we will point you to the exact
+              policy section that applies.
             </p>
-            <Button asChild variant="secondary">
-              <Link href="/newsletter">Subscribe to Updates</Link>
-            </Button>
-          </motion.div>
+          </div>
+
+          <div className="grid gap-4 p-5 md:grid-cols-3 md:gap-5 md:p-8">
+            {supportCards.map((card) => (
+              <article
+                className="rounded-2xl border border-slate-200 bg-white p-5"
+                key={card.title}
+              >
+                <div className="mb-4 inline-flex rounded-xl bg-slate-100 p-2.5">
+                  <card.icon className="h-5 w-5 text-slate-700" />
+                </div>
+                <h3 className="text-lg font-bold text-slate-900">{card.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.description}</p>
+                <Button asChild className="mt-5 h-10 rounded-xl px-4" variant="outline">
+                  <Link href={card.href}>{card.cta}</Link>
+                </Button>
+              </article>
+            ))}
+          </div>
         </motion.div>
       </MainPadding>
     </section>
-  )
+  );
 }
-

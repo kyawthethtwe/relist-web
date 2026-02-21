@@ -4,6 +4,7 @@ import ActiveFilterChips from "@/components/products/activeFilterChips";
 import FilterSidebar from "@/components/products/filterSidebar";
 import ProductListings from "@/components/products/productListing";
 import MainPadding from "@/components/theme/MainPadding";
+import PageIntro from "@/components/theme/PageIntro";
 import { Button } from "@/components/ui/button";
 import {
   ProductSearchState,
@@ -33,10 +34,8 @@ function ProductPage() {
 
   const selectedCategory = useMemo(
     () =>
-      categories?.find(
-        (category) => (category.slug || toSlug(category.name)) === state.category,
-      ),
-    [categories, state.category],
+      categories?.find((category) => (category.slug || toSlug(category.name)) === state.category),
+    [categories, state.category]
   );
 
   const pushState = (nextState: ProductSearchState) => {
@@ -44,10 +43,7 @@ function ProductPage() {
     router.push(query ? `/products?${query}` : "/products");
   };
 
-  const updateState = (
-    patch: Partial<ProductSearchState>,
-    options?: { resetPage?: boolean },
-  ) => {
+  const updateState = (patch: Partial<ProductSearchState>, options?: { resetPage?: boolean }) => {
     const resetPage = options?.resetPage ?? true;
     pushState({
       ...state,
@@ -77,33 +73,32 @@ function ProductPage() {
 
   return (
     <div className="bg-[radial-gradient(circle_at_top_left,_rgba(254,243,199,0.45),_transparent_45%),radial-gradient(circle_at_top_right,_rgba(204,251,241,0.45),_transparent_40%),#f8fafc]">
-      <MainPadding className="pt-8 pb-5 md:pt-10 md:pb-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
-              Product Browsing
-            </p>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
-              {selectedCategory?.name
-                ? `${selectedCategory.name} Picks`
-                : state.q
-                  ? `Results for ${state.q}`
-                  : "Discover Fresh Listings"}
-            </h1>
-          </div>
-          <Button
-            className="h-10 rounded-xl lg:hidden"
-            onClick={() => setFilterOpen(true)}
-            type="button"
-            variant="outline"
-          >
-            <SlidersHorizontal size={16} />
-            <span className="ml-2">Filters</span>
-          </Button>
-        </div>
+      <MainPadding>
+        <PageIntro
+          actions={
+            <Button
+              className="h-10 rounded-xl lg:hidden"
+              onClick={() => setFilterOpen(true)}
+              type="button"
+              variant="outline"
+            >
+              <SlidersHorizontal size={16} />
+              <span className="ml-2">Filters</span>
+            </Button>
+          }
+          description="Use header search and refine listings with category, price, and sorting controls."
+          kicker="Product Browsing"
+          title={
+            selectedCategory?.name
+              ? `${selectedCategory.name} Picks`
+              : state.q
+                ? `Results for "${state.q}"`
+                : "Discover Fresh Listings"
+          }
+        />
       </MainPadding>
 
-      <MainPadding className="pb-12 flex flex-col gap-8 lg:flex-row">
+      <MainPadding className="flex flex-col gap-8 pb-12 lg:flex-row">
         <FilterSidebar
           isOpen={filterOpen}
           onApplyFilters={(filters) => updateState(filters)}
@@ -121,14 +116,9 @@ function ProductPage() {
             onClearAll={clearAll}
             onClearFilters={clearFilters}
             onRemoveCategory={() => updateState({ category: undefined })}
-            onRemovePrice={() =>
-              updateState({ minPrice: undefined, maxPrice: undefined })
-            }
+            onRemovePrice={() => updateState({ minPrice: undefined, maxPrice: undefined })}
             onRemoveQuery={() => {
-              const nextSort =
-                state.sort === "relevance"
-                  ? getDefaultSort(undefined)
-                  : state.sort;
+              const nextSort = state.sort === "relevance" ? getDefaultSort(undefined) : state.sort;
               updateState({ q: undefined, sort: nextSort });
             }}
             query={state.q}

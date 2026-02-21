@@ -25,11 +25,7 @@ interface ProductListingsProps {
   onPageChange: (page: number) => void;
 }
 
-const ProductListings: React.FC<ProductListingsProps> = ({
-  state,
-  onSortChange,
-  onPageChange,
-}) => {
+const ProductListings: React.FC<ProductListingsProps> = ({ state, onSortChange, onPageChange }) => {
   const params = toProductsApiQuery(state, 12);
   const { data, isLoading, isError } = useGetProducts(params);
   const { products: paginatedProducts, total, totalPages } = data || {};
@@ -56,7 +52,7 @@ const ProductListings: React.FC<ProductListingsProps> = ({
 
   if (!paginatedProducts || paginatedProducts.length === 0) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center py-16">
+      <div className="flex flex-1 flex-col items-center justify-center py-16">
         <div className="mb-3 rounded-full bg-amber-100 p-3 text-amber-700">
           <Compass size={20} />
         </div>

@@ -42,12 +42,9 @@ const isSortOption = (value: string | null): value is ProductSortOption => {
 export const getDefaultSort = (query?: string): ProductSortOption =>
   query ? "relevance" : "newest";
 
-export const normalizeProductSearchState = (
-  state: ProductSearchState,
-): ProductSearchState => {
+export const normalizeProductSearchState = (state: ProductSearchState): ProductSearchState => {
   const q = state.q?.trim() || undefined;
-  const sort =
-    q || state.sort !== "relevance" ? state.sort : getDefaultSort(undefined);
+  const sort = q || state.sort !== "relevance" ? state.sort : getDefaultSort(undefined);
   const page = state.page > 0 ? state.page : FALLBACK_PAGE;
 
   let minPrice = state.minPrice;
@@ -74,7 +71,7 @@ export const normalizeProductSearchState = (
 };
 
 export const parseProductSearchState = (
-  searchParams: URLSearchParams | ReadonlyURLSearchParams,
+  searchParams: URLSearchParams | ReadonlyURLSearchParams
 ): ProductSearchState => {
   const q = searchParams.get("q")?.trim() || undefined;
   const sortParam = searchParams.get("sort");
@@ -82,10 +79,7 @@ export const parseProductSearchState = (
 
   return normalizeProductSearchState({
     q,
-    category:
-      searchParams.get("category") ||
-      searchParams.get("categorySlug") ||
-      undefined,
+    category: searchParams.get("category") || searchParams.get("categorySlug") || undefined,
     minPrice: parseNonNegativeNumber(searchParams.get("minPrice")),
     maxPrice: parseNonNegativeNumber(searchParams.get("maxPrice")),
     sort,
@@ -93,9 +87,7 @@ export const parseProductSearchState = (
   });
 };
 
-export const serializeProductSearchState = (
-  state: ProductSearchState,
-): URLSearchParams => {
+export const serializeProductSearchState = (state: ProductSearchState): URLSearchParams => {
   const normalized = normalizeProductSearchState(state);
   const params = new URLSearchParams();
 
@@ -126,10 +118,7 @@ export const serializeProductSearchState = (
   return params;
 };
 
-export const toProductsApiQuery = (
-  state: ProductSearchState,
-  limit: number,
-): ProductQuery => {
+export const toProductsApiQuery = (state: ProductSearchState, limit: number): ProductQuery => {
   const normalized = normalizeProductSearchState(state);
   const query: ProductQuery = {
     page: normalized.page,

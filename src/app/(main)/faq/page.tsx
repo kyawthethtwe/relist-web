@@ -3,16 +3,17 @@ import FaqAccordions from "@/components/faq/FaqAccordion";
 import FaqHero from "@/components/faq/FaqHero";
 
 export const metadata = {
-  title: "Frequently Asked Questions - SHE",
-  description: "Find answers to common questions about our platform, buying, selling, payments, shipping, and account security.",
+  title: "Frequently Asked Questions - ReVibe",
+  description:
+    "Find answers to common questions about our platform, buying, selling, payments, shipping, and account security.",
 };
 
 export default function Faq() {
-    return (
-        <div className="min-h-screen flex flex-col">
-            <FaqHero />
-            <FaqAccordions />
-            <ContactSupport />
-        </div>
-    );
+  return (
+    <div className="flex min-h-screen flex-col">
+      <FaqHero />
+      <FaqAccordions />
+      <ContactSupport />
+    </div>
+  );
 }

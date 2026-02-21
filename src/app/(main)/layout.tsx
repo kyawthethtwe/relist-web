@@ -2,20 +2,28 @@ import Footer from "@/components/home/footer";
 import Header from "@/components/home/header";
 import Providers from "@/services/providers";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Manrope, Sora } from "next/font/google";
+import { Suspense } from "react";
 import { Toaster } from "sonner";
 import "../globals.css";
 
-const inter = Inter({
+const manrope = Manrope({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const sora = Sora({
+  subsets: ["latin"],
+  variable: "--font-sora",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: 'Eco-Friendly Marketplace',
-  description: 'Buy and sell preloved items to save the planet',
-}
+  title: "ReVibe Marketplace",
+  description:
+    "Buy and sell pre-loved items with a cleaner, community-first marketplace experience.",
+};
 
 export default function MainLayout({
   children,
@@ -24,9 +32,11 @@ export default function MainLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} antialiased`}>
+      <body className={`${manrope.variable} ${sora.variable} antialiased`}>
         <Providers>
-          <Header />
+          <Suspense fallback={<div className="h-20 border-b border-slate-100 bg-white/90" />}>
+            <Header />
+          </Suspense>
           {children}
           <Toaster position="top-right" richColors />
           <Footer />

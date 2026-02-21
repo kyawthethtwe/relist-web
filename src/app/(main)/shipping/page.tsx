@@ -1,57 +1,86 @@
-export const Shipping = () => {
+import MainPadding from "@/components/theme/MainPadding";
+import PageIntro from "@/components/theme/PageIntro";
+import { Box, Clock3, Leaf, MapPin } from "lucide-react";
+
+const sections = [
+  {
+    title: "Shipping Options",
+    icon: Clock3,
+    items: [
+      "Standard shipping: 5-7 business days with recyclable packaging.",
+      "Express shipping: 2-3 business days with optimized route carriers.",
+      "Local pickup: meet-up or pickup hub options to reduce delivery emissions.",
+    ],
+  },
+  {
+    title: "Rates & Thresholds",
+    icon: Box,
+    items: [
+      "Rates are calculated from package size, weight, and travel distance.",
+      "Free standard shipping is available for eligible orders over $50.",
+      "Final shipping cost is shown before payment confirmation.",
+    ],
+  },
+  {
+    title: "Tracking & Delivery",
+    icon: MapPin,
+    items: [
+      "A tracking number is sent by email once the parcel is dispatched.",
+      "Buyers can track status directly from their purchases page.",
+      "If delivery is delayed, contact support from the order detail page.",
+    ],
+  },
+];
+
+export default function Shipping() {
   return (
-    <div className="py-16">
-      <h1 className="text-4xl font-bold mb-8 text-center">
-        Shipping Information
-      </h1>
-      <div className="max-w-3xl mx-auto text-lg space-y-6">
-        <p>
-          At SHE Market, we are committed to providing eco-friendly shipping
-          options to minimize our environmental impact. We partner with carriers
-          that prioritize sustainability and use recyclable packaging materials.
-        </p>
-        <h2 className="text-2xl font-semibold mt-8">Shipping Options</h2>
-        <ul className="list-disc list-inside space-y-2">
-          <li>
-            <strong>Standard Shipping:</strong> Delivered within 5-7 business
-            days using eco-friendly packaging.
-          </li>
-          <li>
-            <strong>Express Shipping:</strong> Delivered within 2-3 business
-            days with a focus on reducing carbon emissions.
-          </li>
-          <li>
-            <strong>Local Pickup:</strong> Choose to pick up your order from
-            designated eco-friendly locations to reduce shipping emissions.
-          </li>
-        </ul>
-        <h2 className="text-2xl font-semibold mt-8">Shipping Rates</h2>
-        <p>
-          Shipping rates are calculated based on the weight and dimensions of
-          your order, as well as the selected shipping method. We offer free
-          standard shipping on orders over $50.
-        </p>
-        <h2 className="text-2xl font-semibold mt-8">Tracking Your Order</h2>
-        <p>
-          Once your order has been shipped, you will receive a tracking number
-          via email. You can use this number to monitor the status of your
-          shipment through our carrier's website.
-        </p>
-        <h2 className="text-2xl font-semibold mt-8">International Shipping</h2>
-        <p>
-          We currently do not offer international shipping. We are exploring
-          options to expand our eco-friendly shipping services globally in the
-          future.
-        </p>
-        <h2 className="text-2xl font-semibold mt-8">Contact Us</h2>
-        <p>
-          If you have any questions or concerns about our shipping policies,
-          please feel free to contact our customer support team at
-          <a href="mailto:example@example.com">example@example.com</a>.
-        </p>
-      </div>
+    <div className="min-h-screen">
+      <MainPadding>
+        <PageIntro
+          kicker="Shipping"
+          title="Shipping Information"
+          description="Fast, transparent, and eco-aware delivery for every marketplace order."
+        />
+      </MainPadding>
+
+      <MainPadding className="pb-16">
+        <div className="grid gap-5 lg:grid-cols-3">
+          {sections.map((section) => (
+            <article
+              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+              key={section.title}
+            >
+              <div className="mb-4 inline-flex rounded-full bg-emerald-50 p-2 text-emerald-700">
+                <section.icon size={18} />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900">{section.title}</h2>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
+                {section.items.map((item) => (
+                  <li className="flex gap-2" key={item}>
+                    <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-slate-400" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-8 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-6">
+          <div className="flex items-start gap-3">
+            <div className="mt-0.5 rounded-full bg-white p-2 text-emerald-700 shadow-sm">
+              <Leaf size={18} />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-slate-900">Sustainability First</h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                ReVibe prioritizes lower-impact logistics through recyclable materials, smart
+                batching, and local transaction encouragement.
+              </p>
+            </div>
+          </div>
+        </div>
+      </MainPadding>
     </div>
   );
-};
-
-export default Shipping;
+}

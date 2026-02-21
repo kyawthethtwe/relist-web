@@ -37,22 +37,18 @@ const testimonials: Testimonial[] = [
 
 const Testimonials = () => {
   return (
-    <section className="py-24 bg-white border-t border-slate-50">
+    <section className="border-t border-slate-50 bg-white py-24">
       <MainPadding>
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark">
-            Community Stories
-          </h2>
-          <p className="text-slate-500 mt-4 text-lg">
-            Real people, real savings, real impact.
-          </p>
+        <div className="mb-16 text-center">
+          <h2 className="text-3xl font-bold text-dark md:text-4xl">Community Stories</h2>
+          <p className="mt-4 text-lg text-slate-500">Real people, real savings, real impact.</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid gap-8 md:grid-cols-3">
           {testimonials.map((t) => (
             <div
               key={t.id}
-              className="bg-slate-50 p-8 rounded-3xl relative hover:shadow-lg transition-shadow duration-300"
+              className="relative rounded-3xl bg-slate-50 p-8 transition-shadow duration-300 hover:shadow-lg"
             >
               <div className="absolute -top-6 left-8">
                 <Image
@@ -60,17 +56,15 @@ const Testimonials = () => {
                   alt={t.name}
                   width={64}
                   height={64}
-                  className="rounded-full border-4 border-white shadow-md object-cover"
+                  className="rounded-full border-4 border-white object-cover shadow-md"
                 />
               </div>
               <div className="mt-8">
-                <p className="text-slate-600 italic mb-6 leading-relaxed">
-                  "{t.content}"
-                </p>
+                <p className="mb-6 italic leading-relaxed text-slate-600">"{t.content}"</p>
                 <div>
                   <h4 className="font-bold text-dark">{t.name}</h4>
                   <span
-                    className={`text-xs font-bold uppercase px-2 py-1 rounded-full ${t.role === "Seller" ? "bg-orange-100 text-orange-600" : "bg-blue-100 text-blue-600"}`}
+                    className={`rounded-full px-2 py-1 text-xs font-bold uppercase ${t.role === "Seller" ? "bg-orange-100 text-orange-600" : "bg-blue-100 text-blue-600"}`}
                   >
                     {t.role}
                   </span>

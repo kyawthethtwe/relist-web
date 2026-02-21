@@ -21,12 +21,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const ClientProviders = ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
-  return <div className=" w-full h-full overflow-x-hidden">{children}</div>;
+export const ClientProviders = ({ children }: { children: React.ReactNode }) => {
+  return <div className="h-full w-full overflow-x-hidden">{children}</div>;
 };
-
-

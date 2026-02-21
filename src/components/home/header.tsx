@@ -48,6 +48,7 @@ const Header = () => {
   const cartItemsCount = cartItems.length;
   const { user } = useUserStore();
   const { mutate: logout } = useLogout();
+  const wishlistHref = user ? "/dashboard/wishlist" : "/auth/login";
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,10 +111,10 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm transition-all duration-300">
-      <MainPadding className="flex justify-between items-center h-20 px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white/90 shadow-sm backdrop-blur-md transition-all duration-300">
+      <MainPadding className="flex h-20 items-center justify-between px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
         {/* Logo Section */}
-        <Link href="/" className="flex-shrink-0 flex items-center group">
+        <Link href="/" className="group flex flex-shrink-0 items-center">
           {/* <div className="relative w-10 h-10 mr-2 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-all">
                <Image 
                 src="/logo.jpeg" 
@@ -123,34 +124,33 @@ const Header = () => {
               />
             </div>
             <span className="font-bold text-2xl text-slate-800 tracking-tight group-hover:text-primary transition-colors">SHE</span> */}
-          <div className="w-10 h-10 bg-gradient-to-br from-secondary to-primary rounded-xl flex items-center justify-center mr-2">
-            <span className="text-white font-bold text-xl">R</span>
+          {/* Now fake logo */}
+          <div className="mr-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-primary">
+            <span className="text-xl font-bold text-white">R</span>
           </div>
-          <span className="font-bold text-2xl text-dark tracking-tight">
-            ReVibe
-          </span>
+          <span className="text-2xl font-bold tracking-tight text-dark">ReVibe</span>
         </Link>
 
         {/* Desktop Search Bar */}
         <form
           onSubmit={handleSearch}
-          className="hidden md:flex flex-1 max-w-lg mx-8 relative group"
+          className="group relative mx-8 hidden max-w-lg flex-1 md:flex"
         >
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+            <Search className="h-5 w-5 text-slate-400 transition-colors group-focus-within:text-primary" />
           </div>
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full pl-10 pr-10 py-2.5 border border-slate-200 rounded-full leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary sm:text-sm transition-all duration-200 shadow-sm focus:shadow-md"
+            className="block w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-10 leading-5 placeholder-slate-400 shadow-sm transition-all duration-200 focus:border-primary focus:bg-white focus:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
             placeholder="Search for vintage, tech, furniture..."
           />
           {searchQuery && (
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600"
               aria-label="Clear search"
             >
               <XCircle className="h-4 w-4" />
@@ -159,30 +159,34 @@ const Header = () => {
         </form>
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center space-x-6">
+        <div className="hidden items-center space-x-6 md:flex">
           {/* Shop Link */}
           <Link
             href="/products"
-            className="text-slate-600 hover:text-primary transition-colors font-medium flex items-center space-x-1"
+            className="flex items-center space-x-1 font-medium text-slate-600 transition-colors hover:text-primary"
           >
             <ShoppingBag className="h-5 w-5" />
             <span>Shop</span>
           </Link>
 
           {/* Favorites */}
-          <button className="text-slate-600 hover:text-red-500 transition-colors">
+          <Link
+            href={wishlistHref}
+            className="text-slate-600 transition-colors hover:text-red-500"
+            aria-label="Wishlist"
+          >
             <Heart className="h-6 w-6" />
-          </button>
+          </Link>
 
           {/* Cart with Badge */}
           <Link
             href="/cart"
-            className="text-slate-600 hover:text-primary transition-colors relative"
+            className="relative text-slate-600 transition-colors hover:text-primary"
           >
             <div className="relative">
               <ShoppingCart className="h-6 w-6" />
               {cartItemsCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 bg-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-white min-w-[1.25rem] text-center">
+                <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full border-2 border-white bg-accent px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
                   {cartItemsCount}
                 </span>
               )}
@@ -192,7 +196,7 @@ const Header = () => {
           {/* List Item Button - SWAPPED TO LEFT OF PROFILE */}
           <Link
             href={user ? "/dashboard/listings/create" : "/auth/login"}
-            className="flex items-center space-x-2 bg-gradient-to-r from-secondary to-primary text-white px-5 py-2.5 rounded-full hover:shadow-lg hover:shadow-primary/30 transition-all duration-200 transform hover:-translate-y-0.5 font-medium"
+            className="flex transform items-center space-x-2 rounded-full bg-gradient-to-r from-secondary to-primary px-5 py-2.5 font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30"
           >
             <PlusCircle className="h-5 w-5" />
             <span className="hidden lg:inline">List Item</span>
@@ -202,24 +206,20 @@ const Header = () => {
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="focus:outline-none ml-2">
-                  <Avatar className="h-9 w-9 cursor-pointer ring-2 ring-white shadow-sm hover:ring-primary transition-all">
+                <button className="ml-2 focus:outline-none">
+                  <Avatar className="h-9 w-9 cursor-pointer shadow-sm ring-2 ring-white transition-all hover:ring-primary">
                     <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="bg-gradient-to-br from-secondary to-primary text-white font-bold">
+                    <AvatarFallback className="bg-gradient-to-br from-secondary to-primary font-bold text-white">
                       {user.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 mt-2">
+              <DropdownMenuContent align="end" className="mt-2 w-56">
                 <DropdownMenuLabel>
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">
-                      {user.name}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
+                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                    <p className="text-xs text-muted-foreground">{user.email}</p>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
@@ -232,7 +232,7 @@ const Header = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50"
+                  className="cursor-pointer text-red-600 focus:bg-red-50 focus:text-red-600"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   Logout
@@ -243,15 +243,15 @@ const Header = () => {
             <div className="flex items-center space-x-3">
               <Link
                 href="/auth/login"
-                className="text-slate-600 hover:text-primary font-medium text-sm"
+                className="text-sm font-medium text-slate-600 hover:text-primary"
               >
                 Log in
               </Link>
               <Link
                 href="/auth/register"
-                className="bg-dark text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 font-medium text-sm flex items-center space-x-2"
+                className="flex transform items-center space-x-2 rounded-full bg-dark px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-xl"
               >
-                <UserPlus className="w-4 h-4" />
+                <UserPlus className="h-4 w-4" />
                 <span>Sign Up</span>
               </Link>
             </div>
@@ -259,33 +259,29 @@ const Header = () => {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="md:hidden flex items-center space-x-4">
+        <div className="flex items-center space-x-4 md:hidden">
           {/* Cart Icon on Mobile Header */}
           <Link href="/cart" className="relative text-slate-600">
             <ShoppingCart className="h-6 w-6" />
             {cartItemsCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-accent text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
                 {cartItemsCount}
               </span>
             )}
           </Link>
 
           <button
-            className="p-2 text-slate-600 hover:bg-slate-50 rounded-lg transition-colors"
+            className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-50"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
-            {isMenuOpen ? (
-              <X className="h-7 w-7" />
-            ) : (
-              <Menu className="h-7 w-7" />
-            )}
+            {isMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
         </div>
       </MainPadding>
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="md:hidden bg-white border-b border-slate-100 shadow-lg animate-accordion-down">
+        <div className="animate-accordion-down border-b border-slate-100 bg-white shadow-lg md:hidden">
           <MainPadding className="py-4">
             <div className="mb-4">
               <form onSubmit={handleSearch} className="relative">
@@ -293,14 +289,14 @@ const Header = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full pl-4 pr-10 py-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-primary focus:border-transparent outline-none transition-all"
+                  className="block w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-4 pr-10 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-primary"
                   placeholder="Search products..."
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600"
                     aria-label="Clear search"
                   >
                     <XCircle className="h-4 w-4" />
@@ -312,7 +308,7 @@ const Header = () => {
             <div className="flex flex-col space-y-3">
               {/* Mobile Auth Status */}
               {user ? (
-                <div className="flex items-center space-x-3 p-3 bg-slate-50 rounded-xl mb-2">
+                <div className="mb-2 flex items-center space-x-3 rounded-xl bg-slate-50 p-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={user.avatar} />
                     <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
@@ -323,18 +319,18 @@ const Header = () => {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="mb-4 grid grid-cols-2 gap-3">
                   <Link
                     href="/auth/login"
                     onClick={() => setIsMenuOpen(false)}
-                    className="flex justify-center items-center py-3 rounded-xl border border-slate-200 font-medium text-slate-700"
+                    className="flex items-center justify-center rounded-xl border border-slate-200 py-3 font-medium text-slate-700"
                   >
                     Log in
                   </Link>
                   <Link
                     href="/auth/register"
                     onClick={() => setIsMenuOpen(false)}
-                    className="flex justify-center items-center py-3 rounded-xl bg-dark text-white font-medium"
+                    className="flex items-center justify-center rounded-xl bg-dark py-3 font-medium text-white"
                   >
                     Sign Up
                   </Link>
@@ -343,7 +339,7 @@ const Header = () => {
 
               <Link
                 href="/products"
-                className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
+                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
                 onClick={() => setIsMenuOpen(false)}
               >
                 <ShoppingBag className="h-5 w-5 text-slate-400" />
@@ -351,19 +347,19 @@ const Header = () => {
               </Link>
 
               <Link
-                href="/favorites"
-                className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
+                href={wishlistHref}
+                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
                 onClick={() => setIsMenuOpen(false)}
               >
                 <Heart className="h-5 w-5 text-slate-400" />
-                <span>Favorites</span>
+                <span>Wishlist</span>
               </Link>
 
               {user && (
                 <>
                   <Link
                     href="/dashboard/listings"
-                    className="flex items-center space-x-3 text-slate-700 font-medium p-3 hover:bg-slate-50 rounded-xl transition-colors"
+                    className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
                     onClick={() => setIsMenuOpen(false)}
                   >
                     <LayoutDashboard className="h-5 w-5 text-slate-400" />
@@ -374,7 +370,7 @@ const Header = () => {
                       handleLogout();
                       setIsMenuOpen(false);
                     }}
-                    className="flex items-center space-x-3 text-red-600 font-medium p-3 hover:bg-red-50 rounded-xl transition-colors w-full text-left"
+                    className="flex w-full items-center space-x-3 rounded-xl p-3 text-left font-medium text-red-600 transition-colors hover:bg-red-50"
                   >
                     <LogOut className="h-5 w-5" />
                     <span>Log Out</span>
@@ -385,9 +381,9 @@ const Header = () => {
               <Link
                 href={user ? "/dashboard/listings/create" : "/auth/login"}
                 onClick={() => setIsMenuOpen(false)}
-                className="w-full bg-gradient-to-r from-secondary to-primary text-white py-3.5 rounded-xl font-bold text-center shadow-md flex items-center justify-center space-x-2 mt-4"
+                className="mt-4 flex w-full items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-secondary to-primary py-3.5 text-center font-bold text-white shadow-md"
               >
-                <PlusCircle className="w-5 h-5" />
+                <PlusCircle className="h-5 w-5" />
                 <span>List an Item</span>
               </Link>
             </div>

@@ -1,14 +1,22 @@
-"use client"
+"use client";
 
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { useUserStore } from "@/services/stores/user"
-import { useState } from "react"
-import { toast } from "sonner"
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { useUserStore } from "@/services/stores/user";
+import { toast } from "sonner";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name is too short"),
@@ -19,16 +27,15 @@ const profileSchema = z.object({
   state: z.string().min(2, "State is too short"),
   zipCode: z.string().regex(/^\d{5}(-\d{4})?$/, "Invalid ZIP code"),
   country: z.string().min(2, "Country is too short"),
-})
+});
 
-type ProfileFormData = z.infer<typeof profileSchema>
+type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
-  const [isLoading, setIsLoading] = useState(false)
-  const { user, updateProfile } = useUserStore()
+  const [isLoading, setIsLoading] = useState(false);
+  const { user, updateProfile } = useUserStore();
 
   const form = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
     defaultValues: {
       name: user?.name || "",
       email: user?.email || "",
@@ -39,13 +46,13 @@ export default function SettingsPage() {
       zipCode: user?.address?.zipCode || "",
       country: user?.address?.country || "",
     },
-  })
+    resolver: zodResolver(profileSchema),
+  });
 
   const onSubmit = async (data: ProfileFormData) => {
     try {
-      setIsLoading(true)
-      // In a real application, you would make an API call here
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+      setIsLoading(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
 
       updateProfile({
         name: data.name,
@@ -58,32 +65,40 @@ export default function SettingsPage() {
           zipCode: data.zipCode,
           country: data.country,
         },
-      })
+      });
 
-      toast.success("Profile updated successfully")
-    } catch (error) {
-      console.log(error)
-      toast.error("Failed to update profile")
+      toast.success("Profile updated successfully");
+    } catch {
+      toast.error("Failed to update profile");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   return (
-    <div>
-      <h2 className="text-2xl font-semibold mb-6">Profile Settings</h2>
-      <div className="">
+    <div className="space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+        <p className="page-kicker mb-1">Profile</p>
+        <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          Account settings
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+          Keep your contact and shipping details current for smoother transactions.
+        </p>
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+          <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
+            <div className="grid gap-4 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Full Name</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">Full name</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -94,50 +109,55 @@ export default function SettingsPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">Email</FormLabel>
                     <FormControl>
-                      <Input type="email" {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" type="email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+
             <FormField
               control={form.control}
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel className="text-sm font-medium text-slate-700">Phone number</FormLabel>
                   <FormControl>
-                    <Input type="tel" {...field} />
+                    <Input className="h-11 rounded-xl border-slate-300" type="tel" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+
             <FormField
               control={form.control}
               name="street"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Street Address</FormLabel>
+                  <FormLabel className="text-sm font-medium text-slate-700">
+                    Street address
+                  </FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input className="h-11 rounded-xl border-slate-300" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid gap-4 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>City</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">City</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -148,24 +168,25 @@ export default function SettingsPage() {
                 name="state"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>State</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">State</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            <div className="grid gap-4 md:grid-cols-2">
               <FormField
                 control={form.control}
                 name="zipCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ZIP Code</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">ZIP code</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -176,22 +197,22 @@ export default function SettingsPage() {
                 name="country"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Country</FormLabel>
+                    <FormLabel className="text-sm font-medium text-slate-700">Country</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? "Saving..." : "Save Changes"}
+
+            <Button className="h-11 rounded-xl px-6" disabled={isLoading} type="submit">
+              {isLoading ? "Saving..." : "Save changes"}
             </Button>
           </form>
         </Form>
-      </div>
+      </section>
     </div>
-  )
+  );
 }
-

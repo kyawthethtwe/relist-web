@@ -29,8 +29,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
   onClearFilters,
   onClearAll,
 }) => {
-  const hasFilters =
-    Boolean(categoryName) || minPrice !== undefined || maxPrice !== undefined;
+  const hasFilters = Boolean(categoryName) || minPrice !== undefined || maxPrice !== undefined;
   const hasAny = Boolean(query) || hasFilters;
 
   if (!hasAny) {
@@ -51,11 +50,7 @@ const ActiveFilterChips: React.FC<ActiveFilterChipsProps> = ({
       )}
 
       {categoryName && (
-        <button
-          className={chipClassName}
-          onClick={onRemoveCategory}
-          type="button"
-        >
+        <button className={chipClassName} onClick={onRemoveCategory} type="button">
           <span>Category: {categoryName}</span>
           <X size={14} />
         </button>

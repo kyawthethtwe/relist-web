@@ -4,14 +4,24 @@ import MainPadding from "@/components/theme/MainPadding";
 import PageIntro from "@/components/theme/PageIntro";
 import { Button } from "@/components/ui/button";
 import { useGetTransaction } from "@/services/queries/paymentQueries";
-import { CheckCircle2, Loader2, Package } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, Loader2, Package } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function OrderConfirmationPage() {
   const params = useParams();
   const router = useRouter();
-  const { data: transaction, isLoading, error } = useGetTransaction(params.id as string);
+  const { data: transaction, isLoading, error, refetch } = useGetTransaction(params.id as string);
+
+  useEffect(() => {
+    if (!transaction || transaction.status !== "pending") return;
+    const timer = setInterval(() => {
+      void refetch();
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [refetch, transaction]);
 
   if (isLoading) {
     return (
@@ -52,23 +62,101 @@ export default function OrderConfirmationPage() {
     month: "long",
     day: "numeric",
   });
+  const status = transaction.status.toLowerCase();
+
+  const statusUiMap: Record<
+    string,
+    {
+      kicker: string;
+      description: string;
+      bannerLabel: string;
+      bannerClass: string;
+      iconBgClass: string;
+      iconType: "success" | "pending" | "alert";
+    }
+  > = {
+    pending: {
+      kicker: "Order Received",
+      description: "Your payment is being confirmed. This can take a moment while we verify it.",
+      bannerLabel: "Payment pending confirmation",
+      bannerClass: "text-amber-700",
+      iconBgClass: "bg-amber-600",
+      iconType: "pending",
+    },
+    paid: {
+      kicker: "Order Confirmed",
+      description: "Your payment has been received. We will keep you updated as sellers process shipment.",
+      bannerLabel: "Payment successful",
+      bannerClass: "text-emerald-700",
+      iconBgClass: "bg-emerald-600",
+      iconType: "success",
+    },
+    shipping: {
+      kicker: "Order Confirmed",
+      description: "Payment is confirmed and sellers are preparing shipment.",
+      bannerLabel: "Payment successful",
+      bannerClass: "text-emerald-700",
+      iconBgClass: "bg-emerald-600",
+      iconType: "success",
+    },
+    completed: {
+      kicker: "Order Completed",
+      description: "Payment is confirmed and this order has been completed.",
+      bannerLabel: "Payment successful",
+      bannerClass: "text-emerald-700",
+      iconBgClass: "bg-emerald-600",
+      iconType: "success",
+    },
+    refunded: {
+      kicker: "Order Refunded",
+      description: "This payment was refunded. Check your payment method for the refund timeline.",
+      bannerLabel: "Payment refunded",
+      bannerClass: "text-slate-700",
+      iconBgClass: "bg-slate-600",
+      iconType: "alert",
+    },
+    cancelled: {
+      kicker: "Order Cancelled",
+      description: "This order was cancelled and will not be fulfilled.",
+      bannerLabel: "Order cancelled",
+      bannerClass: "text-rose-700",
+      iconBgClass: "bg-rose-600",
+      iconType: "alert",
+    },
+    expired: {
+      kicker: "Order Expired",
+      description: "This order expired before payment confirmation.",
+      bannerLabel: "Payment expired",
+      bannerClass: "text-orange-700",
+      iconBgClass: "bg-orange-600",
+      iconType: "alert",
+    },
+  };
+
+  const statusUi = statusUiMap[status] ?? statusUiMap.pending;
 
   return (
     <MainPadding className="pb-16">
       <PageIntro
-        description="Your payment has been received. We will keep you updated as sellers process shipment."
-        kicker="Order Confirmed"
+        description={statusUi.description}
+        kicker={statusUi.kicker}
         title={`Thanks for your order #${orderCode}`}
       />
 
       <section className="page-card mb-6 overflow-hidden">
         <div className="bg-gradient-to-r from-emerald-100/70 via-green-50 to-teal-50 px-5 py-6 md:px-8 md:py-8">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-600 text-white">
-              <CheckCircle2 className="h-6 w-6" />
+            <span
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-white ${statusUi.iconBgClass}`}
+            >
+              {statusUi.iconType === "success" && <CheckCircle2 className="h-6 w-6" />}
+              {statusUi.iconType === "pending" && <Clock3 className="h-6 w-6" />}
+              {statusUi.iconType === "alert" && <AlertCircle className="h-6 w-6" />}
             </span>
             <div>
-              <p className="text-sm font-semibold text-emerald-700">Payment successful</p>
+              <p className={`text-sm font-semibold ${statusUi.bannerClass}`}>
+                {statusUi.bannerLabel}
+              </p>
               <p className="text-sm text-slate-600">Ordered on {orderedDate}</p>
             </div>
           </div>

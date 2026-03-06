@@ -4,7 +4,6 @@ import { ShippingInstructions, Transaction } from "./purchase";
 export interface CreateTransactionItem {
   productId: string;
   quantity: number;
-  unitPrice?: number;
 }
 
 export interface CreateTransactionDto {

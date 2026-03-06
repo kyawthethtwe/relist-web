@@ -5,7 +5,6 @@ import {
   getMyStats,
   getAllTransactions,
   getTransactionDetails,
-  updateTransactionDetails,
   updateTransactionItem,
   cancelTransaction,
 } from "../api/purchase";
@@ -53,20 +52,6 @@ export function useGetTransactionDetails(transactionId: string | null, enabled =
     queryKey: ["transactionDetails", transactionId],
     queryFn: () => getTransactionDetails(transactionId!),
     enabled: !!transactionId && enabled,
-  });
-}
-
-export function useUpdateTransactionDetails(transactionId: string) {
-  return useMutation({
-    mutationFn: () => updateTransactionDetails(transactionId, {}),
-
-    onSuccess: () => {
-      toast.success("Transaction updated successfully!");
-    },
-    onError: (error) => {
-      console.error("Error updating transaction:", error);
-      toast.error("Failed to update transaction. Please try again.");
-    },
   });
 }
 

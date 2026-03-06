@@ -127,14 +127,6 @@ export async function getTransactionDetails(transactionId: string): Promise<Tran
   return response.data;
 }
 
-//update transaction details
-export async function updateTransactionDetails(
-  transactionId: string,
-  data: Partial<Transaction>
-): Promise<Transaction> {
-  const response = await axiosInstance.patch(`/transaction/${transactionId}`, data);
-  return response.data;
-}
 //update transaction item status
 export async function updateTransactionItem(
   itemId: string,

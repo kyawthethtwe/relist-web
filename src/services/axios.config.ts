@@ -11,14 +11,68 @@ const axiosInstance = axios.create({
   },
 });
 
+const AUTH_REFRESH_PATH = "/auth/refresh";
+let refreshPromise: Promise<void> | null = null;
+
+const shouldSkipRefresh = (url?: string) => {
+  if (!url) return false;
+  return (
+    url.includes("/auth/login") ||
+    url.includes("/auth/register") ||
+    url.includes("/auth/logout") ||
+    url.includes(AUTH_REFRESH_PATH)
+  );
+};
+
+const clearSessionAndRedirect = () => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("user-storage");
+  window.location.href = "/auth/login";
+};
+
+const refreshAccessToken = async (): Promise<void> => {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(
+        `${BASE_URL}${AUTH_REFRESH_PATH}`,
+        {},
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      )
+      .then(() => undefined)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+};
+
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("user-storage");
-        window.location.href = "/auth/login";
+  async (error) => {
+    const originalRequest = error.config as (typeof error.config & { _retry?: boolean }) | undefined;
+    const status = error.response?.status;
+    const requestUrl = originalRequest?.url;
+
+    if (status === 401 && originalRequest && !originalRequest._retry && !shouldSkipRefresh(requestUrl)) {
+      originalRequest._retry = true;
+
+      try {
+        await refreshAccessToken();
+        return axiosInstance(originalRequest);
+      } catch (refreshError) {
+        clearSessionAndRedirect();
+        return Promise.reject(refreshError);
       }
+    }
+
+    if (status === 401) {
+      clearSessionAndRedirect();
     }
 
     return Promise.reject(error);

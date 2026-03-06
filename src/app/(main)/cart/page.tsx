@@ -14,14 +14,16 @@ export default function CartPage() {
   const { items, removeItem, updateQuantity, getTotal } = useCartStore();
   const router = useRouter();
 
-  const handleQuantityChange = (id: string, quantity: number) => {
+  const handleQuantityChange = (id: string, quantity: number, maxQuantity?: number) => {
     if (quantity === 0) {
       removeItem(id);
       toast.info("Product removed from cart");
       return;
     }
 
-    updateQuantity(id, quantity);
+    const normalizedQuantity = Math.max(Math.floor(quantity), 1);
+    const safeQuantity = maxQuantity ? Math.min(normalizedQuantity, maxQuantity) : normalizedQuantity;
+    updateQuantity(id, safeQuantity);
   };
 
   if (items.length === 0) {
@@ -58,74 +60,84 @@ export default function CartPage() {
       <div className="grid gap-6 lg:grid-cols-[1.5fr_0.8fr]">
         <section className="page-card p-4 md:p-6">
           <AnimatePresence>
-            {items.map((item) => (
-              <motion.article
-                animate={{ opacity: 1, y: 0 }}
-                className="grid grid-cols-[72px_1fr] gap-4 border-b border-slate-200 py-4 last:border-b-0 md:grid-cols-[96px_1fr_auto]"
-                exit={{ opacity: 0, y: -8 }}
-                initial={{ opacity: 0, y: 8 }}
-                key={item.id}
-                layout
-              >
-                <Image
-                  alt={item.title}
-                  className="h-[72px] w-[72px] rounded-xl object-cover md:h-24 md:w-24"
-                  height={96}
-                  src={item.image || "/placeholder.jpg"}
-                  width={96}
-                />
+            {items.map((item) => {
+              const maxQuantity =
+                typeof item.stock === "number" && item.stock > 0 ? Math.floor(item.stock) : undefined;
+              const isOutOfStock = (item.stock ?? 0) <= 0;
+              const reachedLimit = maxQuantity ? item.quantity >= maxQuantity : false;
 
-                <div>
-                  <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
-                    ${item.price.toFixed(2)}
-                  </p>
+              return (
+                <motion.article
+                  animate={{ opacity: 1, y: 0 }}
+                  className="grid grid-cols-[72px_1fr] gap-4 border-b border-slate-200 py-4 last:border-b-0 md:grid-cols-[96px_1fr_auto]"
+                  exit={{ opacity: 0, y: -8 }}
+                  initial={{ opacity: 0, y: 8 }}
+                  key={item.id}
+                  layout
+                >
+                  <Image
+                    alt={item.title}
+                    className="h-[72px] w-[72px] rounded-xl object-cover md:h-24 md:w-24"
+                    height={96}
+                    src={item.image || "/placeholder.jpg"}
+                    width={96}
+                  />
 
-                  <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
-                    <button
-                      aria-label={`Decrease quantity of ${item.title}`}
-                      className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
-                      disabled={item.quantity <= 1}
-                      onClick={() => handleQuantityChange(item.id, Math.max(0, item.quantity - 1))}
-                      type="button"
-                    >
-                      <Minus className="h-4 w-4" />
-                    </button>
-                    <span className="inline-flex min-w-10 justify-center text-sm font-semibold text-slate-900">
-                      {item.quantity}
-                    </span>
-                    <button
-                      aria-label={`Increase quantity of ${item.title}`}
-                      className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100"
-                      onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
-                      type="button"
-                    >
-                      <Plus className="h-4 w-4" />
-                    </button>
+                  <div>
+                    <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
+                      ${item.price.toFixed(2)}
+                    </p>
+
+                    <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
+                      <button
+                        aria-label={`Decrease quantity of ${item.title}`}
+                        className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+                        disabled={item.quantity <= 1}
+                        onClick={() =>
+                          handleQuantityChange(item.id, Math.max(0, item.quantity - 1), maxQuantity)
+                        }
+                        type="button"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </button>
+                      <span className="inline-flex min-w-10 justify-center text-sm font-semibold text-slate-900">
+                        {item.quantity}
+                      </span>
+                      <button
+                        aria-label={`Increase quantity of ${item.title}`}
+                        className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+                        disabled={isOutOfStock || reachedLimit}
+                        onClick={() => handleQuantityChange(item.id, item.quantity + 1, maxQuantity)}
+                        type="button"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
-                </div>
 
-                <div className="col-span-2 flex items-end justify-between md:col-span-1 md:flex-col md:items-end">
-                  <p className="text-sm font-semibold text-slate-900 md:text-base">
-                    ${(item.price * item.quantity).toFixed(2)}
-                  </p>
-                  <Button
-                    aria-label={`Remove ${item.title} from cart`}
-                    className="h-9 rounded-lg border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-100"
-                    onClick={() => {
-                      removeItem(item.id);
-                      toast.info("Product removed from cart");
-                    }}
-                    type="button"
-                    variant="outline"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </div>
-              </motion.article>
-            ))}
+                  <div className="col-span-2 flex items-end justify-between md:col-span-1 md:flex-col md:items-end">
+                    <p className="text-sm font-semibold text-slate-900 md:text-base">
+                      ${(item.price * item.quantity).toFixed(2)}
+                    </p>
+                    <Button
+                      aria-label={`Remove ${item.title} from cart`}
+                      className="h-9 rounded-lg border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-100"
+                      onClick={() => {
+                        removeItem(item.id);
+                        toast.info("Product removed from cart");
+                      }}
+                      type="button"
+                      variant="outline"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </motion.article>
+              );
+            })}
           </AnimatePresence>
         </section>
 

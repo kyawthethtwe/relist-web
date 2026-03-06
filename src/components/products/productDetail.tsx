@@ -63,7 +63,8 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       title: product.title,
       price: productPrice,
       image: primaryImage,
-      quantity,
+      quantity,// how much the user wants to buy
+      stock: product.quantity,// how much the seller has available
     });
     toast.success("Product added to cart");
     setQuantity(1);
@@ -217,6 +218,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
                 price: productPrice,
                 image: primaryImage,
                 quantity,
+                stock: product.quantity,
               });
               router.push("/checkout");
             }}

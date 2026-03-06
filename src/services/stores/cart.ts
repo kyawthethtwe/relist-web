@@ -7,6 +7,7 @@ interface CartItem {
   price: number;
   image: string;
   quantity: number;
+  stock?: number;
 }
 
 interface CartStore {
@@ -28,22 +29,46 @@ export const useCartStore = create<CartStore>()(
       // add item to cart
       addItem: (item) =>
         set((state) => {
+          const normalizeStock = (value?: number) => {
+            if (value === undefined || value === null || !Number.isFinite(value)) return undefined;
+            const parsed = Math.floor(value);
+            return parsed > 0 ? parsed : undefined;
+          };
+
           const normalizedId = String(item.id);
           const items = state.items.map((i) => ({ ...i, id: String(i.id) }));
+          const incomingStock = normalizeStock(item.stock);
           const existingItem = items.find((i) => i.id === normalizedId); // Check if item already exists
           if (existingItem) {
             // If item exists, add the new quantity to existing quantity
             // Use item.quantity if provided, otherwise default to 1
             const quantityToAdd = item.quantity || 1;
+            const stock = normalizeStock(existingItem.stock) ?? incomingStock;
+            const nextQuantity = existingItem.quantity + quantityToAdd;
             return {
               items: items.map((i) =>
-                i.id === normalizedId ? { ...i, quantity: i.quantity + quantityToAdd } : i
+                i.id === normalizedId
+                  ? {
+                      ...i,
+                      stock,
+                      quantity: stock ? Math.min(nextQuantity, stock) : nextQuantity,
+                    }
+                  : i
               ),
             };
           }
           // If item doesn't exist, add it with the provided quantity or default to 1
+          const safeQuantity = Math.max(Math.floor(item.quantity || 1), 1);
           return {
-            items: [...items, { ...item, id: normalizedId, quantity: item.quantity || 1 }],
+            items: [
+              ...items,
+              {
+                ...item,
+                id: normalizedId,
+                stock: incomingStock,
+                quantity: incomingStock ? Math.min(safeQuantity, incomingStock) : safeQuantity,
+              },
+            ],
           };
         }),
       // remove item from cart
@@ -58,7 +83,18 @@ export const useCartStore = create<CartStore>()(
         set((state) => ({
           items: state.items
             .map((item) => ({ ...item, id: String(item.id) }))
-            .map((item) => (item.id === String(id) ? { ...item, quantity } : item)), // find the item and update the quantity
+            .map((item) => {
+              if (item.id !== String(id)) return item;
+
+              const normalizedQuantity = Number.isFinite(quantity) ? Math.floor(quantity) : item.quantity;
+              const safeQuantity = Math.max(normalizedQuantity, 1);
+              const stock = typeof item.stock === "number" && item.stock > 0 ? Math.floor(item.stock) : undefined;
+
+              return {
+                ...item,
+                quantity: stock ? Math.min(safeQuantity, stock) : safeQuantity,
+              };
+            }), // find the item and update the quantity
         })),
       // clear the cart
       clearCart: () => set({ items: [] }),

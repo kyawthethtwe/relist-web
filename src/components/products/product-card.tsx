@@ -25,6 +25,7 @@ export default function ProductCard({ product }: { product: ProductWithImages })
       price: product.price,
       image: imageUrl,
       quantity: 1,
+      stock: product.quantity,
     });
     toast.success("Added to cart");
   };

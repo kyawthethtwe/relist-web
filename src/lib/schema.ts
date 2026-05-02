@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod";
 
 export const checkoutFormSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -9,8 +9,7 @@ export const checkoutFormSchema = z.object({
   state: z.string().min(2, "State is too short"),
   zipCode: z.string().regex(/^\d{5}(-\d{4})?$/, "Invalid ZIP code"),
   country: z.string().min(2, "Country is too short"),
-  phone: z.string().regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number"),
-})
+  phone: z.string().regex(/^\+?[0-9]\d{1,14}$/, "Invalid phone number"),
+});
 
-export type CheckoutFormData = z.infer<typeof checkoutFormSchema>
-
+export type CheckoutFormData = z.infer<typeof checkoutFormSchema>;

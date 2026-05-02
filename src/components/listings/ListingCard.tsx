@@ -1,49 +1,63 @@
-import type React from "react"
-import Image from "next/image"
-import { Card, CardContent, CardFooter } from "@/components/ui/card"
-import { ProductStatus } from "@/types/IProduct"
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { ProductStatus } from "@/types/IProduct";
+import Image from "next/image";
+import type React from "react";
+
 interface ListingProps {
   listing: {
-    id: string
-    title: string
-    price: number
-    image?: string 
-    status: ProductStatus
-  }
-  actions?: React.ReactNode
+    id: string;
+    title: string;
+    price: number;
+    image?: string;
+    status: ProductStatus;
+  };
+  actions?: React.ReactNode;
 }
+
+const statusLabel: Record<ProductStatus, string> = {
+  active: "Active",
+  sold: "Sold",
+  hidden: "Hidden",
+  pending_review: "Pending review",
+  reserved: "Reserved",
+  expired: "Expired",
+};
+
+const statusClass: Record<ProductStatus, string> = {
+  active: "bg-emerald-100 text-emerald-700",
+  sold: "bg-slate-200 text-slate-700",
+  hidden: "bg-amber-100 text-amber-700",
+  pending_review: "bg-sky-100 text-sky-700",
+  reserved: "bg-violet-100 text-violet-700",
+  expired: "bg-rose-100 text-rose-700",
+};
 
 export default function ListingCard({ listing, actions }: ListingProps) {
   return (
-    <Card>
+    <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm">
       <CardContent className="p-0">
-        <div className="relative aspect-square">
+        <div className="relative aspect-square overflow-hidden bg-slate-100">
           <Image
-            src={listing.image || "/placeholder.svg"}
             alt={listing.title}
+            className="object-cover transition-transform duration-300 hover:scale-105"
             fill
-            className="object-cover rounded-t-lg"
+            src={listing.image || "/placeholder.jpg"}
           />
-          <div className="absolute top-2 right-2">
-            <span
-              className={`
-              px-2 py-1 text-xs font-semibold rounded-full
-              ${listing.status === "active" ? "bg-green-500 text-white" : ""}
-              ${listing.status === "sold" ? "bg-gray-500 text-white" : ""}
-              ${listing.status === "hidden" ? "bg-yellow-500 text-white" : ""}
-            `}
-            >
-              {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
-            </span>
+          <div className="absolute left-3 top-3">
+            <Badge className={`border-0 ${statusClass[listing.status]}`}>
+              {statusLabel[listing.status]}
+            </Badge>
           </div>
         </div>
       </CardContent>
-      <CardContent className="p-4">
-        <h3 className="font-semibold mb-2">{listing.title}</h3>
-        <p className="text-primary font-bold">${listing.price.toFixed(2)}</p>
+      <CardContent className="space-y-1 p-4">
+        <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
+          {listing.title}
+        </h3>
+        <p className="text-lg font-black text-sky-700">${listing.price.toFixed(2)}</p>
       </CardContent>
       {actions && <CardFooter className="p-4 pt-0">{actions}</CardFooter>}
     </Card>
-  )
+  );
 }
-

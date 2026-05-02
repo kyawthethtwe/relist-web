@@ -9,7 +9,7 @@ import {
   getUserProducts,
   ProductQuery,
   toggleFavorite,
-  updateProduct
+  updateProduct,
 } from "@/services/api/product";
 // import { useUserStore } from "@/services/stores/user";
 // import type { ProductListResponse, ProductWithImages } from "@/types/IProduct";
@@ -20,7 +20,6 @@ export const useGetProducts = (params: ProductQuery = {}) => {
   // const { user } = useUserStore();
   // const userId = user?.id;
 
-  
   return useQuery({
     queryKey: ["products", params],
     queryFn: () => getProducts(params),
@@ -46,13 +45,8 @@ export const useCreateProduct = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      data,
-      imageFiles,
-    }: {
-      data: CreateProductPayload;
-      imageFiles: File[];
-    }) => createProduct(data, imageFiles),
+    mutationFn: ({ data, imageFiles }: { data: CreateProductPayload; imageFiles: File[] }) =>
+      createProduct(data, imageFiles),
     onSuccess: () => {
       toast.success("Product created successfully!");
       queryClient.invalidateQueries({ queryKey: ["products"] });
@@ -98,7 +92,7 @@ export const useGetUserProducts = () => {
 
 export const useDeleteProduct = () => {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
     mutationFn: (id: string) => deleteProduct(id),
     onSuccess: () => {
@@ -126,11 +120,11 @@ export const useToggleFavorite = () => {
       console.error("Error toggling favorite:", error);
       toast.error("Failed to update favorite status. Please try again.");
     },
-   onSettled: (data, error, productId) => {
-    queryClient.invalidateQueries({ queryKey: ["products"] });
-    queryClient.invalidateQueries({ queryKey: ["userFavorites"] });
-    queryClient.invalidateQueries({queryKey: ["product",productId ]})
-   }
+    onSettled: (data, error, productId) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      queryClient.invalidateQueries({ queryKey: ["userFavorites"] });
+      queryClient.invalidateQueries({ queryKey: ["product", productId] });
+    },
   });
 };
 

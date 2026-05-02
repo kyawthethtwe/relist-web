@@ -14,70 +14,67 @@ const containerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.1
-    }
-  }
+      staggerChildren: 0.1,
+    },
+  },
 };
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
-    transition: { duration: 0.5 }
-  }
+    transition: { duration: 0.5 },
+  },
 };
- 
+
 const FeaturedProducts: React.FC = () => {
-  const router = useRouter()
-  const { data, isLoading, error } = useGetProducts()
-  console.log("Featured Products data:", data)
+  const router = useRouter();
+  const { data, isLoading, error } = useGetProducts();
   // Take just the first 4 products for the featured section
-  const featuredProducts = data?.products?.slice(0, 4) || []
+  const featuredProducts = data?.products?.slice(0, 4) || [];
 
   if (isLoading) {
     return (
       <div className="py-12">
         <MainPadding>
-          <h2 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold mb-8">Featured Products</h2>
-          <div className="gap-10 w-full min-h-[400px] flex items-center justify-center">
+          <h2 className="mb-8 text-2xl font-bold lg:text-3xl 2xl:text-4xl">Featured Products</h2>
+          <div className="flex min-h-[400px] w-full items-center justify-center gap-10">
             <Loading />
           </div>
         </MainPadding>
       </div>
-    )
+    );
   }
-  
+
   if (error) {
     return (
       <div className="py-12">
         <MainPadding>
-          <h2 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold mb-8">Featured Products</h2>
-          <div className="text-center py-12 text-gray-500">
-            Unable to load featured products
-          </div>
+          <h2 className="mb-8 text-2xl font-bold lg:text-3xl 2xl:text-4xl">Featured Products</h2>
+          <div className="py-12 text-center text-gray-500">Unable to load featured products</div>
         </MainPadding>
       </div>
-    )
+    );
   }
 
   return (
     <div className="py-12">
       <MainPadding>
-        <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold">Featured Products</h2>
-          <Button 
-            variant="ghost" 
-            className="text-primary hover:text-primary-light1 hover:bg-inherit hover:underline group flex items-center gap-1"
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="text-2xl font-bold lg:text-3xl 2xl:text-4xl">Featured Products</h2>
+          <Button
+            variant="ghost"
+            className="group flex items-center gap-1 text-primary hover:bg-inherit hover:text-primary-light1 hover:underline"
             onClick={() => router.push("/products")}
           >
             View All
-            <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </Button>
         </div>
-        
-        <motion.div 
-          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-1 sm:gap-2 md:gap-5 w-full"
+
+        <motion.div
+          className="grid w-full grid-cols-2 gap-1 sm:gap-2 md:grid-cols-3 md:gap-5 xl:grid-cols-4"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -91,7 +88,7 @@ const FeaturedProducts: React.FC = () => {
         </motion.div>
       </MainPadding>
     </div>
-  )
-}
+  );
+};
 
-export default FeaturedProducts
+export default FeaturedProducts;

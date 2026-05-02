@@ -1,7 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import type React from "react";
 
@@ -15,81 +13,69 @@ interface AuthLayoutProps {
   };
 }
 
-export default function AuthLayout({
-  children,
-  title,
-  subtitle,
-  backTo,
-}: AuthLayoutProps) {
+export default function AuthLayout({ children, title, subtitle, backTo }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col md:flex-row mx-auto">
-      {/* Left side - Branding */}
-      <div className="hidden md:flex md:w-1/2 bg-primary p-8 lg:p-12 text-white flex-col ">
-          <Link href="/" className="text-2xl 2xl:text-3xl font-bold hover:underline">
-            SecondHand
+    <div className="grid min-h-screen bg-[hsl(var(--background))] md:grid-cols-2">
+      <aside className="relative hidden overflow-hidden border-r border-slate-200 bg-gradient-to-br from-slate-950 via-slate-900 to-sky-950 p-10 text-white md:flex md:flex-col">
+        <div className="relative z-10">
+          <Link href="/" className="inline-flex items-center gap-3">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-primary text-lg font-black">
+              R
+            </span>
+            <span className="text-2xl font-extrabold tracking-tight">ReVibe</span>
           </Link>
-          <div className="relative h-[50%] w-full mt-16">
-          <Image
-            src="/auth.jpg"
-            alt="Authentication illustration"
-            fill
-            className="object-cover rounded-lg"
-            priority
-          />
-        </div>
-          <h2 className="mt-16 text-4xl lg:text-5xl font-bold leading-tight">
-            Welcome to Second Hand Marketplace
-          </h2> 
-          <p className="mt-6 text-xl text-white/90 leading-relaxed max-w-md">
-            Join our community of conscious consumers and give pre-loved items a
-            second life.
-          </p>
-      </div>
 
-      {/* Right side - Auth form */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 md:p-10 lg:p-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-md"
-        >
-          <div className="md:hidden mb-10 flex flex-col items-center">
-            <Link href="/" className="mb-6">
-              <Image
-                src="/logo.jpeg"
-                alt="SecondHand Logo"
-                width={150}
-                height={50}
-                className="object-contain"
-              />
-            </Link>
-          </div>
-
-          <div className="text-center mb-10">
-            <h1 className="text-2xl lg:text-3xl 2xl:text-4xl font-bold">
-              {title}
-            </h1>
-            <p className="text-gray-600 mt-3 text-base lg:text-lg 2xl:text-xl">
-              {subtitle}
+          <div className="mt-16 max-w-md">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sky-200">
+              Sustainable Marketplace
             </p>
+            <h2 className="mt-3 text-4xl font-black leading-tight">
+              Sell smarter.
+              <br />
+              Shop cleaner.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-300">
+              Join a trusted community that gives quality items a second life through secure and
+              transparent transactions.
+            </p>
+          </div>
+        </div>
+
+        <div className="relative z-10 mt-auto rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <p className="text-sm text-slate-200">
+            "ReVibe helped me declutter and earn while reducing waste. The whole flow is smooth."
+          </p>
+          <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">
+            Community Seller
+          </p>
+        </div>
+
+        <div className="pointer-events-none absolute -left-12 -top-12 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-12 bottom-0 h-56 w-56 rounded-full bg-sky-400/25 blur-3xl" />
+      </aside>
+
+      <main className="flex items-center justify-center px-5 py-10 md:px-10">
+        <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/80 md:p-9">
+          <div className="mb-8 text-center">
+            <p className="page-kicker mb-2">Account Access</p>
+            <h1 className="text-3xl font-black tracking-tight text-slate-900">{title}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">{subtitle}</p>
           </div>
 
           {children}
 
           {backTo && (
-            <div className="text-center mt-8 text-base lg:text-lg">
+            <div className="mt-8 text-center text-sm">
               <Link
                 href={backTo.href}
-                className="text-primary hover:underline font-medium"
+                className="font-semibold text-primary transition-colors hover:text-primary/80 hover:underline"
               >
                 {backTo.label}
               </Link>
             </div>
           )}
-        </motion.div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
-

@@ -1,30 +1,48 @@
-"use client"
-import "swiper/css"
-import "swiper/css/navigation"
-import ProductCard from "./product-card"
-import { useGetRelatedProducts } from "@/services/queries/productQueries"
-// { productId }: { productId: string }
-const RelatedProducts = () => {
-  const {
-    data: relatedProducts,
-    isLoading,
-    error,
-  } = useGetRelatedProducts()
+"use client";
 
-  if (isLoading) return <div>Loading related products...</div>
-  if (error) return <div>Error loading related products: {(error as Error).message}</div>
+import { useGetRelatedProducts } from "@/services/queries/productQueries";
+import ProductCard from "./product-card";
+
+const RelatedProducts = () => {
+  const { data: relatedProducts, isLoading, error } = useGetRelatedProducts();
+
+  if (isLoading) {
+    return (
+      <section className="page-card mt-10 p-6">
+        <p className="text-sm text-slate-600">Loading related products...</p>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="page-card mt-10 p-6">
+        <p className="text-sm text-red-700">
+          Error loading related products: {(error as Error).message}
+        </p>
+      </section>
+    );
+  }
+
+  if (!relatedProducts?.length) return null;
 
   return (
-    <div className="mt-12">
-      <h2 className="text-2xl font-bold mb-6">Related Products</h2>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-1 sm:gap-2 md:gap-5 w-full">
-        {relatedProducts?.map((product) => (
-            <ProductCard key={product.id} product={product} />
+    <section className="mt-10">
+      <div className="mb-5 flex items-end justify-between">
+        <div>
+          <p className="page-kicker mb-1">Recommendations</p>
+          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+            Related products
+          </h2>
+        </div>
+      </div>
+      <div className="grid w-full grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-4">
+        {relatedProducts.map((product) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
-    </div>
-  )
-}
+    </section>
+  );
+};
 
-export default RelatedProducts
-
+export default RelatedProducts;

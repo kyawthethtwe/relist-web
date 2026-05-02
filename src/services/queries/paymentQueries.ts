@@ -31,8 +31,13 @@ export function useCreatePaymentIntent() {
 // Confirm payment mutation
 export function useConfirmPayment() {
   return useMutation({
-    mutationFn: ({ transactionId, paymentIntentId }: { transactionId: string; paymentIntentId: string }) =>
-      confirmPayment(transactionId, paymentIntentId),
+    mutationFn: ({
+      transactionId,
+      paymentIntentId,
+    }: {
+      transactionId: string;
+      paymentIntentId: string;
+    }) => confirmPayment(transactionId, paymentIntentId),
     onError: (error) => {
       console.error("Failed to confirm payment:", error);
     },

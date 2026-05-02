@@ -4,8 +4,7 @@ import { toast } from "sonner";
 
 export const useSubmitContactForm = () => {
   return useMutation({
-    mutationFn: (data: ContactFormData) => 
-      submitContactForm(data),
+    mutationFn: (data: ContactFormData) => submitContactForm(data),
     onSuccess: () => {
       toast.success("Message sent successfully!");
     },

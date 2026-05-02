@@ -12,15 +12,16 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { forgotPasswordSchema, type ForgotPasswordFormData } from "@/lib/auth-schema";
+import { useForgotPassword } from "@/services/queries/authQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 export default function ForgotPasswordPage() {
-  const [isLoading, setIsLoading] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
+  const { mutateAsync, isPending } = useForgotPassword();
 
   const form = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -31,20 +32,11 @@ export default function ForgotPasswordPage() {
 
   async function onSubmit(data: ForgotPasswordFormData) {
     try {
-      setIsLoading(true);
-      // In a real application, you would make an API call here
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      // Show success message
+      await mutateAsync({ email: data.email });
       setSubmittedEmail(data.email);
       setIsSubmitted(true);
     } catch (error) {
       console.error("Forgot password error:", error);
-      // Handle error (show toast, etc.)
-    } finally {
-      setIsLoading(false);
     }
   }
 
@@ -94,7 +86,7 @@ export default function ForgotPasswordPage() {
                       placeholder="your.email@example.com"
                       className="h-11 text-base"
                       {...field}
-                      disabled={isLoading}
+                      disabled={isPending}
                     />
                   </FormControl>
                   <FormMessage className="text-xs" />
@@ -105,9 +97,9 @@ export default function ForgotPasswordPage() {
             <Button
               type="submit"
               className="mt-8 h-11 w-full text-base font-medium"
-              disabled={isLoading}
+              disabled={isPending}
             >
-              {isLoading ? (
+              {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   Sending reset link...

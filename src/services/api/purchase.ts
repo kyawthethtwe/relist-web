@@ -62,10 +62,35 @@ export interface TransactionListResponse {
   limit: number;
 }
 
+export interface TransactionItemListResponse {
+  data: TransactionItem[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface BuyerTransactionStats {
+  totalPurchases: number;
+  totalSpent: number;
+  pendingOrders: number;
+  completedOrders: number;
+}
+
+export interface SellerTransactionStats {
+  totalSales: number;
+  totalRevenue: number;
+  totalCommission: number;
+  pendingOrders: number;
+  completedOrders: number;
+}
+
 export interface TransactionStats {
+  buyer: BuyerTransactionStats;
+  seller: SellerTransactionStats;
   totalSpent: number;
   totalPurchases: number;
   totalRevenue: number;
+  totalCommission: number;
   totalSales: number;
   pendingOrders: number;
   completedOrders: number;
@@ -85,6 +110,39 @@ export interface UpdateItemStatus {
   shippingMethod?: string;
 }
 
+function normalizeTransactionStats(payload: unknown): TransactionStats {
+  const source = (payload as Record<string, unknown>) ?? {};
+  const buyer = (source.buyer as BuyerTransactionStats | undefined) ?? undefined;
+  const seller = (source.seller as SellerTransactionStats | undefined) ?? undefined;
+
+  const normalizedBuyer: BuyerTransactionStats = {
+    totalPurchases: Number(buyer?.totalPurchases ?? source.totalPurchases ?? 0),
+    totalSpent: Number(buyer?.totalSpent ?? source.totalSpent ?? 0),
+    pendingOrders: Number(buyer?.pendingOrders ?? source.pendingOrders ?? 0),
+    completedOrders: Number(buyer?.completedOrders ?? source.completedOrders ?? 0),
+  };
+
+  const normalizedSeller: SellerTransactionStats = {
+    totalSales: Number(seller?.totalSales ?? source.totalSales ?? 0),
+    totalRevenue: Number(seller?.totalRevenue ?? source.totalRevenue ?? 0),
+    totalCommission: Number(seller?.totalCommission ?? source.totalCommission ?? 0),
+    pendingOrders: Number(seller?.pendingOrders ?? source.pendingOrders ?? 0),
+    completedOrders: Number(seller?.completedOrders ?? source.completedOrders ?? 0),
+  };
+
+  return {
+    buyer: normalizedBuyer,
+    seller: normalizedSeller,
+    totalSpent: normalizedBuyer.totalSpent,
+    totalPurchases: normalizedBuyer.totalPurchases,
+    totalRevenue: normalizedSeller.totalRevenue,
+    totalCommission: normalizedSeller.totalCommission,
+    totalSales: normalizedSeller.totalSales,
+    pendingOrders: normalizedBuyer.pendingOrders + normalizedSeller.pendingOrders,
+    completedOrders: normalizedBuyer.completedOrders + normalizedSeller.completedOrders,
+  };
+}
+
 // get my purchase
 export async function getPurchases(
   params: TransactionQueryParams
@@ -102,15 +160,29 @@ export async function getMySales(
 }
 
 //Get current user's transaction items (as seller)
-export async function getMySalesItems(params?: TransactionQueryParams): Promise<TransactionItem[]> {
+export async function getMySalesItems(
+  params?: TransactionQueryParams
+): Promise<TransactionItemListResponse> {
   const response = await axiosInstance.get("/transaction/my-sales-items", { params });
-  return response.data;
+  const payload = response.data as TransactionItemListResponse | TransactionItem[];
+
+  // Backward compatible normalization in case an older backend returns array only.
+  if (Array.isArray(payload)) {
+    return {
+      data: payload,
+      total: payload.length,
+      page: params?.page ?? 1,
+      limit: params?.limit ?? payload.length,
+    };
+  }
+
+  return payload;
 }
 
 // Get my statistics
 export async function getMyStats(): Promise<TransactionStats> {
   const response = await axiosInstance.get("/transaction/my-stats");
-  return response.data;
+  return normalizeTransactionStats(response.data);
 }
 
 //get all transaction (for admin)

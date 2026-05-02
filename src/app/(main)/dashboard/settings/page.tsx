@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -15,31 +15,36 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { useMyProfile, useUpdateMyProfile } from "@/services/queries/authQueries";
 import { useUserStore } from "@/services/stores/user";
-import { toast } from "sonner";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name is too short"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
-  street: z.string().min(5, "Address is too short"),
-  city: z.string().min(2, "City is too short"),
-  state: z.string().min(2, "State is too short"),
-  zipCode: z.string().regex(/^\d{5}(-\d{4})?$/, "Invalid ZIP code"),
-  country: z.string().min(2, "Country is too short"),
+  avatarUrl: z
+    .union([z.literal(""), z.string().url("Avatar URL must be a valid URL")])
+    .optional(),
+  street: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  zipCode: z.string().optional(),
+  country: z.string().optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function SettingsPage() {
-  const [isLoading, setIsLoading] = useState(false);
   const { user, updateProfile } = useUserStore();
+  const { data: profile, isLoading: isProfileLoading } = useMyProfile();
+  const updateProfileMutation = useUpdateMyProfile();
 
   const form = useForm<ProfileFormData>({
     defaultValues: {
       name: user?.name || "",
       email: user?.email || "",
       phone: user?.phone || "",
+      avatarUrl: user?.avatarUrl || user?.avatar || "",
       street: user?.address?.street || "",
       city: user?.address?.city || "",
       state: user?.address?.state || "",
@@ -49,29 +54,54 @@ export default function SettingsPage() {
     resolver: zodResolver(profileSchema),
   });
 
+  useEffect(() => {
+    if (!profile) return;
+
+    form.reset({
+      name: profile.name || "",
+      email: profile.email || "",
+      phone: profile.phone || "",
+      avatarUrl: profile.avatarUrl || "",
+      street: profile.address?.street || "",
+      city: profile.address?.city || "",
+      state: profile.address?.state || "",
+      zipCode: profile.address?.zipCode || "",
+      country: profile.address?.country || "",
+    });
+  }, [form, profile]);
+
   const onSubmit = async (data: ProfileFormData) => {
     try {
-      setIsLoading(true);
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const normalizedAddress = {
+        street: data.street?.trim(),
+        city: data.city?.trim(),
+        state: data.state?.trim(),
+        zipCode: data.zipCode?.trim(),
+        country: data.country?.trim(),
+      };
 
-      updateProfile({
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        address: {
-          street: data.street,
-          city: data.city,
-          state: data.state,
-          zipCode: data.zipCode,
-          country: data.country,
-        },
+      const hasAddress = Object.values(normalizedAddress).some(Boolean);
+
+      const updated = await updateProfileMutation.mutateAsync({
+        name: data.name.trim(),
+        email: data.email.trim().toLowerCase(),
+        phone: data.phone?.trim() || undefined,
+        avatarUrl: data.avatarUrl?.trim() || undefined,
+        address: hasAddress ? normalizedAddress : undefined,
       });
 
-      toast.success("Profile updated successfully");
-    } catch {
-      toast.error("Failed to update profile");
-    } finally {
-      setIsLoading(false);
+      updateProfile({
+        id: updated.id,
+        name: updated.name,
+        email: updated.email,
+        role: updated.role,
+        phone: updated.phone || undefined,
+        avatar: updated.avatarUrl || undefined,
+        avatarUrl: updated.avatarUrl || undefined,
+        address: updated.address || undefined,
+      });
+    } catch (error) {
+      console.error("Failed to update profile:", error);
     }
   };
 
@@ -163,6 +193,25 @@ export default function SettingsPage() {
                   </FormItem>
                 )}
               />
+
+            <FormField
+              control={form.control}
+              name="avatarUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-sm font-medium text-slate-700">Avatar URL</FormLabel>
+                  <FormControl>
+                    <Input
+                      className="h-11 rounded-xl border-slate-300"
+                      placeholder="https://example.com/avatar.jpg"
+                      type="url"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
               <FormField
                 control={form.control}
                 name="state"
@@ -207,8 +256,12 @@ export default function SettingsPage() {
               />
             </div>
 
-            <Button className="h-11 rounded-xl px-6" disabled={isLoading} type="submit">
-              {isLoading ? "Saving..." : "Save changes"}
+            <Button
+              className="h-11 rounded-xl px-6"
+              disabled={isProfileLoading || updateProfileMutation.isPending}
+              type="submit"
+            >
+              {updateProfileMutation.isPending ? "Saving..." : "Save changes"}
             </Button>
           </form>
         </Form>

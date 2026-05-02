@@ -123,6 +123,7 @@ export const toProductsApiQuery = (state: ProductSearchState, limit: number): Pr
   const query: ProductQuery = {
     page: normalized.page,
     limit,
+    includeImages: true,
     search: normalized.q,
     categorySlug: normalized.category,
     minPrice: normalized.minPrice,

@@ -12,22 +12,21 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { resetPasswordSchema, type ResetPasswordFormData } from "@/lib/auth-schema";
+import { useResetPassword } from "@/services/queries/authQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { useForm } from "react-hook-form";
 
 function ResetPasswordPage() {
-  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { mutateAsync, isPending } = useResetPassword();
   const token = searchParams.get("token");
-
-  // validate the token here
-  if (!token) {
-    // Handle invalid or missing token
-  }
+  const email = searchParams.get("email");
+  const hasValidParams = Boolean(token && email);
 
   const form = useForm<ResetPasswordFormData>({
     resolver: zodResolver(resetPasswordSchema),
@@ -39,20 +38,40 @@ function ResetPasswordPage() {
 
   async function onSubmit(data: ResetPasswordFormData) {
     try {
-      setIsLoading(true);
-      // make an API call here with the token
-
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (!token || !email) return;
+      await mutateAsync({
+        email,
+        token,
+        newPassword: data.password,
+      });
 
       // Redirect to login page with success message
       router.push("/auth/login?reset=success");
     } catch (error) {
       console.error("Reset password error:", error);
-      // Handle error (show toast, etc.)
-    } finally {
-      setIsLoading(false);
     }
+  }
+
+  if (!hasValidParams) {
+    return (
+      <AuthLayout
+        title="Invalid reset link"
+        subtitle="This password reset link is invalid or missing required information."
+        backTo={{
+          label: "Back to sign in",
+          href: "/auth/login",
+        }}
+      >
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center">
+          <p className="mb-5 text-sm text-slate-700">
+            Please request a new password reset link and try again.
+          </p>
+          <Button asChild className="h-11 w-full">
+            <Link href="/auth/forgot-password">Request new reset link</Link>
+          </Button>
+        </div>
+      </AuthLayout>
+    );
   }
 
   return (
@@ -78,7 +97,7 @@ function ResetPasswordPage() {
                     placeholder="••••••••"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -98,7 +117,7 @@ function ResetPasswordPage() {
                     placeholder="••••••••"
                     className="h-11 text-base"
                     {...field}
-                    disabled={isLoading}
+                    disabled={isPending}
                   />
                 </FormControl>
                 <FormMessage className="text-xs" />
@@ -120,9 +139,9 @@ function ResetPasswordPage() {
           <Button
             type="submit"
             className="mt-8 h-11 w-full text-base font-medium"
-            disabled={isLoading}
+            disabled={isPending}
           >
-            {isLoading ? (
+            {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 Resetting password...

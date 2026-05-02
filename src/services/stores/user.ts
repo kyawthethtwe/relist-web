@@ -7,13 +7,14 @@ interface UserProfile {
   email: string;
   role?: "user" | "admin";
   avatar?: string;
+  avatarUrl?: string;
   phone?: string;
   address?: {
-    street: string;
-    city: string;
-    state: string;
-    zipCode: string;
-    country: string;
+    street?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
   };
 }
 

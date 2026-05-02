@@ -12,6 +12,7 @@ export interface ProductQuery {
   search?: string;
   categoryId?: string;
   categorySlug?: string;
+  includeImages?: boolean;
   condition?: string;
   minPrice?: number;
   maxPrice?: number;

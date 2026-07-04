@@ -15,8 +15,8 @@ export const TrustEco = () => {
                   Buy & Sell with <span className="text-primary">Total Confidence.</span>
                 </h2>
                 <p className="mb-8 text-lg leading-relaxed text-slate-600">
-                  We've built a marketplace where safety isn't an afterthought. From identity
-                  verification to secure payments, we've got your back.
+                  We&apos;ve built a marketplace where safety isn&apos;t an afterthought. From
+                  identity verification to secure payments, we&apos;ve got your back.
                 </p>
                 <ul className="space-y-6">
                   <li className="flex items-start">
@@ -39,7 +39,7 @@ export const TrustEco = () => {
                     <div>
                       <h4 className="text-lg font-bold text-slate-900">Verified Identity</h4>
                       <p className="text-slate-500">
-                        We verify IDs and phone numbers so you know who you're dealing with.
+                        We verify IDs and phone numbers so you know who you&apos;re dealing with.
                       </p>
                     </div>
                   </li>
@@ -66,8 +66,8 @@ export const TrustEco = () => {
 
                 <div className="absolute -bottom-6 -left-0 z-10 max-w-xs rounded-2xl border border-slate-50 bg-white p-6 shadow-xl md:-left-6">
                   <p className="font-medium italic text-slate-800">
-                    "I was nervous about buying online, but the verified seller badge gave me peace
-                    of mind. Smooth transaction!"
+                    &ldquo;I was nervous about buying online, but the verified seller badge gave me
+                    peace of mind. Smooth transaction!&rdquo;
                   </p>
                   <div className="mt-4 flex items-center space-x-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">

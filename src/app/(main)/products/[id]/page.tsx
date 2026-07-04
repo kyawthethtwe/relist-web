@@ -20,7 +20,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         title="Listing details"
       />
       <ProductDetail productId={productId} />
-      <RelatedProducts />
+      <RelatedProducts productId={productId} />
     </MainPadding>
   );
 }

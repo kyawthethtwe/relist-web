@@ -5,6 +5,8 @@ import { useDropzone } from "react-dropzone";
 import { Button } from "@/components/ui/button";
 import { X, Box } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
+import { uploadProductModel } from "@/services/api/product";
 
 interface ModelUploadProps {
   modelUrl?: string;
@@ -19,13 +21,12 @@ export default function ModelUpload({ modelUrl, onModelChange }: ModelUploadProp
       if (acceptedFiles.length === 0) return;
       setUploading(true);
       try {
-        const file = acceptedFiles[0];
-        // Simulate upload delay
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        const url = URL.createObjectURL(file);
+        const { url } = await uploadProductModel(acceptedFiles[0]);
         onModelChange(url);
+        toast.success("3D model uploaded");
       } catch (error) {
         console.error("Model upload failed:", error);
+        toast.error("Failed to upload 3D model. Please try again.");
       } finally {
         setUploading(false);
       }

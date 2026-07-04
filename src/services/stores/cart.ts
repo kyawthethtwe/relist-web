@@ -86,9 +86,14 @@ export const useCartStore = create<CartStore>()(
             .map((item) => {
               if (item.id !== String(id)) return item;
 
-              const normalizedQuantity = Number.isFinite(quantity) ? Math.floor(quantity) : item.quantity;
+              const normalizedQuantity = Number.isFinite(quantity)
+                ? Math.floor(quantity)
+                : item.quantity;
               const safeQuantity = Math.max(normalizedQuantity, 1);
-              const stock = typeof item.stock === "number" && item.stock > 0 ? Math.floor(item.stock) : undefined;
+              const stock =
+                typeof item.stock === "number" && item.stock > 0
+                  ? Math.floor(item.stock)
+                  : undefined;
 
               return {
                 ...item,

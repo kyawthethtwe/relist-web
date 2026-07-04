@@ -85,7 +85,8 @@ export default function OrderConfirmationPage() {
     },
     paid: {
       kicker: "Order Confirmed",
-      description: "Your payment has been received. We will keep you updated as sellers process shipment.",
+      description:
+        "Your payment has been received. We will keep you updated as sellers process shipment.",
       bannerLabel: "Payment successful",
       bannerClass: "text-emerald-700",
       iconBgClass: "bg-emerald-600",

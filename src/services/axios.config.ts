@@ -55,11 +55,18 @@ const refreshAccessToken = async (): Promise<void> => {
 axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config as (typeof error.config & { _retry?: boolean }) | undefined;
+    const originalRequest = error.config as
+      | (typeof error.config & { _retry?: boolean })
+      | undefined;
     const status = error.response?.status;
     const requestUrl = originalRequest?.url;
 
-    if (status === 401 && originalRequest && !originalRequest._retry && !shouldSkipRefresh(requestUrl)) {
+    if (
+      status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !shouldSkipRefresh(requestUrl)
+    ) {
       originalRequest._retry = true;
 
       try {

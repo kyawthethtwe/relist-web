@@ -34,10 +34,11 @@ export const useGetSingleProduct = (id?: string, options?: { enabled?: boolean }
   });
 };
 
-export const useGetRelatedProducts = () => {
+export const useGetRelatedProducts = (categoryId?: string, excludeProductId?: string) => {
   return useQuery({
-    queryKey: ["relatedProducts"],
-    queryFn: () => getRelatedProducts(),
+    queryKey: ["relatedProducts", categoryId, excludeProductId],
+    enabled: !!categoryId && !!excludeProductId,
+    queryFn: () => getRelatedProducts(categoryId!, excludeProductId!),
   });
 };
 

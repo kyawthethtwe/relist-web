@@ -40,9 +40,11 @@ export async function getUserProfile(): Promise<UserProfileResponse> {
   }
 }
 
-export async function registerUser(
-  data: { name: string; email: string; password: string }
-): Promise<AuthResponse> {
+export async function registerUser(data: {
+  name: string;
+  email: string;
+  password: string;
+}): Promise<AuthResponse> {
   try {
     const response = await axiosInstance.post<AuthResponse>("/auth/register", data);
     return response.data;

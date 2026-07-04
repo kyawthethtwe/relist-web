@@ -77,6 +77,7 @@ export interface Product {
   reasonForSelling?: string | null;
   isUrgentSale: boolean;
   availableUntil?: string | null;
+  modelUrl?: string | null;
   createdAt: string;
   updatedAt: string;
   isFavorited?: boolean;

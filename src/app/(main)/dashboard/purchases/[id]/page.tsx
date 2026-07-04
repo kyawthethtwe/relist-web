@@ -20,7 +20,7 @@ export default function TransactionDetailsPage() {
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
           <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading transaction details...</p>
+          <p className="text-sm text-slate-600">Loading purchase item details...</p>
         </div>
       </div>
     );

@@ -3,7 +3,6 @@ import ProductCard from "@/components/products/product-card";
 import { useGetProducts } from "@/services/queries/productQueries";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { Loading } from "../theme/Loading";
 import MainPadding from "../theme/MainPadding";
 import Link from "next/link";
@@ -29,7 +28,6 @@ const itemVariants = {
 };
 
 const FreshFinds = () => {
-  const router = useRouter();
   const { data, isLoading, error } = useGetProducts();
 
   // Take just the first 4 products for the featured section

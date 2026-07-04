@@ -1,10 +1,16 @@
 "use client";
 
-import { useGetRelatedProducts } from "@/services/queries/productQueries";
+import { useGetRelatedProducts, useGetSingleProduct } from "@/services/queries/productQueries";
 import ProductCard from "./product-card";
 
-const RelatedProducts = () => {
-  const { data: relatedProducts, isLoading, error } = useGetRelatedProducts();
+const RelatedProducts = ({ productId }: { productId: string }) => {
+  // Shares the cache entry with ProductDetail, so this doesn't refetch
+  const { data: product } = useGetSingleProduct(productId);
+  const {
+    data: relatedProducts,
+    isLoading,
+    error,
+  } = useGetRelatedProducts(product?.categoryId, productId);
 
   if (isLoading) {
     return (

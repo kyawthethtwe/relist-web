@@ -60,7 +60,9 @@ const Testimonials = () => {
                 />
               </div>
               <div className="mt-8">
-                <p className="mb-6 italic leading-relaxed text-slate-600">"{t.content}"</p>
+                <p className="mb-6 italic leading-relaxed text-slate-600">
+                  &ldquo;{t.content}&rdquo;
+                </p>
                 <div>
                   <h4 className="font-bold text-dark">{t.name}</h4>
                   <span

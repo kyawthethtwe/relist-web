@@ -43,7 +43,8 @@ export default function AuthLayout({ children, title, subtitle, backTo }: AuthLa
 
         <div className="relative z-10 mt-auto rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
           <p className="text-sm text-slate-200">
-            "ReVibe helped me declutter and earn while reducing waste. The whole flow is smooth."
+            &ldquo;ReVibe helped me declutter and earn while reducing waste. The whole flow is
+            smooth.&rdquo;
           </p>
           <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">
             Community Seller

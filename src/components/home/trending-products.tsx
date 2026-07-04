@@ -46,7 +46,7 @@ const TrendingItems = () => {
   const { data, isLoading } = useGetProducts();
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  const trendingProducts = data?.products?.slice(0, 6) || [];
+  const trendingProducts = useMemo(() => data?.products?.slice(0, 6) || [], [data?.products]);
 
   const productCategories = useMemo(() => {
     if (!trendingProducts.length) {

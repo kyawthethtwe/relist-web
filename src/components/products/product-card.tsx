@@ -1,10 +1,9 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useToggleFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { ProductWithImages } from "@/types/IProduct";
-import { Heart, MapPin, ShoppingCart, Star } from "lucide-react";
+import { Heart, MapPin, ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";

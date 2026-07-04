@@ -124,7 +124,7 @@ const CategoriesGrid: React.FC = () => {
           transition={{ delay: 0.1 }}
           className="mx-auto max-w-2xl text-lg text-slate-500"
         >
-          Find exactly what you're looking for, from vintage treasures to modern essentials.
+          Find exactly what you&apos;re looking for, from vintage treasures to modern essentials.
         </motion.p>
       </div>
 

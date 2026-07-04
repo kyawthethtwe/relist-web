@@ -22,7 +22,7 @@ export function proxy(request: NextRequest) {
       if (payload.role !== "admin") {
         return NextResponse.redirect(new URL("/", request.url));
       }
-    } catch (error) {
+    } catch {
       // If decoding fails, redirect to home
       return NextResponse.redirect(new URL("/", request.url));
     }

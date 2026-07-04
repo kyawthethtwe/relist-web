@@ -22,7 +22,9 @@ export default function CartPage() {
     }
 
     const normalizedQuantity = Math.max(Math.floor(quantity), 1);
-    const safeQuantity = maxQuantity ? Math.min(normalizedQuantity, maxQuantity) : normalizedQuantity;
+    const safeQuantity = maxQuantity
+      ? Math.min(normalizedQuantity, maxQuantity)
+      : normalizedQuantity;
     updateQuantity(id, safeQuantity);
   };
 
@@ -62,7 +64,9 @@ export default function CartPage() {
           <AnimatePresence>
             {items.map((item) => {
               const maxQuantity =
-                typeof item.stock === "number" && item.stock > 0 ? Math.floor(item.stock) : undefined;
+                typeof item.stock === "number" && item.stock > 0
+                  ? Math.floor(item.stock)
+                  : undefined;
               const isOutOfStock = (item.stock ?? 0) <= 0;
               const reachedLimit = maxQuantity ? item.quantity >= maxQuantity : false;
 
@@ -110,7 +114,9 @@ export default function CartPage() {
                         aria-label={`Increase quantity of ${item.title}`}
                         className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
                         disabled={isOutOfStock || reachedLimit}
-                        onClick={() => handleQuantityChange(item.id, item.quantity + 1, maxQuantity)}
+                        onClick={() =>
+                          handleQuantityChange(item.id, item.quantity + 1, maxQuantity)
+                        }
                         type="button"
                       >
                         <Plus className="h-4 w-4" />

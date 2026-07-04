@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ArrowRight, ShoppingBag, DollarSign, Star, CheckCircle } from "lucide-react";
 
-const HeroV2 = () => {
+const HeroSection = () => {
   const router = useRouter();
 
   return (
@@ -135,4 +135,4 @@ const HeroV2 = () => {
   );
 };
 
-export default HeroV2;
+export default HeroSection;

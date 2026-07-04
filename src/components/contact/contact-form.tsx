@@ -174,7 +174,7 @@ export default function ContactForm({ showHeader = true }: ContactFormProps) {
             <Button
               type="submit"
               className="px-8 py-2.5 text-sm font-medium transition-all lg:text-base 2xl:text-lg"
-              onClick={handleSubmit(onSubmit)}
+              onClick={(event) => void handleSubmit(onSubmit)(event)}
               disabled={isPending}
             >
               {isPending ? "Submitting..." : "Submit"}

@@ -16,6 +16,7 @@ import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { toast } from "sonner";
 import { Loading } from "../theme/Loading";
+import ProductModelViewer from "./ProductModelViewer";
 
 const fallbackImages = ["/retro.jpg"];
 
@@ -63,8 +64,8 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       title: product.title,
       price: productPrice,
       image: primaryImage,
-      quantity,// how much the user wants to buy
-      stock: product.quantity,// how much the seller has available
+      quantity, // how much the user wants to buy
+      stock: product.quantity, // how much the seller has available
     });
     toast.success("Product added to cart");
     setQuantity(1);
@@ -119,6 +120,15 @@ const ProductDetail = ({ productId }: { productId: string }) => {
             </SwiperSlide>
           ))}
         </Swiper>
+
+        {product.modelUrl && (
+          <div className="mt-3">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">
+              3D preview
+            </p>
+            <ProductModelViewer alt={product.title} src={product.modelUrl} />
+          </div>
+        )}
       </section>
 
       <section className="page-card p-5 md:p-7">

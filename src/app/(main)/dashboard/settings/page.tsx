@@ -22,9 +22,7 @@ const profileSchema = z.object({
   name: z.string().min(2, "Name is too short"),
   email: z.string().email("Invalid email address"),
   phone: z.string().optional(),
-  avatarUrl: z
-    .union([z.literal(""), z.string().url("Avatar URL must be a valid URL")])
-    .optional(),
+  avatarUrl: z.union([z.literal(""), z.string().url("Avatar URL must be a valid URL")]).optional(),
   street: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -194,24 +192,24 @@ export default function SettingsPage() {
                 )}
               />
 
-            <FormField
-              control={form.control}
-              name="avatarUrl"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm font-medium text-slate-700">Avatar URL</FormLabel>
-                  <FormControl>
-                    <Input
-                      className="h-11 rounded-xl border-slate-300"
-                      placeholder="https://example.com/avatar.jpg"
-                      type="url"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+              <FormField
+                control={form.control}
+                name="avatarUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-sm font-medium text-slate-700">Avatar URL</FormLabel>
+                    <FormControl>
+                      <Input
+                        className="h-11 rounded-xl border-slate-300"
+                        placeholder="https://example.com/avatar.jpg"
+                        type="url"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="state"

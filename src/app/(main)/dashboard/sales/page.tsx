@@ -1,7 +1,8 @@
 "use client";
 
 import RenderPagination from "@/components/pagination";
-import StatusBadge from "@/components/theme/StatusBadge";
+import { OrderStatusBadge } from "@/components/theme/StatusBadge";
+import { ORDER_FILTER_OPTIONS, orderFilterToParams } from "@/lib/order-status";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ export default function SellerSalesPage() {
   } = useGetMySales({
     page: currentPage,
     limit,
-    status: statusFilter === "all" ? undefined : statusFilter,
+    ...orderFilterToParams(statusFilter),
   });
 
   const filteredSales =
@@ -135,14 +136,11 @@ export default function SellerSalesPage() {
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="shipping">Shipping</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-              <SelectItem value="refunded">Refunded</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
+              {ORDER_FILTER_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -190,7 +188,7 @@ export default function SellerSalesPage() {
                     <TableCell>{myItemsCount} item(s)</TableCell>
                     <TableCell className="font-semibold">${myTotal.toFixed(2)}</TableCell>
                     <TableCell>
-                      <StatusBadge status={sale.status} />
+                      <OrderStatusBadge transaction={sale} />
                     </TableCell>
                     <TableCell>
                       <Button
@@ -231,7 +229,7 @@ export default function SellerSalesPage() {
                       <p className="text-xs text-slate-500">Order ID</p>
                       <p className="text-sm font-semibold text-slate-900">#{sale.id.slice(0, 8)}</p>
                     </div>
-                    <StatusBadge status={sale.status} />
+                    <OrderStatusBadge transaction={sale} />
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div>

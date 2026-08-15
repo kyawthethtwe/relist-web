@@ -1,12 +1,46 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import StatusBadge from "@/components/theme/StatusBadge";
+import StatusBadge, { OrderStatusBadge } from "@/components/theme/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { itemStatusLabel } from "@/lib/order-status";
+import type { Transaction } from "@/services/api/purchase";
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
 import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck, TruckIcon } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+
+interface TimelineEvent {
+  label: string;
+  date?: string;
+}
+
+// Chronology of the order from the data we actually store: creation time,
+// payment state, and the per-item shipping/delivery timestamps
+function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
+  const events: TimelineEvent[] = [{ label: "Order placed", date: transaction.createdAt }];
+
+  if (transaction.paymentStatus === "cancelled") {
+    events.push({ label: "Order cancelled" });
+  } else if (transaction.paymentStatus === "expired") {
+    events.push({ label: "Order expired" });
+  } else if (transaction.paymentStatus !== "pending") {
+    events.push({ label: "Payment confirmed" });
+  }
+
+  const singleItem = transaction.items.length === 1;
+  transaction.items.forEach((item) => {
+    const name = singleItem ? "Item" : item.product.title;
+    if (item.shippedAt) events.push({ label: `${name} shipped`, date: item.shippedAt });
+    if (item.deliveredAt) events.push({ label: `${name} delivered`, date: item.deliveredAt });
+  });
+
+  if (transaction.paymentStatus === "refunded") {
+    events.push({ label: "Payment refunded" });
+  }
+
+  return events;
+}
 
 export default function TransactionDetailsPage() {
   const params = useParams();
@@ -62,7 +96,7 @@ export default function TransactionDetailsPage() {
               Placed {new Date(transaction.createdAt).toLocaleString()}
             </p>
           </div>
-          <StatusBadge status={transaction.status} />
+          <OrderStatusBadge transaction={transaction} />
         </div>
       </section>
 
@@ -99,7 +133,10 @@ export default function TransactionDetailsPage() {
                             Seller: {item.seller.name}
                           </p>
                         </div>
-                        <StatusBadge status={item.status} />
+                        <StatusBadge
+                          label={itemStatusLabel(item.status, "buyer")}
+                          status={item.status}
+                        />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
                         <span className="rounded-md bg-white px-2 py-1 text-slate-600">
@@ -148,16 +185,20 @@ export default function TransactionDetailsPage() {
                 Order status
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <div className="flex gap-3">
-                <div className="mt-1 h-3 w-3 rounded-full bg-primary" />
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">Order placed</p>
-                  <p className="text-sm text-slate-600">
-                    {new Date(transaction.createdAt).toLocaleString()}
-                  </p>
+            <CardContent className="space-y-4">
+              {buildOrderTimeline(transaction).map((event) => (
+                <div className="flex gap-3" key={event.label}>
+                  <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-primary" />
+                  <div>
+                    <p className="text-sm font-semibold text-slate-900">{event.label}</p>
+                    {event.date && (
+                      <p className="text-sm text-slate-600">
+                        {new Date(event.date).toLocaleString()}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              ))}
             </CardContent>
           </Card>
         </div>
@@ -204,9 +245,9 @@ export default function TransactionDetailsPage() {
                 <span className="text-slate-500">Method</span>
                 <span className="font-medium text-slate-900">Stripe</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between">
                 <span className="text-slate-500">Status</span>
-                <span className="font-medium capitalize text-slate-900">{transaction.status}</span>
+                <StatusBadge status={transaction.paymentStatus} />
               </div>
               {transaction.paymentIntentId && (
                 <div className="rounded-lg bg-slate-50 p-2">

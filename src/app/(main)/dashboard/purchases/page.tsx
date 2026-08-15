@@ -1,7 +1,8 @@
 "use client";
 
 import RenderPagination from "@/components/pagination";
-import StatusBadge from "@/components/theme/StatusBadge";
+import { OrderStatusBadge } from "@/components/theme/StatusBadge";
+import { ORDER_FILTER_OPTIONS, orderFilterToParams } from "@/lib/order-status";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,7 +52,7 @@ export default function PurchasesPage() {
   } = useGetPurchases({
     page: currentPage,
     limit,
-    status: statusFilter === "all" ? undefined : statusFilter,
+    ...orderFilterToParams(statusFilter),
   });
 
   const filteredPurchases =
@@ -147,14 +148,11 @@ export default function PurchasesPage() {
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="shipping">Shipping</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-              <SelectItem value="refunded">Refunded</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
+              {ORDER_FILTER_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -196,7 +194,7 @@ export default function PurchasesPage() {
                     ${purchase.totalAmount.toFixed(2)}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={purchase.status} />
+                    <OrderStatusBadge transaction={purchase} />
                   </TableCell>
                   <TableCell>
                     <div className="flex items-center gap-2">
@@ -208,13 +206,13 @@ export default function PurchasesPage() {
                       >
                         <Link href={`/dashboard/purchases/${purchase.id}`}>Details</Link>
                       </Button>
-                      {purchase.status === "pending" && (
+                      {purchase.paymentStatus === "pending" && (
                         <CancelOrderButton
                           onCancelSuccess={() => refetch()}
                           transactionId={purchase.id}
                         />
                       )}
-                      {(purchase.status === "completed" || purchase.status === "paid") && (
+                      {purchase.paymentStatus === "paid" && (
                         <>
                           <Button
                             className="h-8 w-8 rounded-lg"
@@ -261,7 +259,7 @@ export default function PurchasesPage() {
                       #{purchase.id.slice(0, 8)}
                     </p>
                   </div>
-                  <StatusBadge status={purchase.status} />
+                  <OrderStatusBadge transaction={purchase} />
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
@@ -291,7 +289,7 @@ export default function PurchasesPage() {
                     >
                       <Link href={`/dashboard/purchases/${purchase.id}`}>View details</Link>
                     </Button>
-                    {purchase.status === "pending" && (
+                    {purchase.paymentStatus === "pending" && (
                       <CancelOrderButton
                         fullWidth
                         onCancelSuccess={() => refetch()}

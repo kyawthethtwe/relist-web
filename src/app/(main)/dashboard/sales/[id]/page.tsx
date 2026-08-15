@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import StatusBadge from "@/components/theme/StatusBadge";
+import { itemStatusLabel } from "@/lib/order-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -123,12 +124,15 @@ export default function SaleDetailsPage() {
                       ${item.unitPrice.toFixed(2)} x {item.quantity} unit(s)
                     </p>
                     <div className="mt-2">
-                      <StatusBadge status={item.status} />
+                      <StatusBadge
+                        label={itemStatusLabel(item.status, "seller")}
+                        status={item.status}
+                      />
                     </div>
                   </div>
                 </div>
 
-                {(item.status === "paid" || item.status === "processing") && (
+                {item.status === "paid" && (
                   <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <h5 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                       <Truck className="h-4 w-4" />
@@ -177,6 +181,12 @@ export default function SaleDetailsPage() {
                       <span className="font-semibold">Tracking:</span>{" "}
                       {item.trackingNumber || "N/A"}
                     </p>
+                    {item.status === "shipped" && (
+                      <p className="mt-2 text-xs text-slate-500">
+                        Delivery is confirmed automatically once the carrier completes the
+                        shipment.
+                      </p>
+                    )}
                   </div>
                 )}
               </CardContent>

@@ -7,6 +7,21 @@ export interface ShippingInstructions {
   notes?: string;
 }
 
+// Money truth: written only by checkout/webhook/cancel/expiry/refund flows
+export type PaymentStatus = "pending" | "paid" | "cancelled" | "expired" | "refunded";
+
+// Shipping progress, derived by the backend from item statuses
+export type FulfillmentStatus = "unfulfilled" | "in_transit" | "delivered" | "cancelled";
+
+export type ItemStatus = "pending" | "paid" | "shipped" | "delivered" | "cancelled" | "expired";
+
+export interface FulfillmentSummary {
+  totalItems: number;
+  shipped: number;
+  delivered: number;
+  cancelled: number;
+}
+
 export interface Transaction {
   id: string;
   buyerId: string;
@@ -18,7 +33,9 @@ export interface Transaction {
   items: TransactionItem[];
   totalAmount: number;
   totalCommission: number;
-  status: "pending" | "paid" | "shipping" | "completed" | "cancelled" | "refunded" | "expired";
+  paymentStatus: PaymentStatus;
+  fulfillmentStatus: FulfillmentStatus;
+  fulfillment: FulfillmentSummary;
   cancellationReason?: string;
   paymentIntentId?: string;
   shippingInstructions?: ShippingInstructions;
@@ -47,9 +64,11 @@ export interface TransactionItem {
   totalPrice: number;
   commissionAmount: number;
   sellerPayout: number;
-  status: "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled" | "expired";
+  status: ItemStatus;
   trackingNumber?: string;
   shippingMethod?: string;
+  shippedAt?: string;
+  deliveredAt?: string;
   // Temporary aliases for backward compatibility if needed
   price?: number;
   commission?: number;
@@ -99,13 +118,17 @@ export interface TransactionStats {
 export interface TransactionQueryParams {
   page?: number;
   limit?: number;
-  status?: string;
+  paymentStatus?: PaymentStatus;
+  fulfillmentStatus?: FulfillmentStatus;
+  itemStatus?: ItemStatus;
   fromDate?: string;
   toDate?: string;
 }
 
 export interface UpdateItemStatus {
-  status: "processing" | "shipped" | "delivered" | "cancelled";
+  // Sellers can only hand items to the carrier; delivery is confirmed
+  // automatically by the backend
+  status: "shipped";
   trackingNumber?: string;
   shippingMethod?: string;
 }

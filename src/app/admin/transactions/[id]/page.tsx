@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import StatusBadge from "@/components/theme/StatusBadge";
+import { fulfillmentStatusLabel } from "@/lib/order-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
 import { ArrowLeft, CreditCard, MapPin, Package, User } from "lucide-react";
@@ -56,7 +57,13 @@ export default function AdminTransactionDetailPage() {
           <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
             Transaction #{transaction.id.slice(0, 10)}
           </h1>
-          <StatusBadge status={transaction.status} />
+          <div className="flex items-center gap-2">
+            <StatusBadge status={transaction.paymentStatus} />
+            <StatusBadge
+              label={fulfillmentStatusLabel(transaction.fulfillmentStatus)}
+              status={transaction.fulfillmentStatus}
+            />
+          </div>
         </div>
         <p className="mt-2 text-sm text-slate-600">
           Created {new Date(transaction.createdAt).toLocaleString()}
@@ -171,9 +178,9 @@ export default function AdminTransactionDetailPage() {
                 <span className="text-slate-500">Method</span>
                 <span className="font-medium text-slate-900">Stripe</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex items-center justify-between">
                 <span className="text-slate-500">Status</span>
-                <span className="font-medium capitalize text-slate-900">{transaction.status}</span>
+                <StatusBadge status={transaction.paymentStatus} />
               </div>
               {transaction.paymentIntentId && (
                 <div className="rounded-lg bg-slate-50 p-2">

@@ -65,6 +65,7 @@ export function useUpdateTransactionItem() {
       toast.success("Transaction item updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["mySales"] });
       queryClient.invalidateQueries({ queryKey: ["mySalesItems"] });
+      queryClient.invalidateQueries({ queryKey: ["transactionDetails"] });
     },
 
     onError: (error) => {

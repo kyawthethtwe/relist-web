@@ -3,6 +3,7 @@
 import MainPadding from "@/components/theme/MainPadding";
 import PageIntro from "@/components/theme/PageIntro";
 import { Button } from "@/components/ui/button";
+import { getOrderStatus } from "@/lib/order-status";
 import { useGetTransaction } from "@/services/queries/paymentQueries";
 import { AlertCircle, CheckCircle2, Clock3, Loader2, Package } from "lucide-react";
 import Image from "next/image";
@@ -15,7 +16,7 @@ export default function OrderConfirmationPage() {
   const { data: transaction, isLoading, error, refetch } = useGetTransaction(params.id as string);
 
   useEffect(() => {
-    if (!transaction || transaction.status !== "pending") return;
+    if (!transaction || transaction.paymentStatus !== "pending") return;
     const timer = setInterval(() => {
       void refetch();
     }, 5000);
@@ -62,7 +63,7 @@ export default function OrderConfirmationPage() {
     month: "long",
     day: "numeric",
   });
-  const status = transaction.status.toLowerCase();
+  const status = transaction.paymentStatus;
 
   const statusUiMap: Record<
     string,
@@ -87,22 +88,6 @@ export default function OrderConfirmationPage() {
       kicker: "Order Confirmed",
       description:
         "Your payment has been received. We will keep you updated as sellers process shipment.",
-      bannerLabel: "Payment successful",
-      bannerClass: "text-emerald-700",
-      iconBgClass: "bg-emerald-600",
-      iconType: "success",
-    },
-    shipping: {
-      kicker: "Order Confirmed",
-      description: "Payment is confirmed and sellers are preparing shipment.",
-      bannerLabel: "Payment successful",
-      bannerClass: "text-emerald-700",
-      iconBgClass: "bg-emerald-600",
-      iconType: "success",
-    },
-    completed: {
-      kicker: "Order Completed",
-      description: "Payment is confirmed and this order has been completed.",
       bannerLabel: "Payment successful",
       bannerClass: "text-emerald-700",
       iconBgClass: "bg-emerald-600",
@@ -170,8 +155,8 @@ export default function OrderConfirmationPage() {
           </article>
           <article className="rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs uppercase tracking-wide text-slate-500">Status</p>
-            <p className="mt-1 text-sm font-semibold capitalize text-slate-900">
-              {transaction.status}
+            <p className="mt-1 text-sm font-semibold text-slate-900">
+              {getOrderStatus(transaction).label}
             </p>
           </article>
           <article className="rounded-xl border border-slate-200 bg-white p-4">

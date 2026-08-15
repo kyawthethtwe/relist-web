@@ -2,6 +2,11 @@
 
 import RenderPagination from "@/components/pagination";
 import StatusBadge from "@/components/theme/StatusBadge";
+import {
+  fulfillmentStatusLabel,
+  ORDER_FILTER_OPTIONS,
+  orderFilterToParams,
+} from "@/lib/order-status";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -39,7 +44,7 @@ export default function AdminTransactionsPage() {
   } = useGetAllTransactions({
     page: currentPage,
     limit,
-    status: statusFilter === "all" ? undefined : statusFilter,
+    ...orderFilterToParams(statusFilter),
   });
 
   const filteredTransactions =
@@ -116,14 +121,11 @@ export default function AdminTransactionsPage() {
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="paid">Paid</SelectItem>
-              <SelectItem value="shipping">Shipping</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
-              <SelectItem value="cancelled">Cancelled</SelectItem>
-              <SelectItem value="refunded">Refunded</SelectItem>
-              <SelectItem value="expired">Expired</SelectItem>
+              {ORDER_FILTER_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
           <Button
@@ -144,14 +146,15 @@ export default function AdminTransactionsPage() {
               <TableHead>Date</TableHead>
               <TableHead>Buyer</TableHead>
               <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Payment</TableHead>
+              <TableHead>Fulfillment</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {!filteredTransactions.length ? (
               <TableRow>
-                <TableCell className="py-10 text-center text-slate-500" colSpan={6}>
+                <TableCell className="py-10 text-center text-slate-500" colSpan={7}>
                   No transactions found matching your filters.
                 </TableCell>
               </TableRow>
@@ -170,7 +173,13 @@ export default function AdminTransactionsPage() {
                     ${transaction.totalAmount.toFixed(2)}
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={transaction.status} />
+                    <StatusBadge status={transaction.paymentStatus} />
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge
+                      label={fulfillmentStatusLabel(transaction.fulfillmentStatus)}
+                      status={transaction.fulfillmentStatus}
+                    />
                   </TableCell>
                   <TableCell>
                     <Button
@@ -206,7 +215,13 @@ export default function AdminTransactionsPage() {
                     <p className="text-sm font-semibold text-slate-900">{transaction.buyer.name}</p>
                     <p className="text-xs text-slate-500">{transaction.buyer.email}</p>
                   </div>
-                  <StatusBadge status={transaction.status} />
+                  <div className="flex flex-col items-end gap-1">
+                    <StatusBadge status={transaction.paymentStatus} />
+                    <StatusBadge
+                      label={fulfillmentStatusLabel(transaction.fulfillmentStatus)}
+                      status={transaction.fulfillmentStatus}
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>

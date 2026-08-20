@@ -16,8 +16,8 @@ export default function WishlistPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading your wishlist...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+          <p className="text-sm text-ink-soft">Loading your wishlist...</p>
         </div>
       </div>
     );
@@ -37,18 +37,16 @@ export default function WishlistPage() {
   if (!wishlistProducts.length) {
     return (
       <div className="space-y-6">
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+        <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
           <p className="page-kicker mb-1">Wishlist</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
-            Saved items
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">Saved items</h2>
+          <p className="mt-2 max-w-2xl text-sm text-ink-soft md:text-base">
             Keep products here while you decide. Move them to cart anytime.
           </p>
         </section>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-slate-900">Your wishlist is empty</h3>
-          <p className="mt-2 text-sm text-slate-600">
+        <div className="rounded-2xl border border-line bg-paper/70 p-8 text-center">
+          <h3 className="text-lg font-bold text-ink">Your wishlist is empty</h3>
+          <p className="mt-2 text-sm text-ink-soft">
             Browse listings and save products you want to revisit.
           </p>
           <Button asChild className="mt-5 h-10 rounded-xl">
@@ -61,12 +59,12 @@ export default function WishlistPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <p className="page-kicker mb-1">Wishlist</p>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+        <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
           Saved items ({wishlistProducts.length})
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft md:text-base">
           Review your favorites and jump back into product details quickly.
         </p>
       </section>
@@ -78,7 +76,7 @@ export default function WishlistPage() {
             return (
               <motion.article
                 animate={{ opacity: 1, y: 0 }}
-                className="grid grid-cols-[80px_1fr] items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 md:grid-cols-[100px_1fr_auto]"
+                className="grid grid-cols-[80px_1fr] items-center gap-4 rounded-2xl border border-line bg-white p-3 md:grid-cols-[100px_1fr_auto]"
                 exit={{ opacity: 0, y: -8 }}
                 initial={{ opacity: 0, y: 8 }}
                 key={item.id}
@@ -92,15 +90,13 @@ export default function WishlistPage() {
                   width={100}
                 />
                 <div>
-                  <h3 className="text-sm font-semibold text-slate-900 md:text-base">
-                    {item.title}
-                  </h3>
+                  <h3 className="text-sm font-semibold text-ink md:text-base">{item.title}</h3>
                   <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
                     ${item.price.toFixed(2)}
                   </p>
                   <Button
                     asChild
-                    className="mt-3 h-9 rounded-lg border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-100"
+                    className="mt-3 h-9 rounded-lg border-line bg-white px-3 text-ink-soft hover:bg-accent"
                     variant="outline"
                   >
                     <Link href={`/products/${item.id}`}>View product</Link>

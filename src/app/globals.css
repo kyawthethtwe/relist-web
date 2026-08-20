@@ -2,76 +2,163 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Relist brand theme.
+ * Three values, no gradients: Lime #CBF547, Ink #1B1C21, Paper #F6F6F8.
+ * Lime is never a background for body copy — only the mark, buttons and
+ * full-bleed panels. Type on lime is always Ink.
+ */
+
 @layer base {
   :root {
-    --background: 36 48% 97%;
-    --foreground: 222 33% 13%;
+    /* --- brand primitives --- */
+    --relist-lime: 74.483 89.691% 61.961%; /* #CBF547 — mark, buttons, full-bleed panels */
+    --relist-lime-hover: 75.086 79.909% 57.059%; /* #BDE93A — primary button hover */
+    --relist-lime-deep: 76.51 69.953% 41.765%; /* #8CB520 — lime on light backgrounds, for contrast */
+    --relist-ink: 230 10% 11.765%; /* #1B1C21 — text, dark surfaces */
+    --relist-ink-soft: 232.5 6.452% 24.314%; /* #3A3B42 — secondary text on light */
+    --relist-paper: 240 12.5% 96.863%; /* #F6F6F8 — page background */
+    --relist-line: 240 10.204% 90.392%; /* #E4E4E9 — hairlines, dividers */
+
+    /* Extended neutrals from the home-page design. */
+    --relist-ink-muted: 233.333 5.732% 30.784%; /* #4A4B53 — body copy on paper */
+    --relist-ink-faint: 233.333 4% 55.882%; /* #8A8B93 — meta, placeholders, struck prices */
+    --relist-ink-raise: 231.429 8.861% 15.49%; /* #24252B — raised card on the ink panel */
+    --relist-ink-raise-2: 231.429 8.434% 16.275%; /* #26272D — toggle track on the ink panel */
+    --relist-ink-border: 232.5 7.273% 21.569%; /* #33343B — hairline on the ink panel */
+    --relist-paper-dim: 233.333 5.455% 67.647%; /* #A8A9B1 — body copy on ink */
+    --relist-paper-faint: 233.333 4.663% 62.157%; /* #9A9BA3 — meta on ink */
+    --relist-line-soft: 225 12.5% 93.725%; /* #EDEEF1 — inner dividers, hover wash */
+    --relist-line-strong: 232.5 10.811% 85.49%; /* #D6D7DE — outlined chips, idle controls */
+    --relist-mist: 228 12.821% 92.353%; /* #E9EAEE — image well before load */
+    --relist-olive: 70.746 69.072% 19.02%; /* #46520F — the only readable type colour on lime */
+
+    /* Added by the listings design. */
+    --relist-lime-dark: 75.517 70.732% 32.157%; /* #6E8C18 — small lime accents on paper: links, discount, condition dot */
+    --relist-lime-dim: 76.901 27.843% 50%; /* #8FA35C — mono label inside an ink chip */
+    --relist-ink-meta: 233.333 4.072% 43.333%; /* #6A6B73 — counts, ratings, timestamps */
+    --relist-line-track: 228 13.514% 92.745%; /* #EAEBEF — slider tracks, segmented-control ground */
+    --relist-line-control: 232.5 9.302% 83.137%; /* #D0D1D8 — idle checkbox and control borders */
+    --relist-line-hover: 233.333 9.091% 80.588%; /* #C9CAD2 — card hover border */
+    --relist-wash: 225 16.667% 95.294%; /* #F1F2F5 — subtle chip fill */
+    --relist-ochre: 44.384 70.874% 40.392%; /* #B08A1E — mid-tier condition dot */
+
+    /* --- semantic tokens --- */
+    --background: var(--relist-paper);
+    --foreground: var(--relist-ink);
     --card: 0 0% 100%;
-    --card-foreground: 222 33% 13%;
+    --card-foreground: var(--relist-ink);
     --popover: 0 0% 100%;
-    --popover-foreground: 222 33% 13%;
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 160 84% 39%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 44 24% 93%;
-    --muted-foreground: 215 14% 43%;
-    --accent: 24 95% 53%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
+    --popover-foreground: var(--relist-ink);
+
+    /* Lime carries ink type, never white. */
+    --primary: var(--relist-lime);
+    --primary-foreground: var(--relist-ink);
+
+    /* Ink is the second surface: dark panels, inverted buttons. */
+    --secondary: var(--relist-ink);
+    --secondary-foreground: var(--relist-paper);
+
+    --muted: 240 10% 94%;
+    --muted-foreground: var(--relist-ink-soft);
+
+    /* shadcn convention: `accent` is the subtle hover wash, not a brand colour. */
+    --accent: 240 10% 93%;
+    --accent-foreground: var(--relist-ink);
+
+    --destructive: 4 74% 49%;
     --destructive-foreground: 0 0% 100%;
-    --border: 36 24% 88%;
-    --input: 36 24% 88%;
-    --ring: 199 89% 48%;
-    --radius: 0.75rem;
-    --font-body:
-      var(--font-manrope, "Manrope"), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
-      sans-serif;
-    --font-heading: var(--font-sora, "Sora"), ui-sans-serif, system-ui, sans-serif;
+
+    --border: var(--relist-line);
+    --input: var(--relist-line);
+    --ring: var(--relist-lime-deep);
+
+    --radius: 12px;
+    --radius-sm: 6px;
+
+    --font-body: var(--font-archivo, Archivo), Helvetica, Arial, sans-serif;
+    --font-heading: var(--font-archivo, Archivo), Helvetica, Arial, sans-serif;
+    --font-mono: var(--font-plex-mono, "IBM Plex Mono"), ui-monospace, monospace;
   }
 
   body {
     @apply min-h-screen bg-[hsl(var(--background))] text-[hsl(var(--foreground))] antialiased;
     font-family: var(--font-body);
-    background-image:
-      radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.08), transparent 32%),
-      radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.08), transparent 30%);
   }
 
+  /* Headlines are heavy and tight — this is the brand's voice. */
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
   h3,
   h4,
   h5,
   h6 {
     font-family: var(--font-heading);
+    font-weight: 700;
     letter-spacing: -0.02em;
   }
 
   ::selection {
-    background: rgba(14, 165, 233, 0.22);
-    color: #0f172a;
+    background: hsl(var(--relist-lime));
+    color: hsl(var(--relist-ink));
   }
 }
 
 @layer components {
+  /* Labels, prices, timestamps — mono, wide-tracked, uppercase. */
+  .relist-meta {
+    font-family: var(--font-mono);
+    @apply text-[11px] uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))];
+  }
+
+  .font-mono-brand {
+    font-family: var(--font-mono);
+  }
+
+  /* The design's container: 1320px content well, 40px gutters. */
+  .shell {
+    @apply mx-auto w-full max-w-[1320px] px-5 md:px-10;
+  }
+
+  /* The listings design runs wider: 1400px well, same gutters. */
+  .shell-wide {
+    @apply mx-auto w-full max-w-[1400px] px-5 md:px-10;
+  }
+
   .page-shell {
     @apply py-6 md:py-8;
   }
 
   .page-card {
-    @apply rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/70;
+    @apply rounded-xl border border-[hsl(var(--border))] bg-white shadow-sm;
   }
 
   .page-kicker {
-    @apply text-xs font-semibold uppercase tracking-[0.18em] text-slate-500;
+    font-family: var(--font-mono);
+    @apply text-[11px] uppercase tracking-[0.2em] text-[hsl(var(--muted-foreground))];
   }
 
   .page-title {
-    @apply text-3xl font-black tracking-tight text-slate-900 md:text-4xl;
+    @apply text-4xl font-black leading-[0.95] tracking-[-0.04em] text-[hsl(var(--foreground))] md:text-5xl;
   }
 
   .page-subtitle {
-    @apply mt-3 text-sm leading-relaxed text-slate-600 md:text-base;
+    @apply mt-4 text-sm leading-relaxed text-[hsl(var(--muted-foreground))] md:text-base;
+  }
+
+  /* Full-bleed ink panel — the brand's dark surface. */
+  .panel-ink {
+    @apply bg-[hsl(var(--relist-ink))] text-[hsl(var(--relist-paper))];
+  }
+
+  /* Full-bleed lime panel — headings and short copy in ink only. */
+  .panel-lime {
+    @apply bg-[hsl(var(--relist-lime))] text-[hsl(var(--relist-ink))];
   }
 }

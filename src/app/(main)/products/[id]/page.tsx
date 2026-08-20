@@ -5,7 +5,7 @@ import RelatedProducts from "@/components/products/relatedProducts";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Product Details | ReVibe",
+  title: "Product Details | Relist",
   description: "Review product details, seller information, and related listings.",
 };
 

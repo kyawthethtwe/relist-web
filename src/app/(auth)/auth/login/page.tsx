@@ -44,7 +44,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to continue buying and selling on ReVibe."
+      subtitle="Sign in to continue buying and selling on Relist."
       backTo={{
         label: "Don't have an account? Sign up",
         href: "/auth/register",
@@ -81,7 +81,7 @@ export default function LoginPage() {
                   <FormLabel className="text-sm font-medium">Password</FormLabel>
                   <Link
                     href="/auth/forgot-password"
-                    className="text-sm font-medium text-primary hover:underline"
+                    className="text-sm font-medium text-ink hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -141,13 +141,13 @@ export default function LoginPage() {
           <div className="w-full border-t border-gray-200"></div>
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-4 text-slate-500">Or continue with</span>
+          <span className="px-4 text-ink-soft">Or continue with</span>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <Button
-          className="h-11 w-full border-slate-300 text-sm text-slate-700"
+          className="h-11 w-full border-line text-sm text-ink-soft"
           disabled={isPending}
           variant="outline"
         >
@@ -172,7 +172,7 @@ export default function LoginPage() {
           Google
         </Button>
         <Button
-          className="h-11 w-full border-slate-300 text-sm text-slate-700"
+          className="h-11 w-full border-line text-sm text-ink-soft"
           disabled={isPending}
           variant="outline"
         >

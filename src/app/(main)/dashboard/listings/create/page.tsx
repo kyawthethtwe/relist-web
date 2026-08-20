@@ -10,9 +10,9 @@ export default function CreateProductPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <Button
-          className="mb-4 h-9 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+          className="mb-4 h-9 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
           onClick={() => router.back()}
           variant="outline"
         >
@@ -20,10 +20,10 @@ export default function CreateProductPage() {
           Back to listings
         </Button>
         <p className="page-kicker mb-1">Create Listing</p>
-        <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+        <h1 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
           Add a new product
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft md:text-base">
           Fill in product details, pricing, and photos to publish a new listing.
         </p>
       </section>

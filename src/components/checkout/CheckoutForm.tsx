@@ -75,8 +75,8 @@ export default function CheckoutForm({ transactionId, onSuccess, onError }: Chec
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 md:p-6">
-        <h3 className="mb-4 text-lg font-bold text-slate-900">Payment details</h3>
+      <div className="rounded-2xl border border-line bg-paper/60 p-5 md:p-6">
+        <h3 className="mb-4 text-lg font-bold text-ink">Payment details</h3>
         <PaymentElement />
       </div>
 
@@ -102,7 +102,7 @@ export default function CheckoutForm({ transactionId, onSuccess, onError }: Chec
         )}
       </Button>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-ink-soft">
         Payment details are encrypted end-to-end. Charges may appear with your card provider after
         authorization.
       </p>

@@ -1,81 +1,118 @@
-import Image from "next/image";
-import MainPadding from "../theme/MainPadding";
+"use client";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+
 export interface Testimonial {
   id: string;
   name: string;
-  role: "Buyer" | "Seller";
+  meta: string;
+  initials: string;
   content: string;
-  avatar: string;
 }
 
 const testimonials: Testimonial[] = [
   {
     id: "1",
     name: "Elena Rodriguez",
-    role: "Seller",
+    meta: "Seller · 34 items",
+    initials: "ER",
     content:
-      "I cleared out my garage in a weekend and made over $400. The app made listing so fast - literally took seconds per item.",
-    avatar: "profile.jpg",
+      "Cleared out my garage in a weekend and made $400. The app wrote the listings for me — ten seconds an item.",
   },
   {
     id: "2",
     name: "Marcus Chen",
-    role: "Buyer",
+    meta: "Buyer · 12 orders",
+    initials: "MC",
     content:
-      "Found a vintage turntable for half the price of retail. The seller was super friendly and we met at a local coffee shop. 10/10.",
-    avatar: "profile.jpg",
+      "Found a vintage turntable for half of retail. Seller met me at a coffee shop, took four minutes. 10/10.",
   },
   {
     id: "3",
     name: "Sarah Jenkins",
-    role: "Seller",
+    meta: "Seller · 61 items",
+    initials: "SJ",
     content:
-      "Love the eco-friendly focus. It feels good knowing my old clothes are getting a second life instead of ending up in a landfill.",
-    avatar: "profile.jpg",
+      "My old clothes are getting a second life instead of ending up in a landfill. That's worth more than the money.",
   },
 ];
 
 const Testimonials = () => {
-  return (
-    <section className="border-t border-slate-50 bg-white py-24">
-      <MainPadding>
-        <div className="mb-16 text-center">
-          <h2 className="text-3xl font-bold text-dark md:text-4xl">Community Stories</h2>
-          <p className="mt-4 text-lg text-slate-500">Real people, real savings, real impact.</p>
-        </div>
+  // The middle slot is the featured (ink) card; the arrows rotate which quote lands there.
+  const [offset, setOffset] = useState(0);
+  const rotate = (step: number) =>
+    setOffset((o) => (o + step + testimonials.length) % testimonials.length);
+  const ordered = testimonials.map((_, i) => testimonials[(i + offset) % testimonials.length]);
 
-        <div className="grid gap-8 md:grid-cols-3">
-          {testimonials.map((t) => (
+  return (
+    <section className="shell py-20 lg:py-[84px]">
+      <div className="flex flex-col gap-6 pb-[30px] sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint">
+            Community
+          </div>
+          <h2 className="text-4xl leading-[0.95] tracking-[-0.04em] lg:text-[44px]">
+            Real people, real savings.
+          </h2>
+        </div>
+        <div className="flex flex-none items-center gap-2">
+          <button
+            onClick={() => rotate(-1)}
+            aria-label="Previous testimonial"
+            className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-line-strong transition-colors hover:border-ink"
+          >
+            <ArrowLeft className="h-4 w-4 text-ink" strokeWidth={2.4} />
+          </button>
+          <button
+            onClick={() => rotate(1)}
+            aria-label="Next testimonial"
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-ink transition-colors hover:bg-black"
+          >
+            <ArrowRight className="h-4 w-4 text-lime" strokeWidth={2.4} />
+          </button>
+        </div>
+      </div>
+
+      <div className="grid gap-5 md:grid-cols-3">
+        {ordered.map((t, i) => {
+          const featured = i === 1;
+          return (
             <div
               key={t.id}
-              className="relative rounded-3xl bg-slate-50 p-8 transition-shadow duration-300 hover:shadow-lg"
+              className={`flex flex-col gap-[22px] rounded-[18px] border px-7 py-[30px] ${
+                featured ? "panel-ink border-ink" : "border-line bg-white"
+              }`}
             >
-              <div className="absolute -top-6 left-8">
-                <Image
-                  src="/profile.jpg"
-                  alt={t.name}
-                  width={64}
-                  height={64}
-                  className="rounded-full border-4 border-white object-cover shadow-md"
-                />
+              <div
+                aria-label="Rated 5 out of 5"
+                className={`text-[13px] ${featured ? "text-lime" : "text-lime-deep"}`}
+              >
+                ★★★★★
               </div>
-              <div className="mt-8">
-                <p className="mb-6 italic leading-relaxed text-slate-600">
-                  &ldquo;{t.content}&rdquo;
-                </p>
-                <div>
-                  <h4 className="font-bold text-dark">{t.name}</h4>
-                  <span
-                    className={`rounded-full px-2 py-1 text-xs font-bold uppercase ${t.role === "Seller" ? "bg-orange-100 text-orange-600" : "bg-blue-100 text-blue-600"}`}
+              <p className="text-pretty text-lg leading-[1.5] tracking-[-0.015em]">{t.content}</p>
+              <div className="mt-auto flex items-center gap-3">
+                <div
+                  className={`flex h-[38px] w-[38px] items-center justify-center rounded-full text-[13px] font-extrabold ${
+                    featured ? "bg-lime text-ink" : "bg-ink text-lime"
+                  }`}
+                >
+                  {t.initials}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <div className="text-[14.5px] font-bold">{t.name}</div>
+                  <div
+                    className={`font-mono text-[10px] uppercase tracking-[0.14em] ${
+                      featured ? "text-paper-faint" : "text-ink-faint"
+                    }`}
                   >
-                    {t.role}
-                  </span>
+                    {t.meta}
+                  </div>
                 </div>
               </div>
             </div>
-          ))}
-        </div>
-      </MainPadding>
+          );
+        })}
+      </div>
     </section>
   );
 };

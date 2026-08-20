@@ -6,9 +6,9 @@ import Link from "next/link";
 import { ArrowRight, Leaf, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About ReVibe",
+  title: "About Relist",
   description:
-    "Learn how ReVibe helps buyers and sellers extend product life through a safer circular marketplace.",
+    "Learn how Relist helps buyers and sellers extend product life through a safer circular marketplace.",
 };
 
 const highlights = [
@@ -17,7 +17,7 @@ const highlights = [
     value: "10,000+",
   },
   {
-    label: "Products Reused Through ReVibe",
+    label: "Products Reused Through Relist",
     value: "120K+",
   },
   {
@@ -50,7 +50,7 @@ const principles = [
 const milestones = [
   {
     year: "2022",
-    detail: "ReVibe launched as a local exchange network for pre-loved essentials.",
+    detail: "Relist launched as a local exchange network for pre-loved essentials.",
   },
   {
     year: "2024",
@@ -68,9 +68,9 @@ export default function AboutPage() {
     <div className="pb-16">
       <MainPadding>
         <PageIntro
-          kicker="About ReVibe"
+          kicker="About Relist"
           title="A better marketplace for second-life products."
-          description="ReVibe connects conscious buyers and practical sellers in one modern, secure marketplace that makes reuse simple."
+          description="Relist connects conscious buyers and practical sellers in one modern, secure marketplace that makes reuse simple."
         />
       </MainPadding>
 
@@ -78,7 +78,7 @@ export default function AboutPage() {
         {highlights.map((highlight) => (
           <article key={highlight.label} className="page-card p-6">
             <p className="page-kicker mb-2">{highlight.label}</p>
-            <p className="text-3xl font-black tracking-tight text-slate-900">{highlight.value}</p>
+            <p className="text-3xl font-black tracking-tight text-ink">{highlight.value}</p>
           </article>
         ))}
       </MainPadding>
@@ -86,11 +86,11 @@ export default function AboutPage() {
       <MainPadding className="mt-8 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
         <section className="page-card p-6 md:p-8">
           <p className="page-kicker mb-2">Our Story</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             Built to make circular commerce feel effortless.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-slate-600 md:text-base">
-            We started ReVibe to solve two problems at once: quality goods being underused and
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft md:text-base">
+            We started Relist to solve two problems at once: quality goods being underused and
             buyers overpaying for new items. Our platform focuses on discovery, trust, and smooth
             transactions so reuse feels premium instead of second-best.
           </p>
@@ -99,7 +99,7 @@ export default function AboutPage() {
             {milestones.map((milestone) => (
               <div key={milestone.year}>
                 <p className="text-sm font-bold tracking-wide text-amber-700">{milestone.year}</p>
-                <p className="text-sm leading-relaxed text-slate-600 md:text-base">
+                <p className="text-sm leading-relaxed text-ink-soft md:text-base">
                   {milestone.detail}
                 </p>
               </div>
@@ -109,7 +109,7 @@ export default function AboutPage() {
 
         <section className="page-card p-6 md:p-8">
           <p className="page-kicker mb-2">Core Principles</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             How we build every feature.
           </h2>
 
@@ -117,13 +117,13 @@ export default function AboutPage() {
             {principles.map((principle) => (
               <article
                 key={principle.title}
-                className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4"
+                className="rounded-2xl border border-line bg-paper/70 p-4"
               >
                 <div className="mb-3 inline-flex rounded-xl bg-white p-2 shadow-sm">
                   <principle.icon className="h-5 w-5 text-sky-600" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900 md:text-lg">{principle.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
+                <h3 className="text-base font-bold text-ink md:text-lg">{principle.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-ink-soft">
                   {principle.description}
                 </p>
               </article>
@@ -134,20 +134,15 @@ export default function AboutPage() {
 
       <MainPadding className="mt-8">
         <section className="page-card overflow-hidden">
-          <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-sky-900 px-6 py-8 text-white md:px-8 md:py-10">
-            <p className="page-kicker !text-sky-200">Join the Movement</p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight md:text-3xl">
-              Buy better. Sell smarter. Waste less.
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-200 md:text-base">
-              Whether you are clearing your space or searching for quality finds, ReVibe helps you
+          <div className="panel-ink px-6 py-8 md:px-8 md:py-10">
+            <p className="page-kicker !text-lime">Join the Movement</p>
+            <h2 className="mt-3 text-3xl md:text-4xl">Buy better. Sell smarter. Waste less.</h2>
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-paper/70 md:text-base">
+              Whether you are clearing your space or searching for quality finds, Relist helps you
               make circular choices without extra friction.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button
-                asChild
-                className="h-11 rounded-xl bg-amber-500 px-6 text-slate-900 hover:bg-amber-400"
-              >
+              <Button asChild className="px-6">
                 <Link href="/products">
                   Explore products
                   <ArrowRight className="ml-2 h-4 w-4" />
@@ -155,7 +150,7 @@ export default function AboutPage() {
               </Button>
               <Button
                 asChild
-                className="h-11 rounded-xl border-slate-300 bg-white/10 px-6 text-white hover:bg-white/20"
+                className="border-paper bg-transparent px-6 text-paper hover:bg-paper hover:text-ink"
                 variant="outline"
               >
                 <Link href="/auth/register">

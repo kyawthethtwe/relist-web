@@ -4,22 +4,27 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
+/*
+ * Brand rule: lime always carries ink type, never white.
+ * Buttons are pills — the only radius the brand uses for actions.
+ */
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-bold tracking-[-0.01em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-white shadow-sm hover:bg-primary/90",
-        destructive: "bg-destructive text-white shadow-sm hover:bg-destructive/90",
-        outline: "border border-slate-300 bg-white text-slate-700 shadow-sm hover:bg-slate-100",
-        secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200",
-        ghost: "text-slate-700 hover:bg-slate-100",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-primary text-lime-deep-foreground hover:bg-lime-hover",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        // The brand's secondary button: hairline ink outline, no fill.
+        outline: "border-[1.5px] border-ink bg-transparent text-ink hover:bg-ink hover:text-paper",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-ink-soft",
+        ghost: "text-ink hover:bg-accent",
+        link: "text-ink underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-lg px-3 text-xs",
-        lg: "h-11 px-8",
+        default: "h-11 px-6 text-base",
+        sm: "h-9 px-4 text-sm",
+        lg: "h-[52px] px-7 text-base",
         icon: "h-10 w-10",
       },
     },

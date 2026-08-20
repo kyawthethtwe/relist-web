@@ -83,8 +83,8 @@ const ProductDetail = ({ productId }: { productId: string }) => {
   if (!product) {
     return (
       <section className="page-card p-8 text-center">
-        <h1 className="text-2xl font-black tracking-tight text-slate-900">Product not found</h1>
-        <p className="mt-3 text-sm text-slate-600 md:text-base">
+        <h1 className="text-2xl font-black tracking-tight text-ink">Product not found</h1>
+        <p className="mt-3 text-sm text-ink-soft md:text-base">
           The product may have been removed or is no longer available.
         </p>
         <Button className="mt-5 h-11 rounded-xl px-6" onClick={() => router.push("/products")}>
@@ -123,7 +123,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
 
         {product.modelUrl && (
           <div className="mt-3">
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-600">
+            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-soft">
               3D preview
             </p>
             <ProductModelViewer alt={product.title} src={product.modelUrl} />
@@ -134,7 +134,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       <section className="page-card p-5 md:p-7">
         <div className="flex flex-wrap gap-2">
           {product.category?.name && (
-            <Badge className="bg-slate-100 text-slate-700 hover:bg-slate-100" variant="outline">
+            <Badge className="bg-accent text-ink-soft hover:bg-accent" variant="outline">
               {product.category.name}
             </Badge>
           )}
@@ -142,51 +142,51 @@ const ProductDetail = ({ productId }: { productId: string }) => {
             {formatCondition(product.condition)}
           </Badge>
           {product.isNegotiable && (
-            <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100" variant="outline">
+            <Badge className="border-ink/25 text-ink-soft" variant="outline">
               Negotiable
             </Badge>
           )}
         </div>
 
-        <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-900 md:text-4xl">
+        <h1 className="mt-4 text-3xl font-black tracking-tight text-ink md:text-4xl">
           {product.title}
         </h1>
         <p className="mt-3 text-2xl font-black text-sky-700 md:text-3xl">
           ${productPrice.toFixed(2)}
         </p>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+        <div className="mt-6 rounded-2xl border border-line bg-paper/70 p-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
             Description
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-700 md:text-base">
+          <p className="mt-2 text-sm leading-relaxed text-ink-soft md:text-base">
             {product.description}
           </p>
         </div>
 
-        <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+        <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-soft">
             Seller details
           </h2>
-          <p className="mt-2 text-sm font-semibold text-slate-900 md:text-base">
-            {product.seller?.name || "ReVibe seller"}
+          <p className="mt-2 text-sm font-semibold text-ink md:text-base">
+            {product.seller?.name || "Relist seller"}
           </p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-ink-soft">
             {product.location || "Location shared at checkout"}
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-4 text-sm">
-          <span className="text-slate-600">Stock available</span>
-          <span className="font-semibold text-slate-900">
+        <div className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-white p-4 text-sm">
+          <span className="text-ink-soft">Stock available</span>
+          <span className="font-semibold text-ink">
             {product.quantity > 0 ? `${product.quantity} item(s)` : "Out of stock"}
           </span>
         </div>
 
-        <div className="mt-4 inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
+        <div className="mt-4 inline-flex items-center overflow-hidden rounded-xl border border-line bg-white">
           <button
             aria-label="Decrease quantity"
-            className="inline-flex h-11 w-11 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+            className="inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
             disabled={quantity <= 1 || isOutOfStock}
             onClick={() => updateQuantity(quantity - 1)}
             type="button"
@@ -194,7 +194,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
             <Minus className="h-4 w-4" />
           </button>
           <input
-            className="h-11 w-16 border-x border-slate-200 text-center text-sm font-semibold text-slate-900 outline-none"
+            className="h-11 w-16 border-x border-line text-center text-sm font-semibold text-ink outline-none"
             disabled={isOutOfStock}
             inputMode="numeric"
             max={maxQuantity}
@@ -206,7 +206,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
           />
           <button
             aria-label="Increase quantity"
-            className="inline-flex h-11 w-11 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+            className="inline-flex h-11 w-11 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
             disabled={quantity >= maxQuantity || isOutOfStock}
             onClick={() => updateQuantity(quantity + 1)}
             type="button"
@@ -237,7 +237,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
           </Button>
 
           <Button
-            className="h-11 flex-1 rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            className="h-11 flex-1 rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
             disabled={isOutOfStock}
             onClick={handleAddToCart}
             variant="outline"
@@ -248,7 +248,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
         </div>
 
         <Button
-          className="mt-3 h-11 w-full rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+          className="mt-3 h-11 w-full rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
           disabled={isPending}
           onClick={handleToggleWishlist}
           variant="outline"

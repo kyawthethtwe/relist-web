@@ -15,8 +15,8 @@ export default function ListingsPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading your listings...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+          <p className="text-sm text-ink-soft">Loading your listings...</p>
         </div>
       </div>
     );
@@ -37,7 +37,7 @@ export default function ListingsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="page-kicker mb-1">Listings</p>
-            <h2 className="text-2xl font-black tracking-tight text-slate-900">Your products</h2>
+            <h2 className="text-2xl font-black tracking-tight text-ink">Your products</h2>
           </div>
           <Button
             className="h-10 rounded-xl"
@@ -48,10 +48,10 @@ export default function ListingsPage() {
           </Button>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-slate-900">No listings yet</h3>
-          <p className="mt-2 text-sm text-slate-600">
-            Add your first product to start selling on ReVibe.
+        <div className="rounded-2xl border border-line bg-paper/70 p-8 text-center">
+          <h3 className="text-lg font-bold text-ink">No listings yet</h3>
+          <p className="mt-2 text-sm text-ink-soft">
+            Add your first product to start selling on Relist.
           </p>
           <Button
             className="mt-5 h-10 rounded-xl"
@@ -69,7 +69,7 @@ export default function ListingsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="page-kicker mb-1">Listings</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900">
+          <h2 className="text-2xl font-black tracking-tight text-ink">
             Your products ({data.length})
           </h2>
         </div>
@@ -88,7 +88,7 @@ export default function ListingsPage() {
             actions={
               <div className="flex w-full gap-2">
                 <Button
-                  className="h-9 flex-1 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  className="h-9 flex-1 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                   onClick={() => router.push(`/dashboard/listings/${listing.id}/edit`)}
                   size="sm"
                   variant="outline"

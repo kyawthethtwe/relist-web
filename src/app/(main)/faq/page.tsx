@@ -3,7 +3,7 @@ import FaqAccordions from "@/components/faq/FaqAccordion";
 import FaqHero from "@/components/faq/FaqHero";
 
 export const metadata = {
-  title: "Frequently Asked Questions - ReVibe",
+  title: "Frequently Asked Questions - Relist",
   description:
     "Find answers to common questions about our platform, buying, selling, payments, shipping, and account security.",
 };

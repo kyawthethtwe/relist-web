@@ -60,8 +60,8 @@ export default function SellerSalesPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading your sales...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+          <p className="text-sm text-ink-soft">Loading your sales...</p>
         </div>
       </div>
     );
@@ -82,18 +82,18 @@ export default function SellerSalesPage() {
   if (!sales?.data?.length && statusFilter === "all" && !searchQuery) {
     return (
       <div className="space-y-5">
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+        <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
           <p className="page-kicker mb-1">Sales</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             Your sales orders
           </h2>
-          <p className="mt-2 text-sm text-slate-600 md:text-base">
+          <p className="mt-2 text-sm text-ink-soft md:text-base">
             Track all completed and in-progress sales from one dashboard.
           </p>
         </section>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-slate-900">No sales yet</h3>
-          <p className="mt-2 text-sm text-slate-600">Publish listings to start receiving orders.</p>
+        <div className="rounded-2xl border border-line bg-paper/70 p-8 text-center">
+          <h3 className="text-lg font-bold text-ink">No sales yet</h3>
+          <p className="mt-2 text-sm text-ink-soft">Publish listings to start receiving orders.</p>
           <Button asChild className="mt-5 h-10 rounded-xl">
             <Link href="/dashboard/listings/create">Create listing</Link>
           </Button>
@@ -104,35 +104,35 @@ export default function SellerSalesPage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <p className="page-kicker mb-1">Sales</p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             Your sales orders
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-soft">
             Total: {sales?.total || 0} sale{sales?.total !== 1 ? "s" : ""}
           </p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <section className="rounded-2xl border border-line bg-white p-4 md:p-5">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-soft">
           <Filter className="h-4 w-4" />
           Filters
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/45" />
             <Input
-              className="h-10 rounded-xl border-slate-300 pl-9"
+              className="h-10 rounded-xl border-line pl-9"
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search order ID..."
               value={searchQuery}
             />
           </div>
           <Select onValueChange={setStatusFilter} value={statusFilter}>
-            <SelectTrigger className="h-10 rounded-xl border-slate-300">
+            <SelectTrigger className="h-10 rounded-xl border-line">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
@@ -144,7 +144,7 @@ export default function SellerSalesPage() {
             </SelectContent>
           </Select>
           <Button
-            className="h-10 rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            className="h-10 rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
             onClick={handleClearFilters}
             variant="outline"
           >
@@ -153,7 +153,7 @@ export default function SellerSalesPage() {
         </div>
       </section>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -168,7 +168,7 @@ export default function SellerSalesPage() {
           <TableBody>
             {!filteredSales.length ? (
               <TableRow>
-                <TableCell className="py-10 text-center text-slate-500" colSpan={6}>
+                <TableCell className="py-10 text-center text-ink-soft" colSpan={6}>
                   No sales found matching your filters.
                 </TableCell>
               </TableRow>
@@ -193,7 +193,7 @@ export default function SellerSalesPage() {
                     <TableCell>
                       <Button
                         asChild
-                        className="h-8 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                        className="h-8 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                         size="sm"
                         variant="outline"
                       >
@@ -211,7 +211,7 @@ export default function SellerSalesPage() {
       <div className="space-y-3 md:hidden">
         {!filteredSales.length ? (
           <Card>
-            <CardContent className="py-8 text-center text-sm text-slate-500">
+            <CardContent className="py-8 text-center text-sm text-ink-soft">
               No sales found matching your filters.
             </CardContent>
           </Card>
@@ -222,35 +222,33 @@ export default function SellerSalesPage() {
             const myItemsCount = myItems.reduce((acc, item) => acc + item.quantity, 0);
 
             return (
-              <Card className="rounded-2xl border-slate-200" key={sale.id}>
+              <Card className="rounded-2xl border-line" key={sale.id}>
                 <CardContent className="space-y-3 p-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="text-xs text-slate-500">Order ID</p>
-                      <p className="text-sm font-semibold text-slate-900">#{sale.id.slice(0, 8)}</p>
+                      <p className="text-xs text-ink-soft">Order ID</p>
+                      <p className="text-sm font-semibold text-ink">#{sale.id.slice(0, 8)}</p>
                     </div>
                     <OrderStatusBadge transaction={sale} />
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-sm">
                     <div>
-                      <p className="text-xs text-slate-500">Date</p>
-                      <p className="font-medium text-slate-800">{formatDate(sale.createdAt)}</p>
+                      <p className="text-xs text-ink-soft">Date</p>
+                      <p className="font-medium text-ink">{formatDate(sale.createdAt)}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-slate-500">Your items</p>
-                      <p className="font-medium text-slate-800">{myItemsCount} item(s)</p>
+                      <p className="text-xs text-ink-soft">Your items</p>
+                      <p className="font-medium text-ink">{myItemsCount} item(s)</p>
                     </div>
                   </div>
-                  <div className="border-t border-slate-200 pt-3">
+                  <div className="border-t border-line pt-3">
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm text-slate-600">Your total</span>
-                      <span className="text-lg font-black text-slate-900">
-                        ${myTotal.toFixed(2)}
-                      </span>
+                      <span className="text-sm text-ink-soft">Your total</span>
+                      <span className="text-lg font-black text-ink">${myTotal.toFixed(2)}</span>
                     </div>
                     <Button
                       asChild
-                      className="h-9 w-full rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                      className="h-9 w-full rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                       size="sm"
                       variant="outline"
                     >

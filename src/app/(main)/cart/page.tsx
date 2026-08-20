@@ -37,10 +37,10 @@ export default function CartPage() {
           title="Your cart is empty"
         />
         <section className="page-card p-8 text-center">
-          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100">
-            <ShoppingBag className="h-7 w-7 text-slate-600" />
+          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent">
+            <ShoppingBag className="h-7 w-7 text-ink-soft" />
           </div>
-          <p className="text-sm leading-relaxed text-slate-600 md:text-base">
+          <p className="text-sm leading-relaxed text-ink-soft md:text-base">
             Browse products and add your favorites. Your selected items will appear here.
           </p>
           <Button className="mt-6 h-11 rounded-xl px-6" onClick={() => router.push("/products")}>
@@ -73,7 +73,7 @@ export default function CartPage() {
               return (
                 <motion.article
                   animate={{ opacity: 1, y: 0 }}
-                  className="grid grid-cols-[72px_1fr] gap-4 border-b border-slate-200 py-4 last:border-b-0 md:grid-cols-[96px_1fr_auto]"
+                  className="grid grid-cols-[72px_1fr] gap-4 border-b border-line py-4 last:border-b-0 md:grid-cols-[96px_1fr_auto]"
                   exit={{ opacity: 0, y: -8 }}
                   initial={{ opacity: 0, y: 8 }}
                   key={item.id}
@@ -88,17 +88,17 @@ export default function CartPage() {
                   />
 
                   <div>
-                    <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
+                    <h3 className="line-clamp-2 text-sm font-semibold text-ink md:text-base">
                       {item.title}
                     </h3>
                     <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
                       ${item.price.toFixed(2)}
                     </p>
 
-                    <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
+                    <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-line bg-white">
                       <button
                         aria-label={`Decrease quantity of ${item.title}`}
-                        className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+                        className="inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
                         disabled={item.quantity <= 1}
                         onClick={() =>
                           handleQuantityChange(item.id, Math.max(0, item.quantity - 1), maxQuantity)
@@ -107,12 +107,12 @@ export default function CartPage() {
                       >
                         <Minus className="h-4 w-4" />
                       </button>
-                      <span className="inline-flex min-w-10 justify-center text-sm font-semibold text-slate-900">
+                      <span className="inline-flex min-w-10 justify-center text-sm font-semibold text-ink">
                         {item.quantity}
                       </span>
                       <button
                         aria-label={`Increase quantity of ${item.title}`}
-                        className="inline-flex h-10 w-10 items-center justify-center text-slate-700 transition-colors hover:bg-slate-100 disabled:opacity-40"
+                        className="inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
                         disabled={isOutOfStock || reachedLimit}
                         onClick={() =>
                           handleQuantityChange(item.id, item.quantity + 1, maxQuantity)
@@ -125,12 +125,12 @@ export default function CartPage() {
                   </div>
 
                   <div className="col-span-2 flex items-end justify-between md:col-span-1 md:flex-col md:items-end">
-                    <p className="text-sm font-semibold text-slate-900 md:text-base">
+                    <p className="text-sm font-semibold text-ink md:text-base">
                       ${(item.price * item.quantity).toFixed(2)}
                     </p>
                     <Button
                       aria-label={`Remove ${item.title} from cart`}
-                      className="h-9 rounded-lg border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-100"
+                      className="h-9 rounded-lg border-line bg-white px-3 text-ink-soft hover:bg-accent"
                       onClick={() => {
                         removeItem(item.id);
                         toast.info("Product removed from cart");
@@ -149,9 +149,9 @@ export default function CartPage() {
 
         <aside className="page-card h-fit p-6 lg:sticky lg:top-6">
           <p className="page-kicker mb-2">Order Summary</p>
-          <h2 className="text-xl font-black tracking-tight text-slate-900">Total</h2>
+          <h2 className="text-xl font-black tracking-tight text-ink">Total</h2>
 
-          <div className="mt-5 space-y-3 text-sm text-slate-700">
+          <div className="mt-5 space-y-3 text-sm text-ink-soft">
             <div className="flex items-center justify-between">
               <span>Subtotal</span>
               <span>${getTotal().toFixed(2)}</span>
@@ -160,7 +160,7 @@ export default function CartPage() {
               <span>Shipping</span>
               <span>Calculated at checkout</span>
             </div>
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900">
+            <div className="flex items-center justify-between border-t border-line pt-3 text-base font-bold text-ink">
               <span>Total</span>
               <span>${getTotal().toFixed(2)}</span>
             </div>
@@ -174,7 +174,7 @@ export default function CartPage() {
             Proceed to checkout
           </Button>
           <Button
-            className="mt-3 h-11 w-full rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            className="mt-3 h-11 w-full rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
             onClick={() => router.push("/products")}
             variant="outline"
           >

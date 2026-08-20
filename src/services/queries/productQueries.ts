@@ -13,7 +13,7 @@ import {
 } from "@/services/api/product";
 // import { useUserStore } from "@/services/stores/user";
 // import type { ProductListResponse, ProductWithImages } from "@/types/IProduct";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 export const useGetProducts = (params: ProductQuery = {}) => {
@@ -23,6 +23,18 @@ export const useGetProducts = (params: ProductQuery = {}) => {
   return useQuery({
     queryKey: ["products", params],
     queryFn: () => getProducts(params),
+  });
+};
+
+// The listings page appends pages rather than replacing them ("Load more"),
+// so it needs the infinite variant of the same endpoint.
+export const useGetProductsInfinite = (params: ProductQuery = {}) => {
+  return useInfiniteQuery({
+    queryKey: ["products", "infinite", params],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => getProducts({ ...params, page: pageParam as number }),
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
   });
 };
 

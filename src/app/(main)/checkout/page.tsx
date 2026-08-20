@@ -125,7 +125,7 @@ function CheckoutPage() {
           title="No items to checkout"
         />
         <section className="page-card p-8 text-center">
-          <p className="text-sm leading-relaxed text-slate-600 md:text-base">
+          <p className="text-sm leading-relaxed text-ink-soft md:text-base">
             Your checkout session is empty. Browse products and add at least one item to continue.
           </p>
           <Button className="mt-6 h-11 rounded-xl px-6" onClick={() => router.push("/products")}>
@@ -149,29 +149,29 @@ function CheckoutPage() {
           <div className="mb-6 flex items-center gap-3 md:mb-7">
             <div
               className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                step === "shipping" ? "bg-primary text-white" : "bg-emerald-600 text-white"
+                step === "shipping" ? "bg-lime text-ink" : "bg-ink text-paper"
               }`}
             >
               {step === "payment" ? <Check className="h-4 w-4" /> : "1"}
             </div>
             <p
               className={`text-sm font-semibold md:text-base ${
-                step === "shipping" ? "text-slate-900" : "text-emerald-700"
+                step === "shipping" ? "text-ink" : "text-emerald-700"
               }`}
             >
               Shipping details
             </p>
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-line" />
             <div
               className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                step === "payment" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"
+                step === "payment" ? "bg-lime text-ink" : "bg-line text-ink-soft"
               }`}
             >
               2
             </div>
             <p
               className={`text-sm font-semibold md:text-base ${
-                step === "payment" ? "text-slate-900" : "text-slate-500"
+                step === "payment" ? "text-ink" : "text-ink-soft"
               }`}
             >
               Payment
@@ -197,11 +197,11 @@ function CheckoutPage() {
                     name="firstName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
+                        <FormLabel className="text-sm font-medium text-ink-soft">
                           First name
                         </FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -212,11 +212,11 @@ function CheckoutPage() {
                     name="lastName"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
+                        <FormLabel className="text-sm font-medium text-ink-soft">
                           Last name
                         </FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -229,13 +229,9 @@ function CheckoutPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">Email</FormLabel>
+                      <FormLabel className="text-sm font-medium text-ink-soft">Email</FormLabel>
                       <FormControl>
-                        <Input
-                          className="h-11 rounded-xl border-slate-300"
-                          type="email"
-                          {...field}
-                        />
+                        <Input className="h-11 rounded-xl border-line" type="email" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -247,9 +243,9 @@ function CheckoutPage() {
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">Phone</FormLabel>
+                      <FormLabel className="text-sm font-medium text-ink-soft">Phone</FormLabel>
                       <FormControl>
-                        <Input className="h-11 rounded-xl border-slate-300" type="tel" {...field} />
+                        <Input className="h-11 rounded-xl border-line" type="tel" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -261,11 +257,11 @@ function CheckoutPage() {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">
+                      <FormLabel className="text-sm font-medium text-ink-soft">
                         Street address
                       </FormLabel>
                       <FormControl>
-                        <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                        <Input className="h-11 rounded-xl border-line" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -278,9 +274,9 @@ function CheckoutPage() {
                     name="city"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">City</FormLabel>
+                        <FormLabel className="text-sm font-medium text-ink-soft">City</FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -291,9 +287,9 @@ function CheckoutPage() {
                     name="state"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">State</FormLabel>
+                        <FormLabel className="text-sm font-medium text-ink-soft">State</FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -307,11 +303,11 @@ function CheckoutPage() {
                     name="zipCode"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
+                        <FormLabel className="text-sm font-medium text-ink-soft">
                           ZIP code
                         </FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -322,11 +318,9 @@ function CheckoutPage() {
                     name="country"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
-                          Country
-                        </FormLabel>
+                        <FormLabel className="text-sm font-medium text-ink-soft">Country</FormLabel>
                         <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                          <Input className="h-11 rounded-xl border-line" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -355,7 +349,7 @@ function CheckoutPage() {
           {step === "payment" && clientSecret && (
             <div>
               <Button
-                className="mb-5 h-10 rounded-xl border-slate-300 bg-white px-4 text-slate-700 hover:bg-slate-100"
+                className="mb-5 h-10 rounded-xl border-line bg-white px-4 text-ink-soft hover:bg-accent"
                 onClick={() => setStep("shipping")}
                 variant="outline"
               >
@@ -374,7 +368,7 @@ function CheckoutPage() {
 
         <aside className="page-card h-fit p-5 md:p-6 lg:sticky lg:top-6">
           <p className="page-kicker mb-2">Order Summary</p>
-          <h2 className="text-xl font-black tracking-tight text-slate-900">Review Items</h2>
+          <h2 className="text-xl font-black tracking-tight text-ink">Review Items</h2>
           <div className="mt-5 space-y-4">
             {items.map((item) => (
               <article className="flex gap-3" key={item.id}>
@@ -386,19 +380,17 @@ function CheckoutPage() {
                   width={64}
                 />
                 <div className="min-w-0 flex-1">
-                  <h3 className="line-clamp-2 text-sm font-semibold text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p>
+                  <h3 className="line-clamp-2 text-sm font-semibold text-ink">{item.title}</h3>
+                  <p className="mt-1 text-xs text-ink-soft">Qty {item.quantity}</p>
                 </div>
-                <p className="text-sm font-semibold text-slate-900">
+                <p className="text-sm font-semibold text-ink">
                   ${(item.price * item.quantity).toFixed(2)}
                 </p>
               </article>
             ))}
           </div>
 
-          <div className="mt-6 space-y-3 border-t border-slate-200 pt-4 text-sm text-slate-700">
+          <div className="mt-6 space-y-3 border-t border-line pt-4 text-sm text-ink-soft">
             <div className="flex justify-between">
               <span>Subtotal</span>
               <span>${getTotal().toFixed(2)}</span>
@@ -407,7 +399,7 @@ function CheckoutPage() {
               <span>Shipping</span>
               <span>Calculated at payment</span>
             </div>
-            <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900">
+            <div className="flex justify-between border-t border-line pt-3 text-base font-bold text-ink">
               <span>Total</span>
               <span>${getTotal().toFixed(2)}</span>
             </div>

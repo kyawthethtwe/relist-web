@@ -24,7 +24,7 @@ export default function ProductModelViewer({ src, alt }: ProductModelViewerProps
 
   if (!ready) {
     return (
-      <div className="flex h-[320px] items-center justify-center rounded-2xl bg-slate-100 text-sm text-slate-500">
+      <div className="flex h-[320px] items-center justify-center rounded-2xl bg-accent text-sm text-ink-soft">
         Loading 3D viewer...
       </div>
     );

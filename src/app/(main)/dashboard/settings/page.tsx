@@ -105,17 +105,17 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <p className="page-kicker mb-1">Profile</p>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+        <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
           Account settings
         </h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
+        <p className="mt-2 max-w-2xl text-sm text-ink-soft md:text-base">
           Keep your contact and shipping details current for smoother transactions.
         </p>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+      <section className="rounded-2xl border border-line bg-white p-5 md:p-6">
         <Form {...form}>
           <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
             <div className="grid gap-4 md:grid-cols-2">
@@ -124,9 +124,9 @@ export default function SettingsPage() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">Full name</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">Full name</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                      <Input className="h-11 rounded-xl border-line" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -137,9 +137,9 @@ export default function SettingsPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">Email</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">Email</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" type="email" {...field} />
+                      <Input className="h-11 rounded-xl border-line" type="email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -152,9 +152,9 @@ export default function SettingsPage() {
               name="phone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm font-medium text-slate-700">Phone number</FormLabel>
+                  <FormLabel className="text-sm font-medium text-ink-soft">Phone number</FormLabel>
                   <FormControl>
-                    <Input className="h-11 rounded-xl border-slate-300" type="tel" {...field} />
+                    <Input className="h-11 rounded-xl border-line" type="tel" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -166,11 +166,11 @@ export default function SettingsPage() {
               name="street"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-sm font-medium text-slate-700">
+                  <FormLabel className="text-sm font-medium text-ink-soft">
                     Street address
                   </FormLabel>
                   <FormControl>
-                    <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                    <Input className="h-11 rounded-xl border-line" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -183,9 +183,9 @@ export default function SettingsPage() {
                 name="city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">City</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">City</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                      <Input className="h-11 rounded-xl border-line" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -197,10 +197,10 @@ export default function SettingsPage() {
                 name="avatarUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">Avatar URL</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">Avatar URL</FormLabel>
                     <FormControl>
                       <Input
-                        className="h-11 rounded-xl border-slate-300"
+                        className="h-11 rounded-xl border-line"
                         placeholder="https://example.com/avatar.jpg"
                         type="url"
                         {...field}
@@ -215,9 +215,9 @@ export default function SettingsPage() {
                 name="state"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">State</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">State</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                      <Input className="h-11 rounded-xl border-line" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -231,9 +231,9 @@ export default function SettingsPage() {
                 name="zipCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">ZIP code</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">ZIP code</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                      <Input className="h-11 rounded-xl border-line" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -244,9 +244,9 @@ export default function SettingsPage() {
                 name="country"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-slate-700">Country</FormLabel>
+                    <FormLabel className="text-sm font-medium text-ink-soft">Country</FormLabel>
                     <FormControl>
-                      <Input className="h-11 rounded-xl border-slate-300" {...field} />
+                      <Input className="h-11 rounded-xl border-line" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

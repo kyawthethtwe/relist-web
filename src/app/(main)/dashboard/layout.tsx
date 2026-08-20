@@ -55,12 +55,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <MainPadding className="pb-16">
       <section className="page-shell">
         <div className="page-card overflow-hidden">
-          <div className="bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 px-5 py-6 md:px-8 md:py-8">
+          <div className="border-l-4 border-l-lime bg-white px-5 py-6 md:px-8 md:py-8">
             <p className="page-kicker mb-2">Dashboard</p>
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 md:text-4xl">
-              Manage your ReVibe workspace
+            <h1 className="text-3xl font-black tracking-tight text-ink md:text-4xl">
+              Manage your Relist workspace
             </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-soft md:text-base">
               Keep listings updated, follow purchases and sales, and maintain your account settings
               from one place.
             </p>
@@ -70,19 +70,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <div className="grid gap-6 lg:grid-cols-[310px_1fr]">
         <aside className="page-card h-fit overflow-hidden">
-          <div className="border-b border-slate-200 bg-slate-50/70 p-5">
+          <div className="border-b border-line bg-paper/70 p-5">
             <div className="flex items-center gap-3">
               <Avatar className="h-14 w-14 border-2 border-white shadow-sm">
                 <AvatarImage src={user?.avatar || "/profile.jpg"} />
                 <AvatarFallback>
-                  <User className="h-5 w-5 text-slate-500" />
+                  <User className="h-5 w-5 text-ink-soft" />
                 </AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-slate-900">
-                  {user?.name || "ReVibe User"}
-                </p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="truncate text-sm font-bold text-ink">{user?.name || "Relist User"}</p>
+                <p className="truncate text-xs text-ink-soft">
                   {user?.email || "Manage your account"}
                 </p>
               </div>
@@ -97,26 +95,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className={cn(
                     "mb-1 block rounded-xl border p-3 transition-colors",
                     isActive
-                      ? "border-sky-200 bg-sky-50"
-                      : "border-transparent hover:border-slate-200 hover:bg-slate-50"
+                      ? "border-ink bg-ink text-paper"
+                      : "border-transparent hover:border-line hover:bg-paper"
                   )}
                   href={tab.href}
                   key={tab.value}
                 >
                   <div className="flex items-center gap-2">
                     <tab.icon
-                      className={cn("h-4 w-4", isActive ? "text-sky-700" : "text-slate-500")}
+                      className={cn("h-4 w-4", isActive ? "text-sky-700" : "text-ink-soft")}
                     />
                     <p
                       className={cn(
                         "text-sm font-semibold",
-                        isActive ? "text-slate-900" : "text-slate-700"
+                        isActive ? "text-ink" : "text-ink-soft"
                       )}
                     >
                       {tab.label}
                     </p>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{tab.description}</p>
+                  <p className="mt-1 text-xs text-ink-soft">{tab.description}</p>
                 </Link>
               );
             })}

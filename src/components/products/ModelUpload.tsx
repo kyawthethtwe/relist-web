@@ -52,7 +52,7 @@ export default function ModelUpload({ modelUrl, onModelChange }: ModelUploadProp
       {!modelUrl ? (
         <div
           {...getRootProps()}
-          className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${isDragActive ? "border-sky-400 bg-sky-50" : "border-slate-300 bg-slate-50/70 hover:border-sky-300 hover:bg-sky-50/40"} ${uploading ? "cursor-not-allowed opacity-60" : ""} `}
+          className={`cursor-pointer rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${isDragActive ? "border-lime-deep bg-lime/15" : "border-line bg-paper/70 hover:border-ink"} ${uploading ? "cursor-not-allowed opacity-60" : ""} `}
         >
           <input {...getInputProps()} />
           <div className="flex flex-col items-center space-y-3">
@@ -60,10 +60,10 @@ export default function ModelUpload({ modelUrl, onModelChange }: ModelUploadProp
               <Box className="h-6 w-6 text-sky-600" />
             </div>
             <div>
-              <p className="font-semibold text-slate-900">
+              <p className="font-semibold text-ink">
                 {isDragActive ? "Drop 3D model here" : "Upload 3D model (optional)"}
               </p>
-              <p className="mt-1 text-sm text-slate-600">
+              <p className="mt-1 text-sm text-ink-soft">
                 Supports `.glb` and `.gltf` files for AR preview.
               </p>
             </div>
@@ -73,16 +73,16 @@ export default function ModelUpload({ modelUrl, onModelChange }: ModelUploadProp
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+          className="rounded-2xl border border-line bg-white p-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-lime text-ink">
                 <Box className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-semibold text-slate-900">3D model uploaded</p>
-                <p className="text-sm text-slate-600">Ready for AR preview</p>
+                <p className="font-semibold text-ink">3D model uploaded</p>
+                <p className="text-sm text-ink-soft">Ready for AR preview</p>
               </div>
             </div>
             <Button type="button" variant="ghost" size="sm" onClick={removeModel}>
@@ -93,7 +93,7 @@ export default function ModelUpload({ modelUrl, onModelChange }: ModelUploadProp
       )}
 
       {uploading && (
-        <div className="flex items-center justify-center gap-2 text-sm text-slate-600">
+        <div className="flex items-center justify-center gap-2 text-sm text-ink-soft">
           <div className="h-4 w-4 animate-spin rounded-full border-2 border-sky-200 border-t-sky-600" />
           <span>Uploading 3D model...</span>
         </div>

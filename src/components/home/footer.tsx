@@ -1,144 +1,109 @@
 "use client";
 
-import { Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Facebook, Instagram, Youtube } from "lucide-react";
 import Link from "next/link";
-import MainPadding from "../theme/MainPadding";
+import { RelistLogo } from "../brand/RelistLogo";
 import { useGetCategories } from "@/services/queries/categoryQueries";
+
+const SOCIALS = [
+  { icon: Facebook, label: "Facebook" },
+  { icon: Instagram, label: "Instagram" },
+  { icon: Youtube, label: "YouTube" },
+];
+
+const SUPPORT = [
+  { label: "Help center", href: "/faq" },
+  { label: "Buyer protection", href: "/policy" },
+  { label: "Shipping", href: "/shipping" },
+  { label: "Contact us", href: "/contact" },
+];
+
+const COMPANY = [
+  { label: "About", href: "/about" },
+  { label: "Privacy", href: "/policy?tab=privacy" },
+  { label: "Terms", href: "/policy?tab=terms" },
+  { label: "Cookies", href: "/policy?tab=cookies" },
+];
+
+const linkClass = "text-[14.5px] text-ink-muted transition-colors hover:text-ink";
+const headingClass = "font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { data: categories } = useGetCategories();
-
   const featuredCategories = categories?.slice(0, 3) ?? [];
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-950 pb-8 pt-16 text-white">
-      <MainPadding>
-        <div className="mb-12 grid grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-4">
-          <div className="col-span-1 sm:col-span-2 md:col-span-1">
-            <Link href="/" className="group mb-6 flex items-center">
-              <div className="mr-3 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-primary shadow-lg transition-transform group-hover:scale-110">
-                <span className="text-xl font-bold text-white">R</span>
-              </div>
-              <span className="text-2xl font-bold tracking-tight">ReVibe</span>
+    <footer className="border-t border-line bg-white">
+      <div className="shell grid gap-12 pb-8 pt-[60px] sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="flex flex-col gap-[18px]">
+          <Link aria-label="Relist home" href="/">
+            <RelistLogo size={28} tone="on-light" />
+          </Link>
+          <p className="max-w-[260px] text-[14.5px] leading-[1.55] text-ink-muted">
+            Buy and sell pre-loved things, safely. Less waste, longer lives, better prices.
+          </p>
+          <div className="flex gap-2.5">
+            {SOCIALS.map((social) => (
+              <a
+                key={social.label}
+                href="#"
+                aria-label={social.label}
+                className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+              >
+                <social.icon className="h-[15px] w-[15px] text-ink" />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3.5">
+          <div className={headingClass}>Marketplace</div>
+          <Link className={linkClass} href="/products">
+            Browse all
+          </Link>
+          {featuredCategories.length > 0
+            ? featuredCategories.map((category) => (
+                <Link
+                  className={linkClass}
+                  href={`/products?category=${category.slug}`}
+                  key={category.id}
+                >
+                  {category.name}
+                </Link>
+              ))
+            : ["electronics", "fashion", "furniture"].map((slug) => (
+                <Link className={linkClass} href={`/products?category=${slug}`} key={slug}>
+                  {slug === "furniture" ? "Home & living" : slug[0].toUpperCase() + slug.slice(1)}
+                </Link>
+              ))}
+        </div>
+
+        <div className="flex flex-col gap-3.5">
+          <div className={headingClass}>Support</div>
+          {SUPPORT.map((item) => (
+            <Link className={linkClass} href={item.href} key={item.label}>
+              {item.label}
             </Link>
-            <p className="mb-8 max-w-xs text-sm leading-relaxed text-slate-400">
-              Buy and sell pre-loved items securely while reducing waste and extending product life
-              cycles.
-            </p>
-            <div className="flex space-x-5">
-              <a className="text-slate-400 transition-colors hover:text-white" href="#">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a className="text-slate-400 transition-colors hover:text-white" href="#">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a className="text-slate-400 transition-colors hover:text-white" href="#">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a className="text-slate-400 transition-colors hover:text-white" href="#">
-                <Youtube className="h-5 w-5" />
-              </a>
-            </div>
-          </div>
-
-          <div>
-            <h4 className="mb-6 text-lg font-bold">Marketplace</h4>
-            <ul className="space-y-4 text-sm text-slate-400">
-              <li>
-                <Link className="transition-colors hover:text-white" href="/products">
-                  Browse All
-                </Link>
-              </li>
-              {featuredCategories.length > 0 ? (
-                featuredCategories.map((category) => (
-                  <li key={category.id}>
-                    <Link
-                      className="transition-colors hover:text-white"
-                      href={`/products?category=${category.slug}`}
-                    >
-                      {category.name}
-                    </Link>
-                  </li>
-                ))
-              ) : (
-                <>
-                  <li>
-                    <Link
-                      className="transition-colors hover:text-white"
-                      href="/products?category=electronics"
-                    >
-                      Electronics
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="transition-colors hover:text-white"
-                      href="/products?category=fashion"
-                    >
-                      Fashion
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      className="transition-colors hover:text-white"
-                      href="/products?category=furniture"
-                    >
-                      Home & Living
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-6 text-lg font-bold">Support</h4>
-            <ul className="space-y-4 text-sm text-slate-400">
-              <li>
-                <Link className="transition-colors hover:text-white" href="/faq">
-                  Help Center
-                </Link>
-              </li>
-              <li>
-                <Link className="transition-colors hover:text-white" href="/contact">
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link className="transition-colors hover:text-white" href="/shipping">
-                  Shipping Info
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="mb-6 text-lg font-bold">Company</h4>
-            <ul className="space-y-4 text-sm text-slate-400">
-              <li>
-                <Link className="transition-colors hover:text-white" href="/policy">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link className="transition-colors hover:text-white" href="/policy">
-                  Terms of Service
-                </Link>
-              </li>
-              <li>
-                <Link className="transition-colors hover:text-white" href="/cookiepolicy">
-                  Cookie Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
+          ))}
         </div>
 
-        <div className="flex flex-col items-center justify-between border-t border-slate-800 pt-8 text-sm text-slate-500 md:flex-row">
-          <p>&copy; {currentYear} ReVibe Market. All rights reserved.</p>
+        <div className="flex flex-col gap-3.5">
+          <div className={headingClass}>Company</div>
+          {COMPANY.map((item) => (
+            <Link className={linkClass} href={item.href} key={item.label}>
+              {item.label}
+            </Link>
+          ))}
         </div>
-      </MainPadding>
+      </div>
+
+      <div className="shell flex flex-col gap-3 border-t border-line-soft pb-10 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="font-mono text-[11px] text-ink-faint">&copy; {currentYear} Relist</div>
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-faint">
+          Buy · Sell · Repeat
+        </div>
+      </div>
     </footer>
   );
 };

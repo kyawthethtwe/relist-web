@@ -4,7 +4,7 @@ import PageIntro from "@/components/theme/PageIntro";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Contact Us | ReVibe",
+  title: "Contact Us | Relist",
   description: "Get in touch with us for any questions or inquiries. We're here to help!",
 };
 
@@ -14,7 +14,7 @@ export default function Contact() {
       <MainPadding>
         <PageIntro
           kicker="Support"
-          title="Contact ReVibe"
+          title="Contact Relist"
           description="Questions, issues, or partnership ideas? Send us a message and our team will respond as quickly as possible."
         />
       </MainPadding>

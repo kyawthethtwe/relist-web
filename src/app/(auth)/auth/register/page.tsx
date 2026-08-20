@@ -46,7 +46,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Create an account"
-      subtitle="Create your ReVibe account to list items and shop pre-loved finds."
+      subtitle="Create your Relist account to list items and shop pre-loved finds."
       backTo={{
         label: "Already have an account? Sign in",
         href: "/auth/login",
@@ -148,11 +148,11 @@ export default function RegisterPage() {
                 <div className="space-y-1 leading-none">
                   <FormLabel className="text-sm font-normal">
                     I agree to the{" "}
-                    <Link href="/policy?tab=terms" className="text-primary hover:underline">
+                    <Link href="/policy?tab=terms" className="text-ink hover:underline">
                       Terms of Service
                     </Link>{" "}
                     and{" "}
-                    <Link href="/policy?tab=privacy" className="text-primary hover:underline">
+                    <Link href="/policy?tab=privacy" className="text-ink hover:underline">
                       Privacy Policy
                     </Link>
                   </FormLabel>
@@ -184,13 +184,13 @@ export default function RegisterPage() {
           <div className="w-full border-t border-gray-200"></div>
         </div>
         <div className="relative flex justify-center text-sm">
-          <span className="px-4 text-slate-500">Or continue with</span>
+          <span className="px-4 text-ink-soft">Or continue with</span>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <Button
-          className="h-11 w-full border-slate-300 text-sm text-slate-700"
+          className="h-11 w-full border-line text-sm text-ink-soft"
           disabled={isPending}
           variant="outline"
         >
@@ -215,7 +215,7 @@ export default function RegisterPage() {
           Google
         </Button>
         <Button
-          className="h-11 w-full border-slate-300 text-sm text-slate-700"
+          className="h-11 w-full border-line text-sm text-ink-soft"
           disabled={isPending}
           variant="outline"
         >

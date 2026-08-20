@@ -15,7 +15,7 @@ const RelatedProducts = ({ productId }: { productId: string }) => {
   if (isLoading) {
     return (
       <section className="page-card mt-10 p-6">
-        <p className="text-sm text-slate-600">Loading related products...</p>
+        <p className="text-sm text-ink-soft">Loading related products...</p>
       </section>
     );
   }
@@ -37,7 +37,7 @@ const RelatedProducts = ({ productId }: { productId: string }) => {
       <div className="mb-5 flex items-end justify-between">
         <div>
           <p className="page-kicker mb-1">Recommendations</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             Related products
           </h2>
         </div>

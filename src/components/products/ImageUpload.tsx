@@ -72,16 +72,16 @@ export default function ImageUpload({
     <div className="space-y-4">
       <div
         {...getRootProps()}
-        className={`rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${isDragActive ? "border-primary bg-primary/5" : "border-slate-300 hover:border-primary"} ${uploading || images.length >= maxImages ? "cursor-not-allowed opacity-50" : ""} `}
+        className={`rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${isDragActive ? "border-lime-deep bg-lime/15" : "border-line hover:border-lime-deep"} ${uploading || images.length >= maxImages ? "cursor-not-allowed opacity-50" : ""} `}
       >
         <input {...getInputProps()} />
         <div className="flex flex-col items-center space-y-2">
-          <Upload className="h-10 w-10 text-slate-400" />
+          <Upload className="h-10 w-10 text-ink/45" />
           <div>
-            <p className="text-lg font-semibold text-slate-900">
+            <p className="text-lg font-semibold text-ink">
               {isDragActive ? "Drop images here" : "Upload product images"}
             </p>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-ink-soft">
               Drag & drop or click to select ({images.length}/{maxImages})
             </p>
           </div>
@@ -116,7 +116,7 @@ export default function ImageUpload({
                   </Button>
                 </div>
                 {index === 0 && (
-                  <div className="absolute left-2 top-2 rounded-md bg-primary px-2 py-1 text-xs text-white">
+                  <div className="absolute left-2 top-2 rounded-md bg-lime px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink">
                     Main
                   </div>
                 )}
@@ -127,8 +127,8 @@ export default function ImageUpload({
       )}
 
       {uploading && (
-        <div className="flex items-center justify-center space-x-2 text-sm text-slate-500">
-          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-primary"></div>
+        <div className="flex items-center justify-center space-x-2 text-sm text-ink-soft">
+          <div className="h-4 w-4 animate-spin rounded-full border-b-2 border-lime-deep"></div>
           <span>Uploading images...</span>
         </div>
       )}

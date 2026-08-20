@@ -1,127 +1,113 @@
 "use client";
-import React, { useState } from "react";
-import { Camera, DollarSign, Package, Search, MessageSquare, ShieldCheck } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import {
+  Camera,
+  DollarSign,
+  MessageSquare,
+  Package,
+  Search,
+  ShieldCheck,
+  type LucideIcon,
+} from "lucide-react";
 
-export const ProcessSection = () => {
-  const [activeTab, setActiveTab] = useState<"seller" | "buyer">("seller");
+type Step = { icon: LucideIcon; title: string; description: string };
+
+const STEPS: Record<"seller" | "buyer", Step[]> = {
+  seller: [
+    {
+      icon: Camera,
+      title: "Snap a photo",
+      description:
+        "Point your camera at the thing. We fill in the title, category and a suggested price for you.",
+    },
+    {
+      icon: DollarSign,
+      title: "Name your price",
+      description: "See what the same item sold for this month, then set a price or take offers.",
+    },
+    {
+      icon: Package,
+      title: "Ship or meet up",
+      description: "Print a prepaid label, or hand it over at one of 400 staffed pickup points.",
+    },
+  ],
+  buyer: [
+    {
+      icon: Search,
+      title: "Search & filter",
+      description: "Find what you want by category, distance, price or condition — not by luck.",
+    },
+    {
+      icon: MessageSquare,
+      title: "Agree on a price",
+      description: "Message verified sellers, make an offer, and settle it before you commit.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Pay protected",
+      description: "Money sits in escrow until the item is in your hands and matches the listing.",
+    },
+  ],
+};
+
+const ProcessSection = () => {
+  const [audience, setAudience] = useState<"seller" | "buyer">("seller");
 
   return (
-    <section className="relative overflow-hidden bg-slate-900 py-24 text-white">
-      {/* Background decorative elements */}
-      <div className="pointer-events-none absolute left-0 top-0 h-full w-full overflow-hidden opacity-20">
-        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary blur-[100px]"></div>
-        <div className="absolute bottom-0 left-20 h-72 w-72 rounded-full bg-secondary blur-[80px]"></div>
-      </div>
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-16 text-center">
-          <span className="text-sm font-bold uppercase tracking-wider text-secondary">
-            How it Works
-          </span>
-          <h2 className="mb-6 mt-3 text-3xl font-bold md:text-5xl">Simple, Safe, Sustainable.</h2>
-
-          <div className="mt-8 flex justify-center">
-            <div className="inline-flex rounded-full bg-slate-800 p-1">
-              <button
-                onClick={() => setActiveTab("seller")}
-                className={`rounded-full px-8 py-3 text-sm font-bold transition-all duration-200 ${
-                  activeTab === "seller"
-                    ? "bg-accent text-white shadow-lg"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                For Sellers
-              </button>
-              <button
-                onClick={() => setActiveTab("buyer")}
-                className={`rounded-full px-8 py-3 text-sm font-bold transition-all duration-200 ${
-                  activeTab === "buyer"
-                    ? "bg-primary text-white shadow-lg"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                For Buyers
-              </button>
+    <section id="how-it-works" className="panel-ink mt-[84px]">
+      <div className="shell py-[76px]">
+        <div className="flex flex-col gap-8 pb-11 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div className="flex max-w-[560px] flex-col gap-3">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-lime">
+              How it works
             </div>
+            <h2 className="text-4xl leading-[0.95] tracking-[-0.04em] lg:text-[46px]">
+              {audience === "seller"
+                ? "Three steps from shelf to sold."
+                : "Three steps from browse to box."}
+            </h2>
+          </div>
+
+          <div className="flex flex-none gap-1.5 self-start rounded-full bg-ink-raise2 p-[5px] md:self-auto">
+            {(["seller", "buyer"] as const).map((key) => (
+              <button
+                key={key}
+                onClick={() => setAudience(key)}
+                aria-pressed={audience === key}
+                className={`flex h-[38px] items-center rounded-full px-[22px] text-[14.5px] transition-colors ${
+                  audience === key
+                    ? "bg-lime font-bold text-ink"
+                    : "font-semibold text-paper-faint hover:text-paper"
+                }`}
+              >
+                {key === "seller" ? "For sellers" : "For buyers"}
+              </button>
+            ))}
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
-            className="grid gap-8 md:grid-cols-3 md:gap-12"
-          >
-            {activeTab === "seller" ? (
-              <>
-                <StepCard
-                  number="01"
-                  icon={<Camera className="h-8 w-8 text-accent" />}
-                  title="Snap a Photo"
-                  description="Take a few clear photos of your item. Our AI helps auto-fill details to save you time."
-                />
-                <StepCard
-                  number="02"
-                  icon={<DollarSign className="h-8 w-8 text-accent" />}
-                  title="Set a Price"
-                  description="Choose your price or accept offers. We give you real-time pricing data to sell faster."
-                />
-                <StepCard
-                  number="03"
-                  icon={<Package className="h-8 w-8 text-accent" />}
-                  title="Ship or Meet"
-                  description="Use our prepaid shipping labels or meet locally in safe, designated public zones."
-                />
-              </>
-            ) : (
-              <>
-                <StepCard
-                  number="01"
-                  icon={<Search className="h-8 w-8 text-primary" />}
-                  title="Search & Filter"
-                  description="Find unique treasures by category, distance, price, or condition using advanced filters."
-                />
-                <StepCard
-                  number="02"
-                  icon={<MessageSquare className="h-8 w-8 text-primary" />}
-                  title="Chat & Negotiate"
-                  description="Chat instantly with verified sellers. Make an offer and agree on a price securely."
-                />
-                <StepCard
-                  number="03"
-                  icon={<ShieldCheck className="h-8 w-8 text-primary" />}
-                  title="Secure Payment"
-                  description="Funds are held in escrow until you receive the item and confirm it matches the description."
-                />
-              </>
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <div className="grid gap-5 md:grid-cols-3">
+          {STEPS[audience].map((step, i) => (
+            <div
+              key={step.title}
+              className="relative flex flex-col gap-4 overflow-hidden rounded-[18px] border border-ink-border bg-ink-raise px-7 pb-8 pt-[30px]"
+            >
+              <div className="absolute right-[22px] top-3.5 font-mono text-[62px] leading-none text-ink-border">
+                {String(i + 1).padStart(2, "0")}
+              </div>
+              <div className="flex h-[46px] w-[46px] items-center justify-center rounded-xl bg-lime">
+                <step.icon className="h-[23px] w-[23px] text-ink" strokeWidth={1.9} />
+              </div>
+              <div className="relative flex flex-col gap-2">
+                <h3 className="text-[22px] font-extrabold tracking-[-0.025em]">{step.title}</h3>
+                <p className="text-[15px] leading-[1.55] text-paper-dim">{step.description}</p>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
 };
-
-const StepCard: React.FC<{
-  number: string;
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-}> = ({ number, icon, title, description }) => (
-  <div className="group relative rounded-3xl border border-slate-700 bg-slate-800/50 p-8 backdrop-blur transition-all duration-300 hover:bg-slate-800">
-    <div className="absolute right-8 top-6 select-none text-6xl font-black text-slate-700/50 transition-colors group-hover:text-slate-700">
-      {number}
-    </div>
-    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 shadow-lg transition-transform duration-300 group-hover:scale-110">
-      {icon}
-    </div>
-    <h3 className="mb-3 text-xl font-bold">{title}</h3>
-    <p className="leading-relaxed text-slate-400">{description}</p>
-  </div>
-);
 
 export default ProcessSection;

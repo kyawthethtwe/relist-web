@@ -96,9 +96,10 @@ export const useUpdateProduct = () => {
   });
 };
 
-export const useGetUserProducts = () => {
+export const useGetUserProducts = (options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: ["userProducts"],
+    enabled: options?.enabled ?? true,
     queryFn: getUserProducts,
   });
 };
@@ -141,9 +142,10 @@ export const useToggleFavorite = () => {
   });
 };
 
-export const useGetUserFavorites = (params?: ProductQuery) => {
+export const useGetUserFavorites = (params?: ProductQuery, options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: ["userFavorites", params],
+    enabled: options?.enabled ?? true,
     queryFn: () => getUserFavorites(params),
   });
 };

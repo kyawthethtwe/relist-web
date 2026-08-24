@@ -49,6 +49,10 @@ export default function ProductCard({
       image: imageUrl,
       quantity: 1,
       stock: product.quantity,
+      sellerId: product.seller?.id,
+      sellerName: product.seller?.name ?? undefined,
+      condition: product.condition,
+      originalPrice: product.originalPrice ?? undefined,
     });
     toast.success("Added to cart");
   };

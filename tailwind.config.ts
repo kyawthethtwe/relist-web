@@ -72,6 +72,7 @@ export default {
           raise2: "hsl(var(--relist-ink-raise-2) / <alpha-value>)",
           border: "hsl(var(--relist-ink-border) / <alpha-value>)",
           meta: "hsl(var(--relist-ink-meta) / <alpha-value>)",
+          mute: "hsl(var(--relist-ink-mute) / <alpha-value>)",
         },
         paper: {
           DEFAULT: "hsl(var(--relist-paper) / <alpha-value>)",
@@ -87,6 +88,20 @@ export default {
           hover: "hsl(var(--relist-line-hover) / <alpha-value>)",
         },
         mist: "hsl(var(--relist-mist) / <alpha-value>)",
+        /* Dashboard status pills and table chrome. */
+        limewash: {
+          DEFAULT: "hsl(var(--relist-lime-wash) / <alpha-value>)",
+          foreground: "hsl(var(--relist-lime-text) / <alpha-value>)",
+        },
+        amberwash: {
+          DEFAULT: "hsl(var(--relist-amber-wash) / <alpha-value>)",
+          foreground: "hsl(var(--relist-amber-text) / <alpha-value>)",
+        },
+        rowwash: "hsl(var(--relist-row-wash) / <alpha-value>)",
+        danger: {
+          DEFAULT: "hsl(var(--relist-danger-text) / <alpha-value>)",
+          line: "hsl(var(--relist-danger-line) / <alpha-value>)",
+        },
         wash: "hsl(var(--relist-wash) / <alpha-value>)",
         ochre: "hsl(var(--relist-ochre) / <alpha-value>)",
         olive: "hsl(var(--relist-olive) / <alpha-value>)",

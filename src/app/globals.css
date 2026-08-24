@@ -43,6 +43,16 @@
     --relist-wash: 225 16.667% 95.294%; /* #F1F2F5 — subtle chip fill */
     --relist-ochre: 44.384 70.874% 40.392%; /* #B08A1E — mid-tier condition dot */
 
+    /* Added by the dashboard design — status pills, table chrome, danger card. */
+    --relist-lime-wash: 82.222 62.791% 91.569%; /* #EDF7DC — positive status pill ground */
+    --relist-lime-text: 76.8 65.217% 22.549%; /* #4A5F14 — type on the lime wash */
+    --relist-amber-wash: 44.516 79.487% 92.353%; /* #FBF3DC — attention status pill ground */
+    --relist-amber-text: 44.151 76.812% 27.059%; /* #7A5E10 — type on the amber wash */
+    --relist-ink-mute: 233.333 4.762% 37.059%; /* #5A5B63 — draft/neutral pill type */
+    --relist-row-wash: 240 11.111% 98.235%; /* #FAFAFB — table header and row hover */
+    --relist-danger-line: 0 42.308% 89.804%; /* #F0DADA — destructive card border */
+    --relist-danger-text: 2.727 58.407% 44.314%; /* #B3352F — destructive link */
+
     /* --- semantic tokens --- */
     --background: var(--relist-paper);
     --foreground: var(--relist-ink);

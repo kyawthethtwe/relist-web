@@ -1,13 +1,23 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-interface CartItem {
+export interface CartItem {
   id: string;
   title: string;
   price: number;
   image: string;
   quantity: number;
   stock?: number;
+  /**
+   * Added for the cart design, which groups the basket by seller and shows a
+   * condition grade and struck original price per line. All optional so carts
+   * already persisted in `cart-storage` keep working — the cart falls back to a
+   * single unnamed group when they are missing.
+   */
+  sellerId?: string;
+  sellerName?: string;
+  condition?: string;
+  originalPrice?: number;
 }
 
 interface CartStore {

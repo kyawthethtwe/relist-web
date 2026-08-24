@@ -1,24 +1,30 @@
-import ContactForm from "@/components/contact/contact-form";
-import MainPadding from "@/components/theme/MainPadding";
-import PageIntro from "@/components/theme/PageIntro";
-import { Metadata } from "next";
+import ContactWorkspace from "@/components/contact/ContactWorkspace";
+import type { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Contact Us | Relist",
-  description: "Get in touch with us for any questions or inquiries. We're here to help!",
+  title: "Contact us | Relist",
+  description:
+    "Track an order, start a return, message a seller or open a dispute — or send the support team a message.",
 };
 
-export default function Contact() {
+export default function ContactPage() {
   return (
-    <div className="min-h-screen">
-      <MainPadding>
-        <PageIntro
-          kicker="Support"
-          title="Contact Relist"
-          description="Questions, issues, or partnership ideas? Send us a message and our team will respond as quickly as possible."
-        />
-      </MainPadding>
-      <ContactForm showHeader={false} />
+    <div className="bg-paper">
+      <div className="shell-wide">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-2 pt-10 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-faint"
+        >
+          <Link className="hover:text-ink" href="/faq">
+            Support
+          </Link>
+          <span aria-hidden>/</span>
+          <span className="text-ink">Contact us</span>
+        </nav>
+
+        <ContactWorkspace />
+      </div>
     </div>
   );
 }

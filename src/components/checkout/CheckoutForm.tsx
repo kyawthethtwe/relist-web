@@ -1,33 +1,42 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { useConfirmPayment } from "@/services/queries/paymentQueries";
 import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useState } from "react";
 
 interface CheckoutFormProps {
   transactionId: string;
+  /**
+   * The submit button lives in the sticky summary rail, outside this subtree,
+   * and reaches this form through the HTML `form=` attribute — so this
+   * component renders the fields only, never its own button.
+   */
+  formId: string;
   onSuccess: () => void;
   onError?: (error: string) => void;
+  onPendingChange?: (pending: boolean) => void;
 }
 
-export default function CheckoutForm({ transactionId, onSuccess, onError }: CheckoutFormProps) {
+export default function CheckoutForm({
+  transactionId,
+  formId,
+  onSuccess,
+  onError,
+  onPendingChange,
+}: CheckoutFormProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [error, setError] = useState<string | null>(null);
-  const [processing, setProcessing] = useState(false);
 
   const confirmPaymentMutation = useConfirmPayment();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!stripe || !elements) {
-      return;
-    }
+    if (!stripe || !elements) return;
 
-    setProcessing(true);
+    onPendingChange?.(true);
     setError(null);
 
     try {
@@ -69,42 +78,26 @@ export default function CheckoutForm({ transactionId, onSuccess, onError }: Chec
       setError(errorMessage);
       onError?.(errorMessage);
     } finally {
-      setProcessing(false);
+      onPendingChange?.(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <div className="rounded-2xl border border-line bg-paper/60 p-5 md:p-6">
-        <h3 className="mb-4 text-lg font-bold text-ink">Payment details</h3>
-        <PaymentElement />
-      </div>
+    <form className="flex flex-col gap-4" id={formId} onSubmit={handleSubmit}>
+      {/* Stripe renders the real method tabs (card, wallets, local methods) —
+          the design's hand-drawn Card / PromptPay / Apple Pay row would be a
+          lie, and hand-built card inputs would take this app out of PCI scope. */}
+      <PaymentElement options={{ layout: "tabs" }} />
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">
-          <p className="text-sm font-semibold">{error}</p>
+        <div className="flex items-start gap-2 rounded-[11px] border border-danger-line bg-white px-4 py-3">
+          <AlertCircle className="mt-0.5 h-4 w-4 flex-none text-danger" strokeWidth={2.1} />
+          <p className="m-0 text-[13.5px] font-semibold text-danger">{error}</p>
         </div>
       )}
 
-      <Button
-        type="submit"
-        disabled={!stripe || processing}
-        className="h-11 w-full rounded-xl text-base"
-        size="lg"
-      >
-        {processing ? (
-          <>
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-            Processing payment...
-          </>
-        ) : (
-          "Pay now"
-        )}
-      </Button>
-
-      <p className="text-center text-xs text-ink-soft">
-        Payment details are encrypted end-to-end. Charges may appear with your card provider after
-        authorization.
+      <p className="m-0 text-[12.5px] leading-[1.45] text-ink-meta">
+        Card details go straight to Stripe — they never touch Relist&rsquo;s servers.
       </p>
     </form>
   );

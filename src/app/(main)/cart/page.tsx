@@ -1,187 +1,259 @@
 "use client";
 
-import MainPadding from "@/components/theme/MainPadding";
-import PageIntro from "@/components/theme/PageIntro";
-import { Button } from "@/components/ui/button";
+import CheckoutSteps from "@/components/cart/CheckoutSteps";
+import OrderSummaryRail from "@/components/cart/OrderSummaryRail";
+import { groupBySeller, money, summarise } from "@/components/cart/cart-groups";
+import { conditionDotClass, conditionLabel } from "@/lib/product-search-state";
+import { cn, initialsOf } from "@/lib/utils";
+import { useToggleFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
-import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import type { ProductCondition } from "@/types/IProduct";
+import { ArrowLeft, Clock, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMemo } from "react";
 import { toast } from "sonner";
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, getTotal } = useCartStore();
   const router = useRouter();
+  const items = useCartStore((state) => state.items);
+  const removeItem = useCartStore((state) => state.removeItem);
+  const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const { mutate: toggleFavorite } = useToggleFavorite();
 
-  const handleQuantityChange = (id: string, quantity: number, maxQuantity?: number) => {
-    if (quantity === 0) {
-      removeItem(id);
-      toast.info("Product removed from cart");
-      return;
-    }
+  const groups = useMemo(() => groupBySeller(items), [items]);
+  const { itemCount, sellerCount } = summarise(items);
 
-    const normalizedQuantity = Math.max(Math.floor(quantity), 1);
-    const safeQuantity = maxQuantity
-      ? Math.min(normalizedQuantity, maxQuantity)
-      : normalizedQuantity;
-    updateQuantity(id, safeQuantity);
+  // The design's urgency banner counts live viewers, which nothing tracks. What
+  // is true and worth saying is how much of the basket is one-of-a-kind.
+  const oneOfAKind = items.filter((item) => (item.stock ?? 1) <= 1).length;
+
+  const saveForLater = (id: string, title: string) => {
+    // No saved-for-later list exists, but the wishlist is exactly this intent.
+    toggleFavorite(id);
+    removeItem(id);
+    toast.success(`${title} moved to your wishlist`);
   };
 
   if (items.length === 0) {
     return (
-      <MainPadding className="pb-16">
-        <PageIntro
-          description="Add products to your cart before checkout."
-          kicker="Cart"
-          title="Your cart is empty"
-        />
-        <section className="page-card p-8 text-center">
-          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-accent">
-            <ShoppingBag className="h-7 w-7 text-ink-soft" />
+      <div className="bg-paper">
+        <div className="shell-wide pb-[90px]">
+          <CheckoutSteps current="cart" />
+          <div className="mt-[26px] rounded-[16px] border border-line bg-white p-12 text-center">
+            <span className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-[16px] bg-wash">
+              <ShoppingBag className="h-7 w-7 text-ink-muted" strokeWidth={1.8} />
+            </span>
+            <h1 className="m-0 text-[26px] font-black tracking-[-0.035em]">Your cart is empty</h1>
+            <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
+              Second-hand things move fast. Find something before someone nearby does.
+            </p>
+            <Link
+              className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"
+              href="/products"
+            >
+              Browse listings
+            </Link>
           </div>
-          <p className="text-sm leading-relaxed text-ink-soft md:text-base">
-            Browse products and add your favorites. Your selected items will appear here.
-          </p>
-          <Button className="mt-6 h-11 rounded-xl px-6" onClick={() => router.push("/products")}>
-            Continue shopping
-          </Button>
-        </section>
-      </MainPadding>
+        </div>
+      </div>
     );
   }
 
   return (
-    <MainPadding className="pb-16">
-      <PageIntro
-        description="Review quantities and proceed when you are ready."
-        kicker="Cart"
-        title={`Shopping Cart (${items.length} item${items.length > 1 ? "s" : ""})`}
-      />
+    <div className="bg-paper">
+      <div className="shell-wide">
+        <CheckoutSteps current="cart" />
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_0.8fr]">
-        <section className="page-card p-4 md:p-6">
-          <AnimatePresence>
-            {items.map((item) => {
-              const maxQuantity =
-                typeof item.stock === "number" && item.stock > 0
-                  ? Math.floor(item.stock)
-                  : undefined;
-              const isOutOfStock = (item.stock ?? 0) <= 0;
-              const reachedLimit = maxQuantity ? item.quantity >= maxQuantity : false;
+        <div className="grid items-start gap-8 pb-[90px] pt-[26px] lg:grid-cols-[minmax(0,1fr)_392px]">
+          <div className="flex flex-col gap-[22px]">
+            <div className="flex flex-wrap items-baseline gap-3.5">
+              <h1 className="m-0 text-[28px] font-black leading-none tracking-[-0.045em] md:text-[36px]">
+                Your cart
+              </h1>
+              <span className="font-mono text-[12.5px] text-ink-meta">
+                {itemCount} item{itemCount === 1 ? "" : "s"} from {sellerCount} seller
+                {sellerCount === 1 ? "" : "s"}
+              </span>
+            </div>
 
-              return (
-                <motion.article
-                  animate={{ opacity: 1, y: 0 }}
-                  className="grid grid-cols-[72px_1fr] gap-4 border-b border-line py-4 last:border-b-0 md:grid-cols-[96px_1fr_auto]"
-                  exit={{ opacity: 0, y: -8 }}
-                  initial={{ opacity: 0, y: 8 }}
-                  key={item.id}
-                  layout
-                >
-                  <Image
-                    alt={item.title}
-                    className="h-[72px] w-[72px] rounded-xl object-cover md:h-24 md:w-24"
-                    height={96}
-                    src={item.image || "/placeholder.jpg"}
-                    width={96}
+            {oneOfAKind > 0 && (
+              <div className="flex items-center gap-3 rounded-[13px] bg-ink px-[18px] py-3.5">
+                <Clock className="h-[17px] w-[17px] flex-none text-lime" strokeWidth={2.1} />
+                <span className="flex-1 text-[13.5px] leading-[1.45] text-[hsl(var(--relist-line-strong))]">
+                  Second-hand items are one of a kind.{" "}
+                  <strong className="font-bold text-paper">
+                    {oneOfAKind} item{oneOfAKind === 1 ? "" : "s"}
+                  </strong>{" "}
+                  in your cart {oneOfAKind === 1 ? "has" : "have"} only one available.
+                </span>
+              </div>
+            )}
+
+            {groups.map((group) => (
+              <div
+                className="overflow-hidden rounded-[16px] border border-line bg-white"
+                key={group.key}
+              >
+                <div className="flex items-center gap-[11px] border-b border-line-soft px-5 py-[15px]">
+                  <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full bg-lime text-[11px] font-extrabold text-ink">
+                    {initialsOf(group.sellerName)}
+                  </span>
+                  <span className="text-[15px] font-extrabold tracking-[-0.02em]">
+                    {group.sellerName}
+                  </span>
+                  <ShieldCheck
+                    className="h-[13px] w-[13px] flex-none text-lime-dark"
+                    strokeWidth={2.2}
                   />
+                  <span className="ml-auto font-mono text-[11px] text-ink-meta">
+                    {group.items.length} item{group.items.length === 1 ? "" : "s"}
+                  </span>
+                </div>
 
-                  <div>
-                    <h3 className="line-clamp-2 text-sm font-semibold text-ink md:text-base">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
-                      ${item.price.toFixed(2)}
-                    </p>
+                {group.items.map((item) => {
+                  const condition = conditionLabel(item.condition as ProductCondition);
+                  const maxQuantity =
+                    typeof item.stock === "number" && item.stock > 0 ? item.stock : undefined;
+                  const single = (item.stock ?? 1) <= 1;
 
-                    <div className="mt-3 inline-flex items-center overflow-hidden rounded-xl border border-line bg-white">
-                      <button
-                        aria-label={`Decrease quantity of ${item.title}`}
-                        className="inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
-                        disabled={item.quantity <= 1}
-                        onClick={() =>
-                          handleQuantityChange(item.id, Math.max(0, item.quantity - 1), maxQuantity)
-                        }
-                        type="button"
-                      >
-                        <Minus className="h-4 w-4" />
-                      </button>
-                      <span className="inline-flex min-w-10 justify-center text-sm font-semibold text-ink">
-                        {item.quantity}
-                      </span>
-                      <button
-                        aria-label={`Increase quantity of ${item.title}`}
-                        className="inline-flex h-10 w-10 items-center justify-center text-ink-soft transition-colors hover:bg-accent disabled:opacity-40"
-                        disabled={isOutOfStock || reachedLimit}
-                        onClick={() =>
-                          handleQuantityChange(item.id, item.quantity + 1, maxQuantity)
-                        }
-                        type="button"
-                      >
-                        <Plus className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="col-span-2 flex items-end justify-between md:col-span-1 md:flex-col md:items-end">
-                    <p className="text-sm font-semibold text-ink md:text-base">
-                      ${(item.price * item.quantity).toFixed(2)}
-                    </p>
-                    <Button
-                      aria-label={`Remove ${item.title} from cart`}
-                      className="h-9 rounded-lg border-line bg-white px-3 text-ink-soft hover:bg-accent"
-                      onClick={() => {
-                        removeItem(item.id);
-                        toast.info("Product removed from cart");
-                      }}
-                      type="button"
-                      variant="outline"
+                  return (
+                    <div
+                      className="flex flex-col gap-4 border-b border-line-soft px-5 py-[18px] last:border-b-0 sm:flex-row sm:items-start sm:gap-4"
+                      key={item.id}
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </AnimatePresence>
-        </section>
+                      <Link
+                        className="relative h-[88px] w-[88px] flex-none overflow-hidden rounded-[12px] bg-mist"
+                        href={`/products/${item.id}`}
+                      >
+                        <Image
+                          alt={item.title}
+                          className="object-cover"
+                          fill
+                          sizes="88px"
+                          src={item.image || "/placeholder.jpg"}
+                        />
+                      </Link>
 
-        <aside className="page-card h-fit p-6 lg:sticky lg:top-6">
-          <p className="page-kicker mb-2">Order Summary</p>
-          <h2 className="text-xl font-black tracking-tight text-ink">Total</h2>
+                      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          {condition && (
+                            <span className="flex items-center gap-[5px] rounded-full bg-wash px-[9px] py-1">
+                              <span
+                                className={cn(
+                                  "h-[5px] w-[5px] rounded-full",
+                                  conditionDotClass(item.condition as ProductCondition)
+                                )}
+                              />
+                              <span className="text-[11px] font-bold">{condition}</span>
+                            </span>
+                          )}
+                          {single && (
+                            <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-faint">
+                              1 of 1 · no restock
+                            </span>
+                          )}
+                        </div>
 
-          <div className="mt-5 space-y-3 text-sm text-ink-soft">
-            <div className="flex items-center justify-between">
-              <span>Subtotal</span>
-              <span>${getTotal().toFixed(2)}</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span>Shipping</span>
-              <span>Calculated at checkout</span>
-            </div>
-            <div className="flex items-center justify-between border-t border-line pt-3 text-base font-bold text-ink">
-              <span>Total</span>
-              <span>${getTotal().toFixed(2)}</span>
-            </div>
+                        <Link
+                          className="text-[16.5px] font-bold leading-[1.3] tracking-[-0.02em] hover:text-lime-dark"
+                          href={`/products/${item.id}`}
+                        >
+                          {item.title}
+                        </Link>
+
+                        <div className="flex flex-wrap items-center gap-4">
+                          <button
+                            className="text-[13px] font-bold text-lime-dark hover:underline"
+                            onClick={() => saveForLater(item.id, item.title)}
+                            type="button"
+                          >
+                            Save for later
+                          </button>
+                          <button
+                            className="text-[13px] font-semibold text-ink-faint hover:text-ink"
+                            onClick={() => {
+                              removeItem(item.id);
+                              toast.info("Removed from cart");
+                            }}
+                            type="button"
+                          >
+                            Remove
+                          </button>
+
+                          {/* The design assumes one-of-a-kind lines; the store
+                              supports quantities, so the stepper appears only
+                              when there is genuinely a choice. */}
+                          {!single && (
+                            <div className="inline-flex items-center overflow-hidden rounded-full border border-line">
+                              <button
+                                aria-label={`Decrease quantity of ${item.title}`}
+                                className="flex h-8 w-8 items-center justify-center text-ink-muted transition-colors hover:bg-wash disabled:opacity-40"
+                                disabled={item.quantity <= 1}
+                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                type="button"
+                              >
+                                <Minus className="h-3.5 w-3.5" />
+                              </button>
+                              <span className="w-8 text-center font-mono text-[13px]">
+                                {item.quantity}
+                              </span>
+                              <button
+                                aria-label={`Increase quantity of ${item.title}`}
+                                className="flex h-8 w-8 items-center justify-center text-ink-muted transition-colors hover:bg-wash disabled:opacity-40"
+                                disabled={maxQuantity ? item.quantity >= maxQuantity : false}
+                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                                type="button"
+                              >
+                                <Plus className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-none flex-row items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
+                        <span className="text-[21px] font-extrabold tracking-[-0.03em]">
+                          {money(item.price * item.quantity)}
+                        </span>
+                        {item.originalPrice && item.originalPrice > item.price && (
+                          <span className="text-[12.5px] text-ink-faint line-through">
+                            {money(item.originalPrice * item.quantity)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                <div className="flex items-center justify-between gap-3 bg-rowwash px-5 py-3.5">
+                  <span className="text-[13.5px] text-ink-muted">
+                    Delivery arranged with {group.sellerName}
+                  </span>
+                  {/* TODO: no shipping/delivery model exists on the backend, so
+                      no per-seller rate can be shown here yet. */}
+                  <span className="text-[14px] font-bold text-lime-dark">Set at handover</span>
+                </div>
+              </div>
+            ))}
+
+            <Link
+              className="flex items-center gap-2 text-[14.5px] font-bold hover:text-lime-dark"
+              href="/products"
+            >
+              <ArrowLeft className="h-[15px] w-[15px]" strokeWidth={2.4} />
+              Keep browsing
+            </Link>
           </div>
 
-          <Button
-            className="mt-6 h-11 w-full rounded-xl"
-            disabled={items.length === 0}
-            onClick={() => router.push("/checkout")}
-          >
-            Proceed to checkout
-          </Button>
-          <Button
-            className="mt-3 h-11 w-full rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
-            onClick={() => router.push("/products")}
-            variant="outline"
-          >
-            Continue shopping
-          </Button>
-        </aside>
+          <OrderSummaryRail
+            items={items}
+            onPrimary={() => router.push("/checkout")}
+            primaryLabel="Continue to checkout"
+          />
+        </div>
       </div>
-    </MainPadding>
+    </div>
   );
 }

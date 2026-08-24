@@ -1,276 +1,242 @@
 "use client";
 
-import RenderPagination from "@/components/pagination";
-import { OrderStatusBadge } from "@/components/theme/StatusBadge";
-import { ORDER_FILTER_OPTIONS, orderFilterToParams } from "@/lib/order-status";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { formatDate } from "@/lib/utils";
+import FilterChips from "@/components/dashboard/FilterChips";
+import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
+import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
+import type { ItemStatus } from "@/services/api/purchase";
 import { useGetMySales } from "@/services/queries/usePurchasesQuery";
 import { useUserStore } from "@/services/stores/user";
-import { Filter, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { DollarSign, ImageIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+
+/** Item lifecycle → the design's status pill and its "next step" button. */
+const ITEM_PRESENTATION: Record<
+  ItemStatus,
+  { label: string; tone: PillTone; cta: string; ctaPrimary: boolean }
+> = {
+  pending: { label: "Awaiting payment", tone: "neutral", cta: "View", ctaPrimary: false },
+  paid: { label: "Ship it", tone: "attention", cta: "Mark shipped", ctaPrimary: true },
+  shipped: { label: "In transit", tone: "positive", cta: "Track", ctaPrimary: false },
+  delivered: { label: "Complete", tone: "ink", cta: "Receipt", ctaPrimary: false },
+  cancelled: { label: "Cancelled", tone: "neutral", cta: "View", ctaPrimary: false },
+  expired: { label: "Expired", tone: "neutral", cta: "View", ctaPrimary: false },
+};
+
+const FILTERS = [
+  { value: "all", label: "All" },
+  { value: "paid", label: "To ship" },
+  { value: "shipped", label: "In transit" },
+  { value: "delivered", label: "Complete" },
+];
+
+const GRID = "md:grid md:grid-cols-[1fr_128px_132px_148px] md:gap-4";
 
 export default function SellerSalesPage() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [filter, setFilter] = useState("all");
   const { user } = useUserStore();
+  const { data, isLoading, error } = useGetMySales({ limit: 100 });
 
-  const limit = 10;
-  const {
-    data: sales,
-    isLoading,
-    error,
-  } = useGetMySales({
-    page: currentPage,
-    limit,
-    ...orderFilterToParams(statusFilter),
-  });
-
-  const filteredSales =
-    sales?.data?.filter((sale) => sale.id.toLowerCase().includes(searchQuery.toLowerCase())) || [];
-
-  const totalPages = sales ? Math.ceil(sales.total / limit) : 1;
-
-  const handleClearFilters = () => {
-    setStatusFilter("all");
-    setSearchQuery("");
-    setCurrentPage(1);
-  };
+  const allRows = useMemo(() => flattenSaleRows(data?.data, user?.id), [data?.data, user?.id]);
+  const payouts = useMemo(() => summarisePayouts(allRows), [allRows]);
+  const rows = useMemo(
+    () =>
+      allRows
+        .filter((row) => filter === "all" || row.item.status === filter)
+        .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)),
+    [allRows, filter]
+  );
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
-          <p className="text-sm text-ink-soft">Loading your sales...</p>
-        </div>
+      <div className="rounded-[16px] border border-line bg-white p-16 text-center">
+        <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+        <p className="text-sm text-ink-muted">Loading your sales…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <h2 className="text-xl font-bold text-red-700">Failed to load sales</h2>
-        <p className="mt-2 text-sm text-red-600">Please refresh and try again.</p>
-        <Button className="mt-4 h-10 rounded-xl" onClick={() => window.location.reload()}>
-          Retry
-        </Button>
-      </div>
-    );
-  }
-
-  if (!sales?.data?.length && statusFilter === "all" && !searchQuery) {
-    return (
-      <div className="space-y-5">
-        <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
-          <p className="page-kicker mb-1">Sales</p>
-          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
-            Your sales orders
-          </h2>
-          <p className="mt-2 text-sm text-ink-soft md:text-base">
-            Track all completed and in-progress sales from one dashboard.
-          </p>
-        </section>
-        <div className="rounded-2xl border border-line bg-paper/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-ink">No sales yet</h3>
-          <p className="mt-2 text-sm text-ink-soft">Publish listings to start receiving orders.</p>
-          <Button asChild className="mt-5 h-10 rounded-xl">
-            <Link href="/dashboard/listings/create">Create listing</Link>
-          </Button>
-        </div>
+      <div className="rounded-[16px] border border-danger-line bg-white p-8 text-center">
+        <h2 className="text-xl font-bold text-danger">Failed to load sales</h2>
+        <p className="mt-2 text-sm text-ink-muted">Please refresh and try again.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
-        <p className="page-kicker mb-1">Sales</p>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
-            Your sales orders
-          </h2>
-          <p className="text-sm text-ink-soft">
-            Total: {sales?.total || 0} sale{sales?.total !== 1 ? "s" : ""}
-          </p>
+    <div className="flex flex-col gap-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-5 rounded-[16px] bg-ink px-6 py-5">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-[11px] bg-lime">
+            <DollarSign className="h-[21px] w-[21px] text-ink" strokeWidth={2} />
+          </span>
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[13px] text-paper-dim">Available to withdraw</span>
+            <span className="text-[26px] font-black leading-none tracking-[-0.035em] text-paper">
+              ${payouts.available.toFixed(2)}
+            </span>
+          </div>
         </div>
-      </section>
 
-      <section className="rounded-2xl border border-line bg-white p-4 md:p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-soft">
-          <Filter className="h-4 w-4" />
-          Filters
+        <div className="flex items-center gap-5">
+          <div className="flex flex-col gap-0.5 text-right">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-paper-faint">
+              In escrow
+            </span>
+            <span className="text-[17px] font-extrabold text-paper">
+              ${payouts.escrow.toFixed(2)}
+            </span>
+          </div>
+          <button
+            className="h-11 rounded-full bg-lime px-[22px] text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-50"
+            disabled={payouts.available <= 0}
+            /* TODO: STATIC — there is no payouts/withdrawal endpoint. The two
+               balances above are real (summed from TransactionItem.sellerPayout),
+               but nothing can actually move the money yet. */
+            onClick={() => toast.info("Withdrawals aren't live yet.")}
+            type="button"
+          >
+            Withdraw
+          </button>
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/45" />
-            <Input
-              className="h-10 rounded-xl border-line pl-9"
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search order ID..."
-              value={searchQuery}
+      </div>
+
+      {allRows.length === 0 ? (
+        <div className="rounded-[16px] border border-line bg-white p-12 text-center">
+          <h2 className="text-[22px] font-black tracking-[-0.03em]">No sales yet</h2>
+          <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
+            Once a buyer checks out, the item and its payout land here.
+          </p>
+          <Link
+            className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"
+            href="/dashboard/listings/create"
+          >
+            Create a listing
+          </Link>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+          <div className="border-b border-line-soft px-5 py-3.5">
+            <FilterChips
+              chips={FILTERS.map((f) => ({
+                ...f,
+                count:
+                  f.value === "all"
+                    ? allRows.length
+                    : allRows.filter((row) => row.item.status === f.value).length,
+              }))}
+              onChange={setFilter}
+              value={filter}
             />
           </div>
-          <Select onValueChange={setStatusFilter} value={statusFilter}>
-            <SelectTrigger className="h-10 rounded-xl border-line">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              {ORDER_FILTER_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            className="h-10 rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
-            onClick={handleClearFilters}
-            variant="outline"
-          >
-            Clear filters
-          </Button>
-        </div>
-      </section>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white md:block">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Order ID</TableHead>
-              <TableHead>Date</TableHead>
-              <TableHead>Your Items</TableHead>
-              <TableHead>Your Total</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!filteredSales.length ? (
-              <TableRow>
-                <TableCell className="py-10 text-center text-ink-soft" colSpan={6}>
-                  No sales found matching your filters.
-                </TableCell>
-              </TableRow>
-            ) : (
-              filteredSales.map((sale) => {
-                const myItems = sale.items.filter((item) => item.seller.id === user?.id);
-                const myTotal = myItems.reduce(
-                  (acc, item) => acc + item.unitPrice * item.quantity,
-                  0
-                );
-                const myItemsCount = myItems.reduce((acc, item) => acc + item.quantity, 0);
+          <div className={cn("hidden border-b border-line-soft bg-rowwash px-5 py-3", GRID)}>
+            {["Sold item", "Payout", "Status"].map((label) => (
+              <span
+                className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-ink-faint"
+                key={label}
+              >
+                {label}
+              </span>
+            ))}
+            <span className="text-right font-mono text-[9.5px] uppercase tracking-[0.15em] text-ink-faint">
+              Next step
+            </span>
+          </div>
 
-                return (
-                  <TableRow key={sale.id}>
-                    <TableCell className="font-semibold">#{sale.id.slice(0, 8)}</TableCell>
-                    <TableCell>{formatDate(sale.createdAt)}</TableCell>
-                    <TableCell>{myItemsCount} item(s)</TableCell>
-                    <TableCell className="font-semibold">${myTotal.toFixed(2)}</TableCell>
-                    <TableCell>
-                      <OrderStatusBadge transaction={sale} />
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        asChild
-                        className="h-8 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
-                        size="sm"
-                        variant="outline"
-                      >
-                        <Link href={`/dashboard/sales/${sale.id}`}>Manage sale</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
-            )}
-          </TableBody>
-        </Table>
-      </div>
+          {rows.length ? (
+            rows.map(({ item, transactionId, buyerName }) => {
+              const presentation = ITEM_PRESENTATION[item.status];
+              const image =
+                item.product?.images?.find((img) => img.isMain)?.url ??
+                item.product?.images?.[0]?.url;
 
-      <div className="space-y-3 md:hidden">
-        {!filteredSales.length ? (
-          <Card>
-            <CardContent className="py-8 text-center text-sm text-ink-soft">
-              No sales found matching your filters.
-            </CardContent>
-          </Card>
-        ) : (
-          filteredSales.map((sale) => {
-            const myItems = sale.items.filter((item) => item.seller.id === user?.id);
-            const myTotal = myItems.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
-            const myItemsCount = myItems.reduce((acc, item) => acc + item.quantity, 0);
-
-            return (
-              <Card className="rounded-2xl border-line" key={sale.id}>
-                <CardContent className="space-y-3 p-4">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <p className="text-xs text-ink-soft">Order ID</p>
-                      <p className="text-sm font-semibold text-ink">#{sale.id.slice(0, 8)}</p>
-                    </div>
-                    <OrderStatusBadge transaction={sale} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div>
-                      <p className="text-xs text-ink-soft">Date</p>
-                      <p className="font-medium text-ink">{formatDate(sale.createdAt)}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-ink-soft">Your items</p>
-                      <p className="font-medium text-ink">{myItemsCount} item(s)</p>
+              return (
+                <div
+                  className={cn(
+                    "flex flex-col gap-3 border-b border-line-soft px-5 py-4 transition-colors last:border-b-0 hover:bg-rowwash md:items-center",
+                    GRID
+                  )}
+                  key={item.id}
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="relative flex h-[54px] w-[54px] flex-none items-center justify-center overflow-hidden rounded-[9px] bg-mist">
+                      {image ? (
+                        <Image alt="" className="object-cover" fill sizes="54px" src={image} />
+                      ) : (
+                        <ImageIcon
+                          className="h-[19px] w-[19px] text-line-hover"
+                          strokeWidth={1.8}
+                        />
+                      )}
+                    </span>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="truncate text-[15px] font-bold tracking-[-0.015em]">
+                        {item.product?.title ?? "Item"}
+                        {item.quantity > 1 && (
+                          <span className="font-semibold text-ink-meta"> × {item.quantity}</span>
+                        )}
+                      </span>
+                      <span className="truncate text-[12.5px] text-ink-meta">to {buyerName}</span>
                     </div>
                   </div>
-                  <div className="border-t border-line pt-3">
-                    <div className="mb-3 flex items-center justify-between">
-                      <span className="text-sm text-ink-soft">Your total</span>
-                      <span className="text-lg font-black text-ink">${myTotal.toFixed(2)}</span>
-                    </div>
-                    <Button
-                      asChild
-                      className="h-9 w-full rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
-                      size="sm"
-                      variant="outline"
+
+                  <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0.5">
+                    <span className="text-[16px] font-extrabold tracking-[-0.025em]">
+                      ${Number(item.sellerPayout ?? 0).toFixed(2)}
+                    </span>
+                    <span className="font-mono text-[10px] text-paper-faint">
+                      after ${Number(item.commissionAmount ?? 0).toFixed(2)} fee
+                    </span>
+                  </div>
+
+                  <StatusPill
+                    className="self-start"
+                    label={presentation.label}
+                    tone={presentation.tone}
+                    withDot={false}
+                  />
+
+                  <div className="flex md:justify-end">
+                    <Link
+                      className={cn(
+                        "flex h-[34px] items-center rounded-full px-[15px] text-[12.5px] font-bold transition-colors",
+                        presentation.ctaPrimary
+                          ? "bg-lime text-ink hover:bg-lime-hover"
+                          : "bg-wash text-ink hover:bg-line-soft"
+                      )}
+                      href={`/dashboard/sales/${transactionId}`}
                     >
-                      <Link href={`/dashboard/sales/${sale.id}`}>Manage sale</Link>
-                    </Button>
+                      {presentation.cta}
+                    </Link>
                   </div>
-                </CardContent>
-              </Card>
-            );
-          })
-        )}
-      </div>
+                </div>
+              );
+            })
+          ) : (
+            <p className="px-5 py-12 text-center text-sm text-ink-muted">
+              Nothing in this filter yet.
+            </p>
+          )}
 
-      {totalPages > 1 && (
-        <div className="pt-2">
-          <RenderPagination
-            currentPage={currentPage}
-            nextPage={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-            onPageChange={setCurrentPage}
-            prevPage={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-            totalPages={totalPages}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-5 px-5 py-[22px]">
+            <span className="font-mono text-[11.5px] uppercase tracking-[0.1em] text-ink-faint">
+              {rows.length} of {allRows.length} sale{allRows.length === 1 ? "" : "s"}
+            </span>
+            <button
+              className="text-[13.5px] font-bold text-lime-dark hover:underline"
+              /* TODO: STATIC — no payout-statement export exists. */
+              onClick={() => toast.info("Payout statements aren't available yet.")}
+              type="button"
+            >
+              Download payout statement
+            </button>
+          </div>
         </div>
       )}
     </div>

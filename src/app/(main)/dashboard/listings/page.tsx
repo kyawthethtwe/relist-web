@@ -1,122 +1,127 @@
 "use client";
 
-import ListingCard from "@/components/listings/ListingCard";
-import { Button } from "@/components/ui/button";
+import FilterChips from "@/components/dashboard/FilterChips";
+import ListingsTable, {
+  LISTING_SORTS,
+  sortListings,
+  type ListingSort,
+} from "@/components/dashboard/ListingsTable";
+import { bucketOf, countListingBuckets } from "@/components/dashboard/useDashboardStats";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown";
 import { useDeleteProduct, useGetUserProducts } from "@/services/queries/productQueries";
-import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 
 export default function ListingsPage() {
-  const router = useRouter();
+  const [filter, setFilter] = useState("all");
+  const [sort, setSort] = useState<ListingSort>("newest");
   const { data, isLoading, error } = useGetUserProducts();
-  const { mutateAsync: deleteProductMutate } = useDeleteProduct();
+  const { mutate: deleteProduct, isPending, variables: deletingId } = useDeleteProduct();
+
+  const counts = useMemo(() => countListingBuckets(data), [data]);
+
+  const rows = useMemo(() => {
+    const filtered = (data ?? []).filter(
+      (product) => filter === "all" || bucketOf(product.status) === filter
+    );
+    return sortListings(filtered, sort);
+  }, [data, filter, sort]);
+
+  const sortLabel = LISTING_SORTS.find((option) => option.value === sort)?.label ?? "Newest";
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading your listings...</p>
-        </div>
+      <div className="rounded-[16px] border border-line bg-white p-16 text-center">
+        <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+        <p className="text-sm text-ink-muted">Loading your listings…</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <h2 className="text-xl font-bold text-red-700">Failed to load listings</h2>
-        <p className="mt-2 text-sm text-red-600">Please refresh and try again.</p>
+      <div className="rounded-[16px] border border-danger-line bg-white p-8 text-center">
+        <h2 className="text-xl font-bold text-danger">Failed to load listings</h2>
+        <p className="mt-2 text-sm text-ink-muted">Please refresh and try again.</p>
       </div>
     );
   }
 
   if (!data?.length) {
     return (
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="page-kicker mb-1">Listings</p>
-            <h2 className="text-2xl font-black tracking-tight text-slate-900">Your products</h2>
-          </div>
-          <Button
-            className="h-10 rounded-xl"
-            onClick={() => router.push("/dashboard/listings/create")}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Create listing
-          </Button>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-slate-900">No listings yet</h3>
-          <p className="mt-2 text-sm text-slate-600">
-            Add your first product to start selling on ReVibe.
-          </p>
-          <Button
-            className="mt-5 h-10 rounded-xl"
-            onClick={() => router.push("/dashboard/listings/create")}
-          >
-            Create your first listing
-          </Button>
-        </div>
+      <div className="rounded-[16px] border border-line bg-white p-12 text-center">
+        <h2 className="text-[22px] font-black tracking-[-0.03em]">No listings yet</h2>
+        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
+          Add your first item and it will show up here with its views, saves and offers.
+        </p>
+        <Link
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"
+          href="/dashboard/listings/create"
+        >
+          Create your first listing
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="page-kicker mb-1">Listings</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900">
-            Your products ({data.length})
-          </h2>
-        </div>
-        <Button
-          className="h-10 rounded-xl"
-          onClick={() => router.push("/dashboard/listings/create")}
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Create listing
-        </Button>
+    <div className="overflow-hidden rounded-[16px] border border-line bg-white">
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-line-soft px-5 py-3.5">
+        <FilterChips
+          chips={[
+            { value: "all", label: "All", count: counts.all },
+            { value: "active", label: "Active", count: counts.active },
+            { value: "draft", label: "Draft", count: counts.draft },
+            { value: "sold", label: "Sold", count: counts.sold },
+          ]}
+          onChange={setFilter}
+          value={filter}
+        />
+
+        <DropdownMenu>
+          <DropdownMenuTrigger className="ml-auto flex h-8 items-center gap-[7px] rounded-[9px] border border-line px-3 transition-colors hover:border-line-hover">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-faint">
+              Sort
+            </span>
+            <span className="text-[13px] font-semibold">{sortLabel}</span>
+            <ChevronDown className="h-3 w-3" strokeWidth={2.6} />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {LISTING_SORTS.map((option) => (
+              <DropdownMenuItem key={option.value} onClick={() => setSort(option.value)}>
+                {option.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {data.map((listing) => (
-          <ListingCard
-            actions={
-              <div className="flex w-full gap-2">
-                <Button
-                  className="h-9 flex-1 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-                  onClick={() => router.push(`/dashboard/listings/${listing.id}/edit`)}
-                  size="sm"
-                  variant="outline"
-                >
-                  Edit
-                </Button>
-                <Button
-                  className="h-9 flex-1 rounded-lg"
-                  onClick={() => {
-                    deleteProductMutate(listing.id);
-                  }}
-                  size="sm"
-                  variant="destructive"
-                >
-                  Delete
-                </Button>
-              </div>
-            }
-            key={listing.id}
-            listing={{
-              id: listing.id,
-              image: listing.images?.[0]?.url || "/placeholder.jpg",
-              price: listing.price,
-              status: listing.status,
-              title: listing.title,
-            }}
-          />
-        ))}
+      {rows.length ? (
+        <ListingsTable
+          deletingId={isPending ? (deletingId as string) : undefined}
+          onDelete={deleteProduct}
+          products={rows}
+        />
+      ) : (
+        <p className="px-5 py-12 text-center text-sm text-ink-muted">Nothing in this filter yet.</p>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-5 px-5 py-[22px]">
+        <span className="font-mono text-[11.5px] uppercase tracking-[0.1em] text-ink-faint">
+          {rows.length} of {counts.all} listing{counts.all === 1 ? "" : "s"}
+        </span>
+        <Link
+          className="text-[13.5px] font-bold text-lime-dark hover:underline"
+          href="/dashboard/listings/create"
+        >
+          Add another listing
+        </Link>
       </div>
     </div>
   );

@@ -1,117 +1,134 @@
-import { ShieldCheck, UserCheck, RefreshCw, Leaf } from "lucide-react";
 import Image from "next/image";
-import MainPadding from "../theme/MainPadding";
+import { Lock, ShieldCheck, UserRound } from "lucide-react";
+import { RelistMark } from "@/components/brand/RelistLogo";
+
+const GUARANTEES = [
+  {
+    icon: ShieldCheck,
+    title: "Buyer protection guarantee",
+    description: "Not as described? Full refund, shipping included, no argument.",
+  },
+  {
+    icon: UserRound,
+    title: "Verified identity",
+    description: "Government ID and phone checks, so you know who you're meeting.",
+  },
+  {
+    icon: Lock,
+    title: "Escrow payments",
+    description: "Money only moves when both sides confirm the handover.",
+  },
+];
+
+const STATS = [
+  { value: "50k", unit: "kg", label: "CO₂ prevented" },
+  { value: "2.4M", unit: "L", label: "Water saved" },
+  { value: "$8.1M", unit: null, label: "Paid to sellers" },
+];
 
 export const TrustEco = () => {
   return (
     <>
-      {/* Trust Section */}
-      <section className="bg-white py-20">
-        <MainPadding>
-          <div className="rounded-[3rem] border border-blue-100 bg-blue-50/50 p-8 md:p-16">
-            <div className="grid items-center gap-12 md:grid-cols-2">
-              <div>
-                <h2 className="mb-6 text-3xl font-bold text-slate-900 md:text-4xl">
-                  Buy & Sell with <span className="text-primary">Total Confidence.</span>
-                </h2>
-                <p className="mb-8 text-lg leading-relaxed text-slate-600">
-                  We&apos;ve built a marketplace where safety isn&apos;t an afterthought. From
-                  identity verification to secure payments, we&apos;ve got your back.
-                </p>
-                <ul className="space-y-6">
-                  <li className="flex items-start">
-                    <div className="mr-4 rounded-lg bg-white p-2 text-primary shadow-sm">
-                      <ShieldCheck className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-slate-900">
-                        Buyer Protection Guarantee
-                      </h4>
-                      <p className="text-slate-500">
-                        Item not as described? Get a full refund, including shipping.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="mr-4 rounded-lg bg-white p-2 text-primary shadow-sm">
-                      <UserCheck className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-slate-900">Verified Identity</h4>
-                      <p className="text-slate-500">
-                        We verify IDs and phone numbers so you know who you&apos;re dealing with.
-                      </p>
-                    </div>
-                  </li>
-                  <li className="flex items-start">
-                    <div className="mr-4 rounded-lg bg-white p-2 text-primary shadow-sm">
-                      <RefreshCw className="h-6 w-6" />
-                    </div>
-                    <div>
-                      <h4 className="text-lg font-bold text-slate-900">Secure Escrow Payments</h4>
-                      <p className="text-slate-500">
-                        Money is only released when both parties are happy.
-                      </p>
-                    </div>
-                  </li>
-                </ul>
+      <section id="trust" className="shell py-20 lg:py-[84px]">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-[60px]">
+          <div className="flex flex-col gap-[30px]">
+            <div className="flex flex-col gap-3.5">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint">
+                Trust &amp; safety
               </div>
+              <h2 className="max-w-[420px] text-4xl leading-[0.95] tracking-[-0.04em] lg:text-[46px]">
+                Nobody gets ghosted.
+              </h2>
+              <p className="max-w-[430px] text-[16.5px] leading-[1.55] text-ink-muted">
+                Safety isn&apos;t a policy page here — it&apos;s built into every step of the
+                transaction.
+              </p>
+            </div>
 
-              <div className="relative flex justify-center">
-                <div className="relative aspect-square w-full max-w-md">
-                  <div className="relative h-full w-full transform overflow-hidden rounded-3xl border-8 border-white shadow-2xl transition-all duration-500 hover:rotate-0 md:rotate-3">
-                    <Image src="/privacy.jpg" alt="Safe exchange" fill className="object-cover" />
+            <div className="flex flex-col gap-0.5">
+              {GUARANTEES.map((item, i) => (
+                <div
+                  key={item.title}
+                  className={`flex gap-4 border-t border-line py-5 ${
+                    i === GUARANTEES.length - 1 ? "border-b" : ""
+                  }`}
+                >
+                  <item.icon
+                    className="mt-0.5 h-[21px] w-[21px] flex-none text-lime-deep"
+                    strokeWidth={1.9}
+                  />
+                  <div className="flex flex-col gap-1">
+                    <div className="text-[16.5px] font-bold tracking-[-0.015em]">{item.title}</div>
+                    <div className="text-[14.5px] leading-[1.5] text-ink-muted">
+                      {item.description}
+                    </div>
                   </div>
                 </div>
+              ))}
+            </div>
+          </div>
 
-                <div className="absolute -bottom-6 -left-0 z-10 max-w-xs rounded-2xl border border-slate-50 bg-white p-6 shadow-xl md:-left-6">
-                  <p className="font-medium italic text-slate-800">
-                    &ldquo;I was nervous about buying online, but the verified seller badge gave me
-                    peace of mind. Smooth transaction!&rdquo;
-                  </p>
-                  <div className="mt-4 flex items-center space-x-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                      JM
-                    </div>
-                    <span className="text-sm text-slate-500">Jamie M., Bought a Camera</span>
-                  </div>
+          <div className="relative">
+            <div className="relative h-[380px] overflow-hidden rounded-[22px] bg-mist lg:h-[470px]">
+              <Image
+                src="/brand/home/trust-handover.webp"
+                alt="Handing over a sold item"
+                fill
+                sizes="(max-width: 1024px) 100vw, 640px"
+                className="object-cover"
+              />
+            </div>
+            <div className="absolute -bottom-[22px] left-2 w-[288px] rounded-[16px] bg-white p-5 px-[22px] shadow-[0_14px_38px_rgba(27,28,33,0.16)] lg:-left-7">
+              <div className="text-[15px] font-medium leading-[1.5]">
+                &ldquo;I was nervous buying online. The verified badge and escrow made it a
+                non-event.&rdquo;
+              </div>
+              <div className="flex items-center gap-[9px] pt-3.5">
+                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[11px] font-extrabold text-lime">
+                  JM
+                </div>
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
+                  Jamie M. · bought a camera
                 </div>
               </div>
             </div>
           </div>
-        </MainPadding>
+        </div>
       </section>
 
-      {/* Eco Impact Section */}
-      <section className="bg-emerald-900 py-12 text-emerald-50">
-        <MainPadding>
-          <div className="flex flex-col items-center justify-between gap-8 md:flex-row">
-            <div className="flex items-center space-x-4">
-              <div className="rounded-full bg-emerald-800 p-4">
-                <Leaf className="h-8 w-8 text-emerald-400" />
+      {/* Full-bleed lime panel. Every value on it is Ink or the olive tint. */}
+      <section className="bg-lime">
+        <div className="shell flex flex-col gap-10 py-12 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-[18px]">
+            <RelistMark size={42} tone="on-lime" />
+            <div className="flex flex-col gap-[3px]">
+              <div className="text-2xl font-black leading-none tracking-[-0.035em] text-ink lg:text-[30px]">
+                1.4M items given a second life
               </div>
-              <div>
-                <h3 className="text-2xl font-bold text-white">10,000+ Items Saved</h3>
-                <p className="text-emerald-200">
-                  Join our community in saving the planet, one transaction at a time.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex space-x-8 text-center">
-              <div>
-                <div className="mb-1 text-3xl font-bold text-white">50k kg</div>
-                <div className="text-xs uppercase tracking-wider text-emerald-400">
-                  CO2 Prevented
-                </div>
-              </div>
-              <div>
-                <div className="mb-1 text-3xl font-bold text-white">2.4M L</div>
-                <div className="text-xs uppercase tracking-wider text-emerald-400">Water Saved</div>
+              <div className="text-[15px] text-olive">
+                Every relisted thing is one that didn&apos;t get made twice.
               </div>
             </div>
           </div>
-        </MainPadding>
+
+          {/* Three abreast on the design's desktop; wraps rather than overflowing on small screens. */}
+          <div className="flex flex-wrap gap-x-6 gap-y-5 lg:flex-none lg:flex-nowrap lg:gap-[46px]">
+            {STATS.map((stat, i) => (
+              <div key={stat.label} className="flex gap-x-6 lg:gap-[46px]">
+                {i > 0 && <div className="hidden w-px bg-ink/20 lg:block" />}
+                <div className="flex flex-col gap-1">
+                  <div className="text-[28px] font-black leading-none tracking-[-0.035em] text-ink lg:text-[34px]">
+                    {stat.value}
+                    {stat.unit && <span className="text-xl">&thinsp;{stat.unit}</span>}
+                  </div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-olive">
+                    {stat.label}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
     </>
   );

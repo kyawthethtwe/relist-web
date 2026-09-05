@@ -1,23 +1,29 @@
 import Providers from "@/services/providers";
-import type { Metadata } from "next";
-import { Manrope, Sora } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import "../../globals.css";
-const manrope = Manrope({
+
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-manrope",
+  variable: "--font-archivo",
   display: "swap",
 });
 
-const sora = Sora({
+const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-sora",
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "ReVibe Authentication",
-  description: "Sign in or create an account to buy and sell on ReVibe.",
+  title: "Relist Authentication",
+  description: "Sign in or create an account to buy and sell on Relist.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1B1C21",
 };
 
 export default function AuthLayout({
@@ -27,7 +33,7 @@ export default function AuthLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${manrope.variable} ${sora.variable} antialiased`}>
+      <body className={`${archivo.variable} ${plexMono.variable} antialiased`}>
         <Providers>
           {children}
           <Toaster position="top-right" richColors />

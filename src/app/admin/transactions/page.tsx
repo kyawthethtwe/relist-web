@@ -67,8 +67,8 @@ export default function AdminTransactionsPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading transactions...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+          <p className="text-sm text-ink-soft">Loading transactions...</p>
         </div>
       </div>
     );
@@ -88,36 +88,36 @@ export default function AdminTransactionsPage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <p className="page-kicker mb-1">Transactions</p>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+          <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             All transactions
           </h2>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-soft">
             Total: {transactions?.total || 0} transaction
             {transactions?.total !== 1 ? "s" : ""}
           </p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
-        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">
+      <section className="rounded-2xl border border-line bg-white p-4 md:p-5">
+        <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-soft">
           <Filter className="h-4 w-4" />
           Filters
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/45" />
             <Input
-              className="h-10 rounded-xl border-slate-300 pl-9"
+              className="h-10 rounded-xl border-line pl-9"
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by ID, name, or email..."
               value={searchQuery}
             />
           </div>
           <Select onValueChange={setStatusFilter} value={statusFilter}>
-            <SelectTrigger className="h-10 rounded-xl border-slate-300">
+            <SelectTrigger className="h-10 rounded-xl border-line">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>
             <SelectContent>
@@ -129,7 +129,7 @@ export default function AdminTransactionsPage() {
             </SelectContent>
           </Select>
           <Button
-            className="h-10 rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            className="h-10 rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
             onClick={handleClearFilters}
             variant="outline"
           >
@@ -138,7 +138,7 @@ export default function AdminTransactionsPage() {
         </div>
       </section>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-white md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -154,7 +154,7 @@ export default function AdminTransactionsPage() {
           <TableBody>
             {!filteredTransactions.length ? (
               <TableRow>
-                <TableCell className="py-10 text-center text-slate-500" colSpan={7}>
+                <TableCell className="py-10 text-center text-ink-soft" colSpan={7}>
                   No transactions found matching your filters.
                 </TableCell>
               </TableRow>
@@ -165,8 +165,8 @@ export default function AdminTransactionsPage() {
                   <TableCell>{formatDate(transaction.createdAt)}</TableCell>
                   <TableCell>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-slate-900">{transaction.buyer.name}</span>
-                      <span className="text-xs text-slate-500">{transaction.buyer.email}</span>
+                      <span className="font-semibold text-ink">{transaction.buyer.name}</span>
+                      <span className="text-xs text-ink-soft">{transaction.buyer.email}</span>
                     </div>
                   </TableCell>
                   <TableCell className="font-semibold">
@@ -184,7 +184,7 @@ export default function AdminTransactionsPage() {
                   <TableCell>
                     <Button
                       asChild
-                      className="h-8 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                      className="h-8 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                       size="sm"
                       variant="outline"
                     >
@@ -201,19 +201,19 @@ export default function AdminTransactionsPage() {
       <div className="space-y-3 md:hidden">
         {!filteredTransactions.length ? (
           <Card>
-            <CardContent className="py-8 text-center text-sm text-slate-500">
+            <CardContent className="py-8 text-center text-sm text-ink-soft">
               No transactions found matching your filters.
             </CardContent>
           </Card>
         ) : (
           filteredTransactions.map((transaction) => (
-            <Card className="rounded-2xl border-slate-200" key={transaction.id}>
+            <Card className="rounded-2xl border-line" key={transaction.id}>
               <CardContent className="space-y-3 p-4">
                 <div className="flex items-start justify-between">
                   <div>
-                    <p className="text-xs text-slate-500">ID #{transaction.id.slice(0, 8)}</p>
-                    <p className="text-sm font-semibold text-slate-900">{transaction.buyer.name}</p>
-                    <p className="text-xs text-slate-500">{transaction.buyer.email}</p>
+                    <p className="text-xs text-ink-soft">ID #{transaction.id.slice(0, 8)}</p>
+                    <p className="text-sm font-semibold text-ink">{transaction.buyer.name}</p>
+                    <p className="text-xs text-ink-soft">{transaction.buyer.email}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <StatusBadge status={transaction.paymentStatus} />
@@ -225,21 +225,17 @@ export default function AdminTransactionsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>
-                    <p className="text-xs text-slate-500">Date</p>
-                    <p className="font-medium text-slate-800">
-                      {formatDate(transaction.createdAt)}
-                    </p>
+                    <p className="text-xs text-ink-soft">Date</p>
+                    <p className="font-medium text-ink">{formatDate(transaction.createdAt)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-500">Amount</p>
-                    <p className="font-semibold text-slate-900">
-                      ${transaction.totalAmount.toFixed(2)}
-                    </p>
+                    <p className="text-xs text-ink-soft">Amount</p>
+                    <p className="font-semibold text-ink">${transaction.totalAmount.toFixed(2)}</p>
                   </div>
                 </div>
                 <Button
                   asChild
-                  className="h-9 w-full rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  className="h-9 w-full rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                   size="sm"
                   variant="outline"
                 >

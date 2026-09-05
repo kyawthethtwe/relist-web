@@ -17,7 +17,7 @@ const statusClassMap: Record<string, string> = {
   in_transit: "bg-violet-100 text-violet-700",
   shipped: "bg-violet-100 text-violet-700",
   cancelled: "bg-rose-100 text-rose-700",
-  refunded: "bg-slate-200 text-slate-700",
+  refunded: "bg-line text-ink-soft",
   expired: "bg-orange-100 text-orange-700",
 };
 
@@ -28,7 +28,7 @@ export default function StatusBadge({ status, label, className }: StatusBadgePro
     <span
       className={cn(
         "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize",
-        statusClassMap[normalizedStatus] || "bg-slate-200 text-slate-700",
+        statusClassMap[normalizedStatus] || "bg-line text-ink-soft",
         className
       )}
     >

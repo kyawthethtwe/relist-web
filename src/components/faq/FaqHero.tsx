@@ -38,10 +38,10 @@ function Hero() {
     <section className="page-shell">
       <MainPadding>
         <div className="page-card overflow-hidden text-center">
-          <div className="bg-gradient-to-r from-sky-100/80 via-emerald-50 to-amber-50 px-5 py-10 md:px-8 md:py-12">
+          <div className="border-l-4 border-l-lime bg-white px-5 py-10 md:px-8 md:py-12">
             <p className="page-kicker mb-2">Help Center</p>
             <h1 className="page-title mb-3">Frequently Asked Questions</h1>
-            <p className="mx-auto mb-8 max-w-3xl text-base leading-relaxed text-slate-600 md:text-lg">
+            <p className="mx-auto mb-8 max-w-3xl text-base leading-relaxed text-ink-soft md:text-lg">
               Find answers to common questions about buying, selling, and using our platform.
             </p>
 
@@ -49,7 +49,7 @@ function Hero() {
               <Input
                 type="text"
                 placeholder="Search for questions..."
-                className="h-12 rounded-full border-slate-200 bg-white pl-10 pr-24 text-base shadow-sm"
+                className="h-12 rounded-full border-line bg-white pl-10 pr-24 text-base shadow-sm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search FAQs"

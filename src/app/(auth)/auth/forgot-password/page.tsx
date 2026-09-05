@@ -52,16 +52,16 @@ export default function ForgotPasswordPage() {
       {isSubmitted ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
           <CheckCircle className="mx-auto mb-5 h-16 w-16 text-emerald-600" />
-          <h3 className="mb-3 text-lg font-semibold text-slate-900 md:text-xl">Check your email</h3>
-          <p className="mb-6 text-base leading-relaxed text-slate-600">
+          <h3 className="mb-3 text-lg font-semibold text-ink md:text-xl">Check your email</h3>
+          <p className="mb-6 text-base leading-relaxed text-ink-soft">
             We&apos;ve sent a password reset link to{" "}
-            <span className="font-semibold text-slate-800">{submittedEmail}</span>
+            <span className="font-semibold text-ink">{submittedEmail}</span>
           </p>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-ink-soft">
             Didn&apos;t receive the email? Check your spam folder or{" "}
             <button
               type="button"
-              className="font-semibold text-primary hover:underline"
+              className="font-semibold text-ink hover:underline"
               onClick={() => {
                 setIsSubmitted(false);
                 form.reset();

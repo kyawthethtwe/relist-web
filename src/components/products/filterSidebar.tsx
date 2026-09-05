@@ -1,30 +1,28 @@
 "use client";
 
-import { ProductSearchState } from "@/lib/product-search-state";
-import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Slider } from "@/components/ui/slider";
+import { PRODUCT_CONDITIONS, ProductSearchState } from "@/lib/product-search-state";
+import { cn } from "@/lib/utils";
 import { useGetCategories } from "@/services/queries/categoryQueries";
-import { SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import type { ProductCondition } from "@/types/IProduct";
+import { Check, SlidersHorizontal, X } from "lucide-react";
+import { useState } from "react";
 
 const DEFAULT_MIN_PRICE = 0;
 const DEFAULT_MAX_PRICE = 1000;
 
+export interface AppliedFilters {
+  category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  condition?: ProductCondition;
+}
+
 interface FilterSidebarProps {
   state: ProductSearchState;
-  onApplyFilters: (filters: { category?: string; minPrice?: number; maxPrice?: number }) => void;
-  onClearFilters: () => void;
-  onClearAll: () => void;
+  onApplyFilters: (filters: Partial<AppliedFilters>) => void;
   isOpen?: boolean;
   onClose?: () => void;
   className?: string;
-}
-
-interface FormValues {
-  priceRange: number[];
-  categories: string[];
 }
 
 const toSlug = (value: string) =>
@@ -34,204 +32,208 @@ const toSlug = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+const MonoLabel = ({ children }: { children: React.ReactNode }) => (
+  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-faint">{children}</div>
+);
+
 const FilterSidebar: React.FC<FilterSidebarProps> = ({
   state,
   onApplyFilters,
-  onClearFilters,
-  onClearAll,
-  isOpen = true,
+  isOpen = false,
   onClose,
-  className = "",
+  className,
 }) => {
-  const [priceRange, setPriceRange] = useState([
+  const { data: categories } = useGetCategories();
+
+  // `draft` holds the range only while the user is dragging; otherwise the
+  // slider reads straight off the URL state, so no effect has to sync them.
+  const [draft, setDraft] = useState<[number, number] | null>(null);
+  const committed: [number, number] = [
     state.minPrice ?? DEFAULT_MIN_PRICE,
     state.maxPrice ?? DEFAULT_MAX_PRICE,
-  ]);
-  const [isMobile, setIsMobile] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  ];
+  const [minValue, maxValue] = draft ?? committed;
 
-  const { data: categories, isLoading } = useGetCategories();
+  const activeCount =
+    (state.category ? 1 : 0) +
+    (state.minPrice !== undefined || state.maxPrice !== undefined ? 1 : 0) +
+    (state.condition ? 1 : 0);
 
-  useEffect(() => {
-    setMounted(true);
-    const handleResize = () => setIsMobile(window.innerWidth < 1024);
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const { control, handleSubmit, setValue } = useForm<FormValues>({
-    defaultValues: {
-      priceRange: [state.minPrice ?? DEFAULT_MIN_PRICE, state.maxPrice ?? DEFAULT_MAX_PRICE],
-      categories: state.category ? [state.category] : [],
-    },
-  });
-
-  useEffect(() => {
-    const nextRange = [state.minPrice ?? DEFAULT_MIN_PRICE, state.maxPrice ?? DEFAULT_MAX_PRICE];
-    setPriceRange(nextRange);
-    setValue("priceRange", nextRange);
-    setValue("categories", state.category ? [state.category] : []);
-  }, [setValue, state.category, state.maxPrice, state.minPrice]);
-
-  const onSubmit = (data: FormValues) => {
-    const [minPrice, maxPrice] = data.priceRange;
-
+  const commitPrice = ([min, max]: [number, number]) => {
+    setDraft(null);
     onApplyFilters({
-      category: data.categories[0],
-      minPrice: minPrice === DEFAULT_MIN_PRICE ? undefined : minPrice,
-      maxPrice: maxPrice === DEFAULT_MAX_PRICE ? undefined : maxPrice,
+      minPrice: min === DEFAULT_MIN_PRICE ? undefined : min,
+      maxPrice: max === DEFAULT_MAX_PRICE ? undefined : max,
     });
-
-    onClose?.();
   };
 
-  const baseClasses =
-    "z-40 h-fit rounded-3xl border border-amber-100 bg-gradient-to-b from-amber-50/80 to-white p-6 shadow-lg shadow-amber-100/60";
-  const desktopClasses = "hidden lg:block sticky top-24 lg:w-72 xl:w-80";
-  const mobileClasses =
-    "lg:hidden fixed inset-x-0 top-20 w-full transform transition-transform duration-300 ease-in-out";
-  const mobileOpenClasses = "translate-x-0";
-  const mobileClosedClasses = "-translate-x-full";
-
-  const sidebarClasses = `${baseClasses} ${
-    !isMobile
-      ? desktopClasses
-      : `${mobileClasses} ${isOpen ? mobileOpenClasses : mobileClosedClasses}`
-  } ${className}`;
-
-  if (isLoading || !mounted) {
-    return (
-      <aside className={`${baseClasses} ${desktopClasses} ${className}`}>
-        <div className="animate-pulse">
-          <div className="mb-4 h-6 rounded bg-amber-100" />
-          <div className="mb-4 h-28 rounded bg-amber-100" />
-          <div className="h-40 rounded bg-amber-100" />
-        </div>
-      </aside>
-    );
-  }
-
-  if (isMobile && !isOpen) {
-    return null;
-  }
+  const pct = (v: number) =>
+    ((v - DEFAULT_MIN_PRICE) / (DEFAULT_MAX_PRICE - DEFAULT_MIN_PRICE)) * 100;
 
   return (
     <>
-      {isOpen && isMobile && (
-        <div className="fixed inset-0 z-30 bg-slate-900/40" onClick={onClose} />
+      {isOpen && (
+        <div className="fixed inset-0 z-30 bg-ink/40 lg:hidden" onClick={onClose} aria-hidden />
       )}
-
-      <aside className={sidebarClasses}>
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="rounded-full bg-white p-2 shadow-sm">
-              <SlidersHorizontal size={16} />
-            </div>
-            <h2 className="text-xl font-bold text-slate-900">Filters</h2>
+      <aside
+        className={cn(
+          "overflow-hidden rounded-[16px] border border-line bg-white",
+          "fixed inset-y-0 left-0 z-40 w-[292px] max-w-[85vw] overflow-y-auto rounded-none transition-transform lg:sticky lg:top-[148px] lg:z-auto lg:w-auto lg:translate-x-0 lg:rounded-[16px]",
+          isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+          className
+        )}
+      >
+        <div className="flex items-center justify-between border-b border-line-soft px-5 py-[18px]">
+          <div className="flex items-center gap-[9px]">
+            <SlidersHorizontal className="h-4 w-4 text-ink" strokeWidth={2} />
+            <span className="text-[15.5px] font-extrabold tracking-[-0.02em]">Filters</span>
           </div>
-          {isMobile && (
-            <Button className="lg:hidden" onClick={onClose} size="sm" variant="ghost">
-              <X size={18} />
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {activeCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-lime px-1.5 font-mono text-[10.5px] text-ink">
+                {activeCount}
+              </span>
+            )}
+            <button
+              onClick={onClose}
+              aria-label="Close filters"
+              className="text-ink-faint transition-colors hover:text-ink lg:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="mb-8 rounded-2xl border border-amber-100 bg-white p-4">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-600">
-              Price Range
-            </h3>
-            <Controller
-              control={control}
-              name="priceRange"
-              render={({ field }) => (
-                <Slider
-                  max={DEFAULT_MAX_PRICE}
-                  min={DEFAULT_MIN_PRICE}
-                  onValueChange={(value) => {
-                    field.onChange(value);
-                    setPriceRange(value);
-                  }}
-                  step={10}
-                  value={field.value}
-                />
+        {/* Price */}
+        <div className="flex flex-col gap-3.5 border-b border-line-soft p-5">
+          <MonoLabel>Price</MonoLabel>
+          <div className="flex items-center gap-2">
+            <label className="flex h-9 flex-1 items-center gap-1 rounded-[9px] border border-line px-2.5 focus-within:border-ink">
+              <span className="text-[13px] text-ink-faint">$</span>
+              <input
+                type="number"
+                min={DEFAULT_MIN_PRICE}
+                value={minValue}
+                aria-label="Minimum price"
+                onChange={(e) => setDraft([Number(e.target.value || 0), maxValue])}
+                onBlur={() => commitPrice([minValue, maxValue])}
+                onKeyDown={(e) => e.key === "Enter" && commitPrice([minValue, maxValue])}
+                className="w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              />
+            </label>
+            <span className="h-px w-2 flex-none bg-line-hover" />
+            <label
+              className={cn(
+                "flex h-9 flex-1 items-center gap-1 rounded-[9px] px-2.5 focus-within:border-ink",
+                state.maxPrice !== undefined ? "border-[1.5px] border-ink" : "border border-line"
               )}
+            >
+              <span className="text-[13px] text-ink-faint">$</span>
+              <input
+                type="number"
+                min={DEFAULT_MIN_PRICE}
+                value={maxValue}
+                aria-label="Maximum price"
+                onChange={(e) => setDraft([minValue, Number(e.target.value || 0)])}
+                onBlur={() => commitPrice([minValue, maxValue])}
+                onKeyDown={(e) => e.key === "Enter" && commitPrice([minValue, maxValue])}
+                className="w-full min-w-0 bg-transparent text-sm font-semibold text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              />
+            </label>
+          </div>
+
+          {/* Two natively-styled range inputs stacked into one dual slider. */}
+          <div className="relative flex h-4 items-center">
+            <div className="absolute inset-x-0 h-1 rounded-full bg-line-track" />
+            <div
+              className="absolute h-1 rounded-full bg-lime"
+              style={{ left: `${pct(minValue)}%`, right: `${100 - pct(maxValue)}%` }}
             />
-            <div className="mt-3 flex items-center justify-between text-sm font-semibold text-slate-700">
-              <span>${priceRange[0]}</span>
-              <span>${priceRange[1]}</span>
-            </div>
-          </div>
-
-          <div className="mb-8 rounded-2xl border border-amber-100 bg-white p-4">
-            <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-600">
-              Category
-            </h3>
-            <div className="space-y-2">
-              {categories?.map((category) => {
-                const slug = category.slug || toSlug(category.name);
-                return (
-                  <div className="flex items-center" key={category.id}>
-                    <Controller
-                      control={control}
-                      name="categories"
-                      render={({ field }) => (
-                        <Checkbox
-                          checked={field.value.includes(slug)}
-                          id={slug}
-                          onCheckedChange={(checked) => {
-                            const nextValue = checked
-                              ? [slug]
-                              : field.value.filter((value) => value !== slug);
-                            field.onChange(nextValue);
-                          }}
-                        />
-                      )}
-                    />
-                    <label className="ml-2 text-sm font-medium text-slate-700" htmlFor={slug}>
-                      {category.name}
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <Button className="h-11 w-full rounded-xl font-semibold" type="submit">
-              Apply Filters
-            </Button>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                onClick={() => {
-                  setValue("categories", []);
-                  setValue("priceRange", [DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
-                  setPriceRange([DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
-                  onClearFilters();
-                  onClose?.();
+            {(["min", "max"] as const).map((which) => (
+              <input
+                key={which}
+                type="range"
+                min={DEFAULT_MIN_PRICE}
+                max={DEFAULT_MAX_PRICE}
+                step={10}
+                aria-label={which === "min" ? "Minimum price" : "Maximum price"}
+                value={which === "min" ? minValue : maxValue}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  setDraft(
+                    which === "min"
+                      ? [Math.min(v, maxValue), maxValue]
+                      : [minValue, Math.max(v, minValue)]
+                  );
                 }}
-                type="button"
-                variant="outline"
-              >
-                Clear Filters
-              </Button>
-              <Button
-                onClick={() => {
-                  setValue("categories", []);
-                  setValue("priceRange", [DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
-                  setPriceRange([DEFAULT_MIN_PRICE, DEFAULT_MAX_PRICE]);
-                  onClearAll();
-                  onClose?.();
-                }}
-                type="button"
-                variant="ghost"
-              >
-                Clear All
-              </Button>
-            </div>
+                onMouseUp={() => commitPrice([minValue, maxValue])}
+                onTouchEnd={() => commitPrice([minValue, maxValue])}
+                onKeyUp={() => commitPrice([minValue, maxValue])}
+                className="pointer-events-none absolute inset-x-0 h-4 w-full appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[2.5px] [&::-moz-range-thumb]:border-ink [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[2.5px] [&::-webkit-slider-thumb]:border-ink [&::-webkit-slider-thumb]:bg-white"
+              />
+            ))}
           </div>
-        </form>
+        </div>
+
+        {/* Category */}
+        <div className="flex flex-col gap-[13px] border-b border-line-soft p-5">
+          <MonoLabel>Category</MonoLabel>
+          {(categories ?? []).map((category) => {
+            const slug = category.slug || toSlug(category.name);
+            const checked = state.category === slug;
+            return (
+              <label key={category.id} className="flex cursor-pointer items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={checked}
+                  onChange={() => onApplyFilters({ category: checked ? undefined : slug })}
+                />
+                <span
+                  className={cn(
+                    "flex h-[17px] w-[17px] flex-none items-center justify-center rounded-[5px]",
+                    checked ? "bg-ink" : "border-[1.5px] border-line-control"
+                  )}
+                >
+                  {checked && <Check className="h-[11px] w-[11px] text-lime" strokeWidth={3.4} />}
+                </span>
+                <span
+                  className={cn(
+                    "flex-1 text-sm",
+                    checked ? "font-semibold text-ink" : "text-ink-soft"
+                  )}
+                >
+                  {category.name}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+
+        {/* Condition */}
+        <div className="flex flex-col gap-3 p-5">
+          <MonoLabel>Condition</MonoLabel>
+          <div className="flex flex-wrap gap-[7px]">
+            {PRODUCT_CONDITIONS.map((c) => {
+              const active = state.condition === c.value;
+              return (
+                <button
+                  key={c.value}
+                  type="button"
+                  onClick={() => onApplyFilters({ condition: active ? undefined : c.value })}
+                  className={cn(
+                    "rounded-full px-3 py-[7px] text-[13px] transition-colors",
+                    active
+                      ? "bg-ink font-semibold text-paper"
+                      : "border border-line font-medium text-ink-soft hover:border-ink"
+                  )}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </aside>
     </>
   );

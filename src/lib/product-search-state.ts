@@ -1,4 +1,5 @@
 import { ProductQuery } from "@/services/api/product";
+import { ProductCondition } from "@/types/IProduct";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 
 export const PRODUCT_SORT_OPTIONS = [
@@ -11,11 +12,45 @@ export const PRODUCT_SORT_OPTIONS = [
 
 export type ProductSortOption = (typeof PRODUCT_SORT_OPTIONS)[number];
 
+// Mirrors the backend ProductCondition enum; the labels are what the UI shows.
+export const PRODUCT_CONDITIONS: Array<{ value: ProductCondition; label: string }> = [
+  { value: ProductCondition.NEW, label: "New" },
+  { value: ProductCondition.LIKE_NEW, label: "Like new" },
+  { value: ProductCondition.GOOD, label: "Good" },
+  { value: ProductCondition.FAIR, label: "Fair" },
+  { value: ProductCondition.POOR, label: "For parts" },
+];
+
+export const conditionLabel = (value?: ProductCondition | null) =>
+  PRODUCT_CONDITIONS.find((c) => c.value === value)?.label;
+
+/**
+ * Dot colour beside a condition label. The design specifies two values —
+ * lime for the top tier and ochre for the middle — so the five-value enum is
+ * banded onto those, with the bottom tier falling back to plain grey.
+ */
+export const conditionDotClass = (value?: ProductCondition | null) => {
+  switch (value) {
+    case ProductCondition.NEW:
+    case ProductCondition.LIKE_NEW:
+      return "bg-lime-dark";
+    case ProductCondition.GOOD:
+    case ProductCondition.FAIR:
+      return "bg-ochre";
+    default:
+      return "bg-ink-faint";
+  }
+};
+
+const isCondition = (value: string | null): value is ProductCondition =>
+  !!value && PRODUCT_CONDITIONS.some((c) => c.value === value);
+
 export interface ProductSearchState {
   q?: string;
   category?: string;
   minPrice?: number;
   maxPrice?: number;
+  condition?: ProductCondition;
   sort: ProductSortOption;
   page: number;
 }
@@ -82,6 +117,9 @@ export const parseProductSearchState = (
     category: searchParams.get("category") || searchParams.get("categorySlug") || undefined,
     minPrice: parseNonNegativeNumber(searchParams.get("minPrice")),
     maxPrice: parseNonNegativeNumber(searchParams.get("maxPrice")),
+    condition: isCondition(searchParams.get("condition"))
+      ? (searchParams.get("condition") as ProductCondition)
+      : undefined,
     sort,
     page: parsePositiveInt(searchParams.get("page")) || FALLBACK_PAGE,
   });
@@ -107,6 +145,10 @@ export const serializeProductSearchState = (state: ProductSearchState): URLSearc
     params.set("maxPrice", normalized.maxPrice.toString());
   }
 
+  if (normalized.condition) {
+    params.set("condition", normalized.condition);
+  }
+
   if (normalized.sort !== getDefaultSort(normalized.q)) {
     params.set("sort", normalized.sort);
   }
@@ -128,6 +170,7 @@ export const toProductsApiQuery = (state: ProductSearchState, limit: number): Pr
     categorySlug: normalized.category,
     minPrice: normalized.minPrice,
     maxPrice: normalized.maxPrice,
+    condition: normalized.condition,
   };
 
   if (normalized.sort === "relevance") {

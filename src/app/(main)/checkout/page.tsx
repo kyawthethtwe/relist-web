@@ -1,62 +1,55 @@
 "use client";
 
+import CheckoutSteps from "@/components/cart/CheckoutSteps";
+import OrderSummaryRail from "@/components/cart/OrderSummaryRail";
+import { money, summarise } from "@/components/cart/cart-groups";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
-import MainPadding from "@/components/theme/MainPadding";
-import PageIntro from "@/components/theme/PageIntro";
-import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { checkoutFormSchema, type CheckoutFormData } from "@/lib/schema";
+import { cn } from "@/lib/utils";
 import { useCreatePaymentIntent, useCreateTransaction } from "@/services/queries/paymentQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
-import { AlertCircle, Check, Loader2 } from "lucide-react";
-import Image from "next/image";
+import { AlertCircle, Clock, Lock } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
 
-type CheckoutStep = "shipping" | "payment";
+const DETAILS_FORM = "checkout-details";
+const PAYMENT_FORM = "checkout-payment";
+
+const CARD = "overflow-hidden rounded-[16px] border border-line bg-white";
+const CARD_HEAD =
+  "flex items-center gap-[11px] border-b border-line-soft px-[22px] py-[18px] text-[16.5px] font-extrabold tracking-[-0.02em]";
+const STEP_DOT =
+  "flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full bg-ink font-mono text-[10.5px] text-lime";
+const FIELD_LABEL = "font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint";
+const FIELD =
+  "h-[46px] w-full rounded-[10px] border border-line px-[15px] text-[15px] outline-none transition-colors placeholder:text-[hsl(var(--relist-ink-faint))] focus:border-ink";
+const ERROR = "text-[12.5px] font-semibold text-danger";
 
 export default function Checkout() {
-  return <CheckoutPage />;
-}
-
-function CheckoutPage() {
-  const [step, setStep] = useState<CheckoutStep>("shipping");
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [transactionId, setTransactionId] = useState<string | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
 
-  const {
-    items: cartItems,
-    instantBuyItem,
-    getTotal: getCartTotal,
-    clearCart,
-    setInstantBuyItem,
-  } = useCartStore();
-  const router = useRouter();
+  const { items: cartItems, instantBuyItem, clearCart, setInstantBuyItem } = useCartStore();
 
   const items = instantBuyItem ? [instantBuyItem] : cartItems;
-  const getTotal = () =>
-    instantBuyItem ? instantBuyItem.price * instantBuyItem.quantity : getCartTotal();
+  const { subtotal, sellerCount } = summarise(items);
 
   const createTransactionMutation = useCreateTransaction();
   const createPaymentIntentMutation = useCreatePaymentIntent();
 
   const form = useForm<CheckoutFormData>({
     defaultValues: {
+      fulfilment: "ship",
       email: "",
       firstName: "",
       lastName: "",
@@ -70,20 +63,36 @@ function CheckoutPage() {
     resolver: zodResolver(checkoutFormSchema),
   });
 
-  const onSubmitShipping = async (data: CheckoutFormData) => {
+  const { register, handleSubmit, setValue, formState } = form;
+  // Not `form.watch()`: the React Compiler cannot memoize it, which would
+  // de-optimise this whole page. Local state drives the render; setValue keeps
+  // the schema's superRefine in sync.
+  const [fulfilment, setFulfilment] = useState<"ship" | "pickup">("ship");
+  const isShipping = fulfilment === "ship";
+  const errors = formState.errors;
+
+  const chooseFulfilment = (next: "ship" | "pickup") => {
+    setFulfilment(next);
+    setValue("fulfilment", next, { shouldValidate: formState.isSubmitted });
+  };
+
+  const onSubmitDetails = async (data: CheckoutFormData) => {
     try {
       setError(null);
 
+      const address = isShipping
+        ? `${data.address}, ${data.city}, ${data.state} ${data.zipCode}, ${data.country}`
+        : "Collect from a Relist pickup point";
+
       const transaction = await createTransactionMutation.mutateAsync({
-        items: items.map((item) => ({
-          productId: item.id,
-          quantity: item.quantity,
-        })),
+        items: items.map((item) => ({ productId: item.id, quantity: item.quantity })),
         shippingInfo: {
           recipientName: `${data.firstName} ${data.lastName}`,
           phone: data.phone,
-          address: `${data.address}, ${data.city}, ${data.state} ${data.zipCode}, ${data.country}`,
-          notes: data.email,
+          address,
+          // The backend has no fulfilment field, so the choice rides along in
+          // the free-text note beside the contact email.
+          notes: isShipping ? data.email : `${data.email} · Pickup`,
         },
       });
 
@@ -93,7 +102,6 @@ function CheckoutPage() {
 
       setTransactionId(transaction.id);
       setClientSecret(paymentData.clientSecret);
-      setStep("payment");
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to process order";
       setError(errorMessage);
@@ -102,318 +110,265 @@ function CheckoutPage() {
   };
 
   const handlePaymentSuccess = () => {
-    if (instantBuyItem) {
-      setInstantBuyItem(null);
-    } else {
-      clearCart();
-    }
+    if (instantBuyItem) setInstantBuyItem(null);
+    else clearCart();
     router.push(`/order-confirmation/${transactionId}`);
   };
 
-  const handlePaymentError = (errorMsg: string) => {
-    setError(errorMsg);
-  };
-
-  const isProcessing = createTransactionMutation.isPending || createPaymentIntentMutation.isPending;
+  const creating = createTransactionMutation.isPending || createPaymentIntentMutation.isPending;
+  const readyToPay = Boolean(clientSecret && transactionId);
 
   if (items.length === 0) {
     return (
-      <MainPadding className="pb-16">
-        <PageIntro
-          description="Add products to your cart before starting checkout."
-          kicker="Checkout"
-          title="No items to checkout"
-        />
-        <section className="page-card p-8 text-center">
-          <p className="text-sm leading-relaxed text-slate-600 md:text-base">
-            Your checkout session is empty. Browse products and add at least one item to continue.
-          </p>
-          <Button className="mt-6 h-11 rounded-xl px-6" onClick={() => router.push("/products")}>
-            Continue shopping
-          </Button>
-        </section>
-      </MainPadding>
+      <div className="bg-paper">
+        <div className="shell-wide pb-[90px]">
+          <CheckoutSteps current="checkout" />
+          <div className="mt-[26px] rounded-[16px] border border-line bg-white p-12 text-center">
+            <h1 className="m-0 text-[26px] font-black tracking-[-0.035em]">Nothing to check out</h1>
+            <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
+              Your basket is empty, so there is nothing to pay for yet.
+            </p>
+            <Link
+              className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"
+              href="/products"
+            >
+              Browse listings
+            </Link>
+          </div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <MainPadding className="pb-16">
-      <PageIntro
-        description="Complete your shipping details and secure payment."
-        kicker="Checkout"
-        title="Secure checkout"
-      />
+    <div className="bg-paper">
+      <div className="shell-wide">
+        <CheckoutSteps current="checkout" />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_0.85fr]">
-        <section className="page-card p-5 md:p-7">
-          <div className="mb-6 flex items-center gap-3 md:mb-7">
-            <div
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                step === "shipping" ? "bg-primary text-white" : "bg-emerald-600 text-white"
-              }`}
-            >
-              {step === "payment" ? <Check className="h-4 w-4" /> : "1"}
-            </div>
-            <p
-              className={`text-sm font-semibold md:text-base ${
-                step === "shipping" ? "text-slate-900" : "text-emerald-700"
-              }`}
-            >
-              Shipping details
-            </p>
-            <div className="h-px flex-1 bg-slate-200" />
-            <div
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
-                step === "payment" ? "bg-primary text-white" : "bg-slate-200 text-slate-500"
-              }`}
-            >
-              2
-            </div>
-            <p
-              className={`text-sm font-semibold md:text-base ${
-                step === "payment" ? "text-slate-900" : "text-slate-500"
-              }`}
-            >
-              Payment
-            </p>
-          </div>
+        <div className="grid items-start gap-8 pb-[90px] pt-[26px] lg:grid-cols-[minmax(0,1fr)_392px]">
+          <div className="flex flex-col gap-[22px]">
+            <h1 className="m-0 text-[28px] font-black leading-none tracking-[-0.045em] md:text-[36px]">
+              Checkout
+            </h1>
 
-          {error && (
-            <div className="mb-6 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800">
-              <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0" />
-              <div>
-                <p className="font-semibold">Error</p>
-                <p className="text-sm">{error}</p>
+            {error && (
+              <div className="flex items-start gap-2.5 rounded-[13px] border border-danger-line bg-white px-4 py-3.5">
+                <AlertCircle
+                  className="mt-0.5 h-[17px] w-[17px] flex-none text-danger"
+                  strokeWidth={2.1}
+                />
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[14px] font-bold text-danger">
+                    Could not start the order
+                  </span>
+                  <span className="text-[13.5px] text-ink-muted">{error}</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          {step === "shipping" && (
-            <Form {...form}>
-              <form className="space-y-5" onSubmit={form.handleSubmit(onSubmitShipping)}>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
-                          First name
-                        </FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
-                          Last name
-                        </FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+            <form
+              className="flex flex-col gap-[22px]"
+              id={DETAILS_FORM}
+              onSubmit={(event) => void handleSubmit(onSubmitDetails)(event)}
+            >
+              <section className={CARD}>
+                <h2 className={CARD_HEAD}>
+                  <span className={STEP_DOT}>1</span>
+                  How do you want it?
+                </h2>
+                <div className="flex flex-col gap-3 px-[22px] py-5">
+                  {[
+                    {
+                      value: "ship" as const,
+                      title: "Ship to me",
+                      note: "Tracked courier, arranged with the seller",
+                      price: "Set at handover",
+                      priceTone: "text-ink",
+                    },
+                    {
+                      value: "pickup" as const,
+                      title: "Collect from a pickup point",
+                      note: "Meet at a staffed collection point near the seller",
+                      price: "Free",
+                      priceTone: "text-lime-dark",
+                    },
+                  ].map((option) => {
+                    const active = fulfilment === option.value;
+                    return (
+                      <button
+                        aria-pressed={active}
+                        className={cn(
+                          "flex items-center gap-3.5 rounded-[13px] border-[1.5px] px-5 py-[18px] text-left transition-colors",
+                          active ? "border-ink bg-rowwash" : "border-line hover:border-line-hover"
+                        )}
+                        key={option.value}
+                        onClick={() => chooseFulfilment(option.value)}
+                        type="button"
+                      >
+                        <span
+                          className={cn(
+                            "flex h-5 w-5 flex-none items-center justify-center rounded-full border-2",
+                            active ? "border-ink" : "border-line-control"
+                          )}
+                        >
+                          {active && <span className="h-[9px] w-[9px] rounded-full bg-lime" />}
+                        </span>
+                        <span className="flex flex-1 flex-col gap-0.5">
+                          <span className="text-[15.5px] font-bold tracking-[-0.015em]">
+                            {option.title}
+                          </span>
+                          <span className="text-[13px] text-ink-meta">{option.note}</span>
+                        </span>
+                        <span className={cn("text-[15px] font-extrabold", option.priceTone)}>
+                          {option.price}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
+                    <Clock
+                      className="h-[15px] w-[15px] flex-none text-lime-dark"
+                      strokeWidth={2.1}
+                    />
+                    <span className="text-[13px] text-ink-soft">
+                      {isShipping
+                        ? sellerCount > 1
+                          ? `${sellerCount} sellers means ${sellerCount} parcels — they may arrive on different days.`
+                          : "Delivery is arranged directly with the seller once payment is held."
+                        : "Bring photo ID. The seller confirms a collection point after payment is held."}
+                    </span>
+                  </div>
                 </div>
+              </section>
 
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">Email</FormLabel>
-                      <FormControl>
-                        <Input
-                          className="h-11 rounded-xl border-slate-300"
-                          type="email"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              {/*
+               * The design drops this whole card for pickup, but the backend's
+               * shippingInstructions still needs a name and phone for the
+               * handover — and hiding required fields left the form failing
+               * validation with nowhere to show the errors. So the card always
+               * renders the contact block; only the postal address is
+               * conditional.
+               */}
+              <section className={CARD}>
+                <h2 className={CARD_HEAD}>
+                  <span className={STEP_DOT}>2</span>
+                  {isShipping ? "Delivery address" : "Who's collecting?"}
+                </h2>
+                <div className="flex flex-col gap-4 px-[22px] py-5">
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                      <span className={FIELD_LABEL}>First name</span>
+                      <input className={FIELD} placeholder="Jame" {...register("firstName")} />
+                      {errors.firstName && (
+                        <span className={ERROR}>{errors.firstName.message}</span>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <span className={FIELD_LABEL}>Last name</span>
+                      <input className={FIELD} placeholder="Mercer" {...register("lastName")} />
+                      {errors.lastName && <span className={ERROR}>{errors.lastName.message}</span>}
+                    </div>
+                  </div>
 
-                <FormField
-                  control={form.control}
-                  name="phone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">Phone</FormLabel>
-                      <FormControl>
-                        <Input className="h-11 rounded-xl border-slate-300" type="tel" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <div className="grid gap-3.5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                      <span className={FIELD_LABEL}>Email</span>
+                      <input
+                        className={FIELD}
+                        placeholder="you@example.com"
+                        type="email"
+                        {...register("email")}
+                      />
+                      {errors.email && <span className={ERROR}>{errors.email.message}</span>}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <span className={FIELD_LABEL}>Phone</span>
+                      <input className={FIELD} placeholder="+66812345678" {...register("phone")} />
+                      {errors.phone && <span className={ERROR}>{errors.phone.message}</span>}
+                    </div>
+                  </div>
 
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium text-slate-700">
-                        Street address
-                      </FormLabel>
-                      <FormControl>
-                        <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">City</FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">State</FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  <FormField
-                    control={form.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
-                          ZIP code
-                        </FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="country"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-slate-700">
-                          Country
-                        </FormLabel>
-                        <FormControl>
-                          <Input className="h-11 rounded-xl border-slate-300" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <Button
-                  className="mt-2 h-11 w-full rounded-xl"
-                  disabled={isProcessing}
-                  type="submit"
-                >
-                  {isProcessing ? (
+                  {isShipping && (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creating order...
+                      <div className="flex flex-col gap-2">
+                        <span className={FIELD_LABEL}>Street address</span>
+                        <input
+                          className={FIELD}
+                          placeholder="128 Sathorn Soi 12"
+                          {...register("address")}
+                        />
+                        {errors.address && <span className={ERROR}>{errors.address.message}</span>}
+                      </div>
+
+                      <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                        {(
+                          [
+                            ["city", "City", "Bangkok"],
+                            ["state", "State", "Sathorn"],
+                            ["zipCode", "Postcode", "10120"],
+                            ["country", "Country", "Thailand"],
+                          ] as const
+                        ).map(([name, label, placeholder]) => (
+                          <div className="flex flex-col gap-2" key={name}>
+                            <span className={FIELD_LABEL}>{label}</span>
+                            <input
+                              className={FIELD}
+                              placeholder={placeholder}
+                              {...register(name)}
+                            />
+                            {errors[name] && <span className={ERROR}>{errors[name]?.message}</span>}
+                          </div>
+                        ))}
+                      </div>
                     </>
-                  ) : (
-                    "Continue to payment"
                   )}
-                </Button>
-              </form>
-            </Form>
-          )}
-
-          {step === "payment" && clientSecret && (
-            <div>
-              <Button
-                className="mb-5 h-10 rounded-xl border-slate-300 bg-white px-4 text-slate-700 hover:bg-slate-100"
-                onClick={() => setStep("shipping")}
-                variant="outline"
-              >
-                Back to shipping
-              </Button>
-              <Elements options={{ clientSecret }} stripe={stripePromise}>
-                <CheckoutForm
-                  onError={handlePaymentError}
-                  onSuccess={handlePaymentSuccess}
-                  transactionId={transactionId!}
-                />
-              </Elements>
-            </div>
-          )}
-        </section>
-
-        <aside className="page-card h-fit p-5 md:p-6 lg:sticky lg:top-6">
-          <p className="page-kicker mb-2">Order Summary</p>
-          <h2 className="text-xl font-black tracking-tight text-slate-900">Review Items</h2>
-          <div className="mt-5 space-y-4">
-            {items.map((item) => (
-              <article className="flex gap-3" key={item.id}>
-                <Image
-                  alt={item.title}
-                  className="h-16 w-16 rounded-xl object-cover"
-                  height={64}
-                  src={item.image || "/placeholder.jpg"}
-                  width={64}
-                />
-                <div className="min-w-0 flex-1">
-                  <h3 className="line-clamp-2 text-sm font-semibold text-slate-900">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-slate-500">Qty {item.quantity}</p>
                 </div>
-                <p className="text-sm font-semibold text-slate-900">
-                  ${(item.price * item.quantity).toFixed(2)}
-                </p>
-              </article>
-            ))}
+              </section>
+
+              <section className={CARD}>
+                <h2 className={CARD_HEAD}>
+                  {/* Card 2 now always renders, so payment is always step 3. */}
+                  <span className={STEP_DOT}>3</span>
+                  Payment
+                  <span className="ml-auto flex items-center gap-1.5">
+                    <Lock className="h-3.5 w-3.5 text-lime-dark" strokeWidth={2.1} />
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
+                      Held in escrow
+                    </span>
+                  </span>
+                </h2>
+                <div className="px-[22px] py-5">
+                  {readyToPay && clientSecret ? (
+                    <Elements options={{ clientSecret }} stripe={stripePromise}>
+                      <CheckoutForm
+                        formId={PAYMENT_FORM}
+                        onError={setError}
+                        onPendingChange={setPaying}
+                        onSuccess={handlePaymentSuccess}
+                        transactionId={transactionId!}
+                      />
+                    </Elements>
+                  ) : (
+                    <p className="m-0 text-[13.5px] leading-[1.5] text-ink-muted">
+                      Payment opens once your order is created — the item is reserved at that point,
+                      and the money is held until you confirm the handover.
+                    </p>
+                  )}
+                </div>
+              </section>
+            </form>
           </div>
 
-          <div className="mt-6 space-y-3 border-t border-slate-200 pt-4 text-sm text-slate-700">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span>${getTotal().toFixed(2)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Shipping</span>
-              <span>Calculated at payment</span>
-            </div>
-            <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-900">
-              <span>Total</span>
-              <span>${getTotal().toFixed(2)}</span>
-            </div>
-          </div>
-        </aside>
+          <OrderSummaryRail
+            fulfilment={fulfilment}
+            items={items}
+            primaryFormId={readyToPay ? PAYMENT_FORM : DETAILS_FORM}
+            primaryLabel={readyToPay ? `Pay ${money(subtotal)}` : "Continue to payment"}
+            primaryPending={creating || paying}
+          />
+        </div>
       </div>
-    </MainPadding>
+    </div>
   );
 }

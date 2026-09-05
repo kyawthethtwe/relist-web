@@ -13,11 +13,13 @@ const PageIntro = ({ kicker, title, description, actions, className }: PageIntro
   return (
     <section className={cn("page-shell", className)}>
       <div className="page-card overflow-hidden">
-        <div className="bg-gradient-to-r from-amber-100/70 via-orange-50 to-teal-50 px-5 py-7 md:px-8 md:py-8">
-          {kicker && <p className="page-kicker mb-2">{kicker}</p>}
+        {/* A lime rule instead of a gradient wash — the brand has no gradients. */}
+        <div className="h-1.5 bg-lime" />
+        <div className="px-5 py-8 md:px-8 md:py-10">
+          {kicker && <p className="page-kicker mb-3">{kicker}</p>}
           <h1 className="page-title">{title}</h1>
           {description && <p className="page-subtitle max-w-3xl">{description}</p>}
-          {actions && <div className="mt-5">{actions}</div>}
+          {actions && <div className="mt-6">{actions}</div>}
         </div>
       </div>
     </section>

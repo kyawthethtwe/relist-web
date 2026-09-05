@@ -71,12 +71,12 @@ function FaqAccordion() {
     <section className="pt-2">
       <MainPadding>
         {query && (
-          <div className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 md:p-5">
-            <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900 md:text-2xl">
-              <Search className="h-5 w-5 text-primary" />
-              Results for <span className="text-primary">&quot;{query}&quot;</span>
+          <div className="mb-5 rounded-2xl border border-line bg-white p-4 md:p-5">
+            <h2 className="flex items-center gap-2 text-lg font-bold text-ink md:text-2xl">
+              <Search className="h-5 w-5 text-lime-deep" />
+              Results for <span className="text-lime-deep">&quot;{query}&quot;</span>
             </h2>
-            <p className="mt-2 text-sm text-slate-600 md:text-base">
+            <p className="mt-2 text-sm text-ink-soft md:text-base">
               {!noResults
                 ? `${totalMatches} result${totalMatches !== 1 ? "s" : ""} found.`
                 : "No matching results. Try different keywords or browse categories below."}
@@ -85,11 +85,11 @@ function FaqAccordion() {
         )}
 
         {noResults && (
-          <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-6 text-center md:p-8">
-            <h3 className="text-xl font-black tracking-tight text-slate-900 md:text-2xl">
+          <div className="mb-5 rounded-2xl border border-line bg-paper/70 p-6 text-center md:p-8">
+            <h3 className="text-xl font-black tracking-tight text-ink md:text-2xl">
               No matching FAQs found
             </h3>
-            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft md:text-base">
               We couldn&apos;t find answers matching your search. Try different keywords or review
               the categories below.
             </p>
@@ -116,7 +116,7 @@ function FaqAccordion() {
             {filteredFaqs.map((category) => (
               <TabsContent key={category.category} value={category.category}>
                 <div className="page-card p-5 md:p-8">
-                  <h2 className="mb-6 flex items-center gap-2 text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+                  <h2 className="mb-6 flex items-center gap-2 text-2xl font-black tracking-tight text-ink md:text-3xl">
                     {categoryIcons[category.category]}
                     {category.category} FAQ
                   </h2>
@@ -124,14 +124,14 @@ function FaqAccordion() {
                   <Accordion className="space-y-3" collapsible type="single">
                     {category.items.map((item, index) => (
                       <AccordionItem
-                        className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 px-4 md:px-6"
+                        className="overflow-hidden rounded-xl border border-line bg-paper/60 px-4 md:px-6"
                         key={index}
                         value={`${category.category}-${index}`}
                       >
-                        <AccordionTrigger className="py-4 text-left text-sm font-semibold leading-normal text-slate-900 md:text-base">
+                        <AccordionTrigger className="py-4 text-left text-sm font-semibold leading-normal text-ink md:text-base">
                           {item.question}
                         </AccordionTrigger>
-                        <AccordionContent className="pb-5 text-sm leading-relaxed text-slate-600 md:text-base">
+                        <AccordionContent className="pb-5 text-sm leading-relaxed text-ink-soft md:text-base">
                           {item.answer}
                         </AccordionContent>
                       </AccordionItem>
@@ -152,7 +152,7 @@ export default function FaqAccordions() {
     <Suspense
       fallback={
         <div className="flex min-h-[320px] items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-line border-t-primary" />
         </div>
       }
     >

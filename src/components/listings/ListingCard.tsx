@@ -26,7 +26,7 @@ const statusLabel: Record<ProductStatus, string> = {
 
 const statusClass: Record<ProductStatus, string> = {
   active: "bg-emerald-100 text-emerald-700",
-  sold: "bg-slate-200 text-slate-700",
+  sold: "bg-line text-ink-soft",
   hidden: "bg-amber-100 text-amber-700",
   pending_review: "bg-sky-100 text-sky-700",
   reserved: "bg-violet-100 text-violet-700",
@@ -35,9 +35,9 @@ const statusClass: Record<ProductStatus, string> = {
 
 export default function ListingCard({ listing, actions }: ListingProps) {
   return (
-    <Card className="overflow-hidden rounded-2xl border-slate-200 shadow-sm">
+    <Card className="overflow-hidden rounded-2xl border-line shadow-sm">
       <CardContent className="p-0">
-        <div className="relative aspect-square overflow-hidden bg-slate-100">
+        <div className="relative aspect-square overflow-hidden bg-accent">
           <Image
             alt={listing.title}
             className="object-cover transition-transform duration-300 hover:scale-105"
@@ -52,7 +52,7 @@ export default function ListingCard({ listing, actions }: ListingProps) {
         </div>
       </CardContent>
       <CardContent className="space-y-1 p-4">
-        <h3 className="line-clamp-2 text-sm font-semibold text-slate-900 md:text-base">
+        <h3 className="line-clamp-2 text-sm font-semibold text-ink md:text-base">
           {listing.title}
         </h3>
         <p className="text-lg font-black text-sky-700">${listing.price.toFixed(2)}</p>

@@ -47,14 +47,14 @@ export default function Shipping() {
         <div className="grid gap-5 lg:grid-cols-3">
           {sections.map((section) => (
             <article
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="rounded-3xl border border-line bg-white p-6 shadow-sm"
               key={section.title}
             >
               <div className="mb-4 inline-flex rounded-full bg-emerald-50 p-2 text-emerald-700">
                 <section.icon size={18} />
               </div>
-              <h2 className="text-xl font-bold text-slate-900">{section.title}</h2>
-              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
+              <h2 className="text-xl font-bold text-ink">{section.title}</h2>
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-ink-soft">
                 {section.items.map((item) => (
                   <li className="flex gap-2" key={item}>
                     <span className="mt-1 inline-block h-1.5 w-1.5 rounded-full bg-slate-400" />
@@ -66,15 +66,15 @@ export default function Shipping() {
           ))}
         </div>
 
-        <div className="mt-8 rounded-3xl border border-emerald-200 bg-gradient-to-r from-emerald-50 to-teal-50 p-6">
+        <div className="mt-8 rounded-xl border border-l-4 border-line border-l-lime bg-white p-6">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 rounded-full bg-white p-2 text-emerald-700 shadow-sm">
               <Leaf size={18} />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-900">Sustainability First</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-700">
-                ReVibe prioritizes lower-impact logistics through recyclable materials, smart
+              <h3 className="text-lg font-bold text-ink">Sustainability First</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                Relist prioritizes lower-impact logistics through recyclable materials, smart
                 batching, and local transaction encouragement.
               </p>
             </div>

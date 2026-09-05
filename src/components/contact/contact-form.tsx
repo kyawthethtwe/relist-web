@@ -1,33 +1,49 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+
+import {
+  CONTACT_TOPICS,
+  MESSAGE_MAX,
+  type ContactTopic,
+} from "@/components/contact/contact-static";
+import { Checkbox } from "@/components/ui/checkbox";
+import { cn } from "@/lib/utils";
 import { useSubmitContactForm } from "@/services/queries/emailQueries";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Clock, Upload } from "lucide-react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const ContactFormSchema = z.object({
   name: z.string().nonempty("Name is required"),
   email: z.string().email("Invalid email address"),
-  subject: z.string().nonempty("Subject is required"),
-  message: z.string().nonempty("Message is required"),
+  orderNumber: z.string().optional(),
+  message: z
+    .string()
+    .nonempty("Message is required")
+    .max(MESSAGE_MAX, `Keep it under ${MESSAGE_MAX} characters`),
 });
+
 type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
-interface ContactFormProps {
-  showHeader?: boolean;
-}
+const REQUIRED = <span className="font-bold text-danger">*</span>;
 
-export default function ContactForm({ showHeader = true }: ContactFormProps) {
+const FIELD_LABEL = "text-[15px] font-bold tracking-[-0.015em]";
+const INPUT =
+  "h-12 w-full rounded-[11px] border border-line bg-white px-4 text-[15px] outline-none transition-colors placeholder:text-[hsl(var(--relist-ink-faint))] focus:border-ink";
+const ERROR = "text-[12.5px] font-semibold text-danger";
+
+export default function ContactForm() {
   const { mutateAsync, isPending } = useSubmitContactForm();
   const captchaRef = useRef<HCaptcha>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string | null>(null);
+  const [topic, setTopic] = useState<ContactTopic>(CONTACT_TOPICS[0]);
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   const {
     register,
@@ -36,13 +52,13 @@ export default function ContactForm({ showHeader = true }: ContactFormProps) {
     reset,
   } = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      subject: "",
-      message: "",
-    },
+    defaultValues: { name: "", email: "", orderNumber: "", message: "" },
   });
+
+  // Counted locally rather than with `watch()`, which the React Compiler
+  // cannot memoize and which would de-optimise this whole component.
+  const [messageLength, setMessageLength] = useState(0);
+  const { onChange: onMessageChange, ...messageField } = register("message");
 
   const onCaptchaVerify = (token: string) => {
     setCaptchaToken(token);
@@ -61,127 +77,220 @@ export default function ContactForm({ showHeader = true }: ContactFormProps) {
   };
 
   const onSubmit = async (data: ContactFormValues) => {
-    try {
-      // Validate captcha
-      if (!captchaToken) {
-        setCaptchaError("Please complete the captcha verification");
-        return;
-      }
+    if (!consent) {
+      setConsentError(true);
+      return;
+    }
+    if (!captchaToken) {
+      setCaptchaError("Please complete the captcha verification");
+      return;
+    }
 
+    // The API takes a single `subject` string, so the chosen topic — and the
+    // order number when the topic needs one — are folded into it.
+    const reference = topic.needsOrder ? data.orderNumber?.trim() : "";
+    const subject = reference ? `${topic.label} · ${reference}` : topic.label;
+
+    try {
       await mutateAsync({
-        ...data,
+        name: data.name,
+        email: data.email,
+        subject,
+        message: data.message,
         captchaToken,
       });
 
       reset();
+      setMessageLength(0);
+      setTopic(CONTACT_TOPICS[0]);
+      setConsent(false);
       setCaptchaToken(null);
       captchaRef.current?.resetCaptcha();
     } catch (error) {
       console.error(error);
-      // Reset captcha on error
       captchaRef.current?.resetCaptcha();
       setCaptchaToken(null);
     }
   };
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6 md:py-24 2xl:max-w-6xl">
-      <div className="space-y-8">
-        {showHeader && (
-          <div className="space-y-3 text-center">
-            <h1 className="text-3xl font-bold tracking-tighter md:text-4xl 2xl:text-5xl">
-              Get in Touch
-            </h1>
-            <p className="mx-auto mt-2 max-w-2xl text-base text-gray-500 dark:text-gray-400 md:text-lg xl:text-xl">
-              Have a question, suggestion, or issue to report? Fill out the form below and
-              we&apos;ll get back to you as soon as possible.
-            </p>
+    <section className="flex flex-col gap-[18px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-5">
+        <h2 className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint">
+          Send us a message
+        </h2>
+        <span className="text-[13px] text-ink-meta">Fields marked {REQUIRED} are required</span>
+      </div>
+
+      <form
+        className="flex flex-col gap-[26px] rounded-[18px] border border-line bg-white px-5 pb-8 pt-[30px] sm:px-8"
+        onSubmit={(event) => void handleSubmit(onSubmit)(event)}
+      >
+        <div className="flex flex-col gap-3">
+          <div className="flex items-baseline gap-2">
+            <span className={FIELD_LABEL}>What&rsquo;s this about?</span>
+            {REQUIRED}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {CONTACT_TOPICS.map((option) => (
+              <button
+                className={cn(
+                  "h-[38px] rounded-full border-[1.5px] px-4 text-[14px] font-semibold transition-colors",
+                  option.key === topic.key
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line-strong text-ink-soft hover:border-ink"
+                )}
+                key={option.key}
+                onClick={() => setTopic(option)}
+                type="button"
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+          {/* TODO: the routing half of this line is real (topic → subject), the
+              response-time half is aspirational — no support SLA is measured. */}
+          <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
+            <Clock className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
+            <span className="text-[13px] text-ink-soft">{topic.note}</span>
+          </div>
+        </div>
+
+        {topic.needsOrder && (
+          <div className="flex flex-col gap-2.5">
+            <span className={FIELD_LABEL}>Order number</span>
+            <input
+              className={INPUT}
+              placeholder="e.g. #RL-48210"
+              type="text"
+              {...register("orderNumber")}
+            />
+            <span className="text-[12.5px] text-ink-meta">
+              Find it on the order in your dashboard. Adding it cuts our reply time roughly in half.
+            </span>
           </div>
         )}
-        <Card className="shadow-md">
-          <CardContent className="space-y-6 pt-6">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-sm font-medium lg:text-base 2xl:text-lg">
-                  Name <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="name"
-                  placeholder="Enter your name"
-                  className="h-11"
-                  {...register("name")}
-                />
-                {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name.message}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-sm font-medium lg:text-base 2xl:text-lg">
-                  Email <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email address"
-                  className="h-11"
-                  {...register("email")}
-                />
-                {errors.email && (
-                  <p className="mt-1 text-xs text-red-500">{errors.email.message}</p>
-                )}
-              </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-baseline gap-1.5">
+              <span className={FIELD_LABEL}>Your name</span>
+              {REQUIRED}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="subject" className="text-sm font-medium lg:text-base 2xl:text-lg">
-                Subject <span className="text-red-500">*</span>
-              </Label>
-              <Input
-                id="subject"
-                placeholder="Enter a subject"
-                className="h-11"
-                {...register("subject")}
-              />
-              {errors.subject && (
-                <p className="mt-1 text-xs text-red-500">{errors.subject.message}</p>
-              )}
+            <input className={INPUT} placeholder="Jame Mercer" type="text" {...register("name")} />
+            {errors.name && <span className={ERROR}>{errors.name.message}</span>}
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-baseline gap-1.5">
+              <span className={FIELD_LABEL}>Email</span>
+              {REQUIRED}
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="message" className="text-sm font-medium lg:text-base 2xl:text-lg">
-                Message <span className="text-red-500">*</span>
-              </Label>
-              <Textarea
-                id="message"
-                placeholder="Enter your message"
-                className="min-h-[150px] resize-y"
-                {...register("message")}
-              />
-              {errors.message && (
-                <p className="mt-1 text-xs text-red-500">{errors.message.message}</p>
+            <input
+              className={INPUT}
+              placeholder="you@example.com"
+              type="email"
+              {...register("email")}
+            />
+            {errors.email && <span className={ERROR}>{errors.email.message}</span>}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="flex items-baseline gap-1.5">
+              <span className={FIELD_LABEL}>Tell us what happened</span>
+              {REQUIRED}
+            </div>
+            <span
+              className={cn(
+                "font-mono text-[11px]",
+                messageLength > MESSAGE_MAX ? "text-danger" : "text-paper-faint"
               )}
+            >
+              {messageLength} / {MESSAGE_MAX}
+            </span>
+          </div>
+          <textarea
+            className="min-h-[148px] w-full resize-y rounded-[11px] border border-line bg-white px-4 py-3.5 text-[15px] leading-[1.55] outline-none transition-colors placeholder:text-[hsl(var(--relist-ink-faint))] focus:border-ink"
+            placeholder={topic.hint}
+            {...messageField}
+            onChange={(event) => {
+              setMessageLength(event.target.value.length);
+              void onMessageChange(event);
+            }}
+          />
+          {errors.message && <span className={ERROR}>{errors.message.message}</span>}
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <span className={FIELD_LABEL}>Attachments</span>
+          {/* TODO: STATIC — the contact DTO takes no files, and there is no
+              upload endpoint for support tickets. */}
+          <button
+            className="flex items-center gap-3.5 rounded-[12px] border-[1.5px] border-dashed border-line-strong px-5 py-[18px] text-left transition-colors hover:border-ink hover:bg-rowwash"
+            onClick={() => toast.info("Attachments aren't supported yet — describe it instead.")}
+            type="button"
+          >
+            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-wash">
+              <Upload className="h-[17px] w-[17px] text-ink" strokeWidth={2} />
+            </span>
+            <span className="flex flex-1 flex-col gap-0.5">
+              <span className="text-[14.5px] font-bold">Add photos or a screenshot</span>
+              <span className="text-[12.5px] text-ink-meta">
+                Up to 5 files, 10MB each. Photos of the item settle disputes fastest.
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-4 border-t border-line-soft pt-[22px]">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start gap-2.5">
+                <Checkbox
+                  checked={consent}
+                  className="mt-0.5 h-[19px] w-[19px] rounded-[5px] border-[1.5px] border-line-control data-[state=checked]:border-ink data-[state=checked]:bg-ink"
+                  id="contact-consent"
+                  onCheckedChange={(next) => {
+                    setConsent(next === true);
+                    if (next === true) setConsentError(false);
+                  }}
+                />
+                <label
+                  className="max-w-[320px] cursor-pointer text-[13.5px] leading-[1.45] text-ink-muted"
+                  htmlFor="contact-consent"
+                >
+                  I agree to the{" "}
+                  <Link className="font-bold text-lime-dark hover:underline" href="/policy">
+                    privacy policy
+                  </Link>
+                  .
+                </label>
+              </div>
+              {consentError && <span className={ERROR}>Please accept the privacy policy</span>}
+
+              <div className="flex max-w-full flex-col gap-2 overflow-x-auto">
+                <HCaptcha
+                  onError={onCaptchaError}
+                  onExpire={onCaptchaExpire}
+                  onVerify={onCaptchaVerify}
+                  ref={captchaRef}
+                  sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY!}
+                />
+                {captchaError && <span className={ERROR}>{captchaError}</span>}
+              </div>
             </div>
 
-            {/* hCaptcha */}
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <HCaptcha
-                ref={captchaRef}
-                sitekey={process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY!}
-                onVerify={onCaptchaVerify}
-                onExpire={onCaptchaExpire}
-                onError={onCaptchaError}
-              />
-              {captchaError && <p className="text-xs text-red-500">{captchaError}</p>}
-            </div>
-          </CardContent>
-          <CardFooter className="flex justify-center pb-6">
-            <Button
-              type="submit"
-              className="px-8 py-2.5 text-sm font-medium transition-all lg:text-base 2xl:text-lg"
-              onClick={(event) => void handleSubmit(onSubmit)(event)}
+            <button
+              className="h-[52px] flex-none rounded-full bg-lime px-8 text-[16.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-50"
               disabled={isPending}
+              type="submit"
             >
-              {isPending ? "Submitting..." : "Submit"}
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    </main>
+              {isPending ? "Sending…" : "Send message"}
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
   );
 }

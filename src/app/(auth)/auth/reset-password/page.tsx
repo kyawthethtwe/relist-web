@@ -62,8 +62,8 @@ function ResetPasswordPage() {
           href: "/auth/login",
         }}
       >
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 text-center">
-          <p className="mb-5 text-sm text-slate-700">
+        <div className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-6 text-center">
+          <p className="mb-5 text-sm text-ink-soft">
             Please request a new password reset link and try again.
           </p>
           <Button asChild className="h-11 w-full">
@@ -77,7 +77,7 @@ function ResetPasswordPage() {
   return (
     <AuthLayout
       title="Set new password"
-      subtitle="Create a strong new password for your ReVibe account."
+      subtitle="Create a strong new password for your Relist account."
       backTo={{
         label: "Back to sign in",
         href: "/auth/login",
@@ -125,9 +125,9 @@ function ResetPasswordPage() {
             )}
           />
 
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p className="mb-2 text-sm font-semibold text-slate-800">Your password must include:</p>
-            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
+          <div className="mt-4 rounded-lg border border-l-4 border-line border-l-lime bg-paper p-4">
+            <p className="mb-2 text-sm font-semibold text-ink">Your password must include:</p>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-ink-soft">
               <li>At least 8 characters</li>
               <li>At least one uppercase letter</li>
               <li>At least one lowercase letter</li>

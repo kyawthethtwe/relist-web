@@ -4,9 +4,9 @@ import PolicyTab from "@/components/policy/PolicyTab";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Policy Center | ReVibe",
+  title: "Policy Center | Relist",
   description:
-    "Review ReVibe terms, privacy, shipping, and refund policies for buyers and sellers.",
+    "Review Relist terms, privacy, shipping, and refund policies for buyers and sellers.",
 };
 
 export default function Policy() {

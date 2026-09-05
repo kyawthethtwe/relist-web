@@ -53,8 +53,8 @@ export default function TransactionDetailsPage() {
     return (
       <div className="flex items-center justify-center py-16">
         <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading purchase item details...</p>
+          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+          <p className="text-sm text-ink-soft">Loading purchase item details...</p>
         </div>
       </div>
     );
@@ -74,10 +74,10 @@ export default function TransactionDetailsPage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
+      <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
         <div className="mb-3 flex items-center gap-2">
           <Button
-            className="h-9 rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+            className="h-9 rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
             onClick={() => router.back()}
             size="sm"
             variant="outline"
@@ -89,10 +89,10 @@ export default function TransactionDetailsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="page-kicker mb-1">Purchase Detail</p>
-            <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+            <h1 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
               Order #{transaction.id.slice(0, 10)}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2 text-sm text-ink-soft">
               Placed {new Date(transaction.createdAt).toLocaleString()}
             </p>
           </div>
@@ -102,7 +102,7 @@ export default function TransactionDetailsPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-5">
-          <Card className="rounded-2xl border-slate-200">
+          <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Package className="h-5 w-5" />
@@ -112,7 +112,7 @@ export default function TransactionDetailsPage() {
             <CardContent className="space-y-4">
               {transaction.items.map((item) => (
                 <article
-                  className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3 md:p-4"
+                  className="space-y-3 rounded-xl border border-line bg-paper/60 p-3 md:p-4"
                   key={item.id}
                 >
                   <div className="flex gap-3">
@@ -126,10 +126,10 @@ export default function TransactionDetailsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <h4 className="text-sm font-semibold text-slate-900 md:text-base">
+                          <h4 className="text-sm font-semibold text-ink md:text-base">
                             {item.product.title}
                           </h4>
-                          <p className="text-xs text-slate-500 md:text-sm">
+                          <p className="text-xs text-ink-soft md:text-sm">
                             Seller: {item.seller.name}
                           </p>
                         </div>
@@ -139,13 +139,11 @@ export default function TransactionDetailsPage() {
                         />
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                        <span className="rounded-md bg-white px-2 py-1 text-slate-600">
+                        <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
                           Qty {item.quantity}
                         </span>
-                        <span className="font-semibold text-slate-900">
-                          ${item.unitPrice.toFixed(2)}
-                        </span>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-ink">${item.unitPrice.toFixed(2)}</span>
+                        <span className="font-semibold text-ink">
                           ${(item.unitPrice * item.quantity).toFixed(2)}
                         </span>
                       </div>
@@ -154,13 +152,13 @@ export default function TransactionDetailsPage() {
 
                   {(item.status === "shipped" || item.status === "delivered") &&
                     item.trackingNumber && (
-                      <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm">
+                      <div className="rounded-lg border border-line bg-paper p-3 text-sm">
                         <div className="flex items-center gap-2 text-sky-700">
                           <TruckIcon className="h-4 w-4" />
                           <span className="font-semibold">Tracking: {item.trackingNumber}</span>
                         </div>
                         {item.shippingMethod && (
-                          <p className="mt-1 text-xs text-slate-600">
+                          <p className="mt-1 text-xs text-ink-soft">
                             Carrier: {item.shippingMethod}
                           </p>
                         )}
@@ -169,16 +167,16 @@ export default function TransactionDetailsPage() {
                 </article>
               ))}
 
-              <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-                <span className="text-sm font-semibold text-slate-600">Total amount</span>
-                <span className="text-xl font-black text-slate-900">
+              <div className="flex items-center justify-between border-t border-line pt-4">
+                <span className="text-sm font-semibold text-ink-soft">Total amount</span>
+                <span className="text-xl font-black text-ink">
                   ${transaction.totalAmount.toFixed(2)}
                 </span>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200">
+          <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Truck className="h-5 w-5" />
@@ -190,9 +188,9 @@ export default function TransactionDetailsPage() {
                 <div className="flex gap-3" key={event.label}>
                   <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-primary" />
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{event.label}</p>
+                    <p className="text-sm font-semibold text-ink">{event.label}</p>
                     {event.date && (
-                      <p className="text-sm text-slate-600">
+                      <p className="text-sm text-ink-soft">
                         {new Date(event.date).toLocaleString()}
                       </p>
                     )}
@@ -204,7 +202,7 @@ export default function TransactionDetailsPage() {
         </div>
 
         <div className="space-y-5">
-          <Card className="rounded-2xl border-slate-200">
+          <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <MapPin className="h-4 w-4" />
@@ -215,25 +213,25 @@ export default function TransactionDetailsPage() {
               {transaction.shippingInstructions ? (
                 <>
                   <div>
-                    <p className="font-semibold text-slate-900">
+                    <p className="font-semibold text-ink">
                       {transaction.shippingInstructions.recipientName}
                     </p>
-                    <p className="text-slate-600">{transaction.shippingInstructions.phone}</p>
+                    <p className="text-ink-soft">{transaction.shippingInstructions.phone}</p>
                   </div>
-                  <p className="text-slate-600">{transaction.shippingInstructions.address}</p>
+                  <p className="text-ink-soft">{transaction.shippingInstructions.address}</p>
                   {transaction.shippingInstructions.notes && (
-                    <p className="rounded-lg bg-slate-50 p-2 text-slate-500">
+                    <p className="rounded-lg bg-paper p-2 text-ink-soft">
                       {transaction.shippingInstructions.notes}
                     </p>
                   )}
                 </>
               ) : (
-                <p className="text-slate-500">No shipping details available.</p>
+                <p className="text-ink-soft">No shipping details available.</p>
               )}
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200">
+          <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <CreditCard className="h-4 w-4" />
@@ -242,17 +240,17 @@ export default function TransactionDetailsPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-500">Method</span>
-                <span className="font-medium text-slate-900">Stripe</span>
+                <span className="text-ink-soft">Method</span>
+                <span className="font-medium text-ink">Stripe</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-slate-500">Status</span>
+                <span className="text-ink-soft">Status</span>
                 <StatusBadge status={transaction.paymentStatus} />
               </div>
               {transaction.paymentIntentId && (
-                <div className="rounded-lg bg-slate-50 p-2">
-                  <p className="text-xs text-slate-500">Payment intent</p>
-                  <p className="mt-1 break-all font-mono text-xs text-slate-700">
+                <div className="rounded-lg bg-paper p-2">
+                  <p className="text-xs text-ink-soft">Payment intent</p>
+                  <p className="mt-1 break-all font-mono text-xs text-ink-soft">
                     {transaction.paymentIntentId}
                   </p>
                 </div>
@@ -260,7 +258,7 @@ export default function TransactionDetailsPage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-2xl border-slate-200">
+          <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Box className="h-4 w-4" />
@@ -268,8 +266,8 @@ export default function TransactionDetailsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
-              <p className="font-semibold text-slate-900">{transaction.buyer.name}</p>
-              <p className="text-slate-600">{transaction.buyer.email}</p>
+              <p className="font-semibold text-ink">{transaction.buyer.name}</p>
+              <p className="text-ink-soft">{transaction.buyer.email}</p>
             </CardContent>
           </Card>
         </div>

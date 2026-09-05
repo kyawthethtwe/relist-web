@@ -159,7 +159,7 @@ const RenderPagination: React.FC<PaginationProps> = ({
         {prevPage && (
           <PaginationItem>
             <Button
-              className="h-10 w-auto rounded-xl border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 w-auto rounded-xl border-line bg-white px-4 text-sm font-semibold text-ink-soft shadow-sm transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               onClick={prevPage}
               disabled={currentPage === 1}
               variant="outline"
@@ -175,15 +175,14 @@ const RenderPagination: React.FC<PaginationProps> = ({
               className={cn(
                 "h-10 w-10 rounded-xl border px-0 py-0 text-sm font-semibold shadow-sm transition-all",
                 {
-                  "border-primary bg-primary text-white hover:bg-primary/90": currentPage === item,
-                  "border-slate-300 bg-white text-slate-700 hover:bg-slate-100":
-                    currentPage !== item,
+                  "border-ink bg-ink text-paper": currentPage === item,
+                  "border-line bg-white text-ink-soft hover:bg-accent": currentPage !== item,
                 }
               )}
               onClick={() => typeof item === "number" && onPageChange(item)}
               disabled={item === "..."}
             >
-              {item === "..." ? <MoreHorizontal className="h-4 w-4 text-slate-400" /> : item}
+              {item === "..." ? <MoreHorizontal className="h-4 w-4 text-ink/45" /> : item}
             </Button>
           </PaginationItem>
         ))}
@@ -191,7 +190,7 @@ const RenderPagination: React.FC<PaginationProps> = ({
         {nextPage && (
           <PaginationItem>
             <Button
-              className="h-10 w-auto rounded-xl border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 w-auto rounded-xl border-line bg-white px-4 text-sm font-semibold text-ink-soft shadow-sm transition-all hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               onClick={nextPage}
               disabled={currentPage === totalPages}
               variant="outline"

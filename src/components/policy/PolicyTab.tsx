@@ -40,9 +40,9 @@ function PolicyTabs() {
 
       return (
         <div className="space-y-3">
-          {intro && <p className="text-slate-600">{intro}</p>}
+          {intro && <p className="text-ink-soft">{intro}</p>}
           {items.length > 0 && (
-            <ul className="list-disc space-y-2 pl-6 text-slate-600">
+            <ul className="list-disc space-y-2 pl-6 text-ink-soft">
               {items.map((item, index) => (
                 <li key={index}>{item}</li>
               ))}
@@ -52,7 +52,7 @@ function PolicyTabs() {
       );
     }
 
-    return <p className="text-slate-600">{content}</p>;
+    return <p className="text-ink-soft">{content}</p>;
   };
 
   return (
@@ -63,7 +63,7 @@ function PolicyTabs() {
             <TabsList className="h-auto min-w-full justify-start gap-2 bg-transparent p-3">
               {policyData.map((policy) => (
                 <TabsTrigger
-                  className="rounded-xl border border-transparent px-3 py-2 text-xs font-semibold text-slate-600 data-[state=active]:border-slate-200 data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm md:px-4 md:text-sm"
+                  className="rounded-xl border border-transparent px-3 py-2 text-xs font-semibold text-ink-soft data-[state=active]:border-line data-[state=active]:bg-white data-[state=active]:text-ink data-[state=active]:shadow-sm md:px-4 md:text-sm"
                   key={policy.id}
                   value={policy.id}
                 >
@@ -81,29 +81,29 @@ function PolicyTabs() {
                 initial={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.22 }}
               >
-                <div className="mb-6 border-b border-slate-200 pb-5 md:mb-8 md:pb-6">
+                <div className="mb-6 border-b border-line pb-5 md:mb-8 md:pb-6">
                   <p className="page-kicker mb-2">Policy Detail</p>
-                  <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
+                  <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
                     {policy.title}
                   </h2>
-                  <p className="mt-2 text-sm text-slate-600 md:text-base">{policy.description}</p>
+                  <p className="mt-2 text-sm text-ink-soft md:text-base">{policy.description}</p>
                 </div>
 
                 <div className="space-y-6 md:space-y-8">
                   {policy.sections.map((section, sectionIndex) => (
                     <section key={sectionIndex}>
-                      <h3 className="mb-4 text-xl font-bold text-slate-900 md:text-2xl">
+                      <h3 className="mb-4 text-xl font-bold text-ink md:text-2xl">
                         {section.title}
                       </h3>
 
                       <Accordion className="space-y-3" collapsible type="single">
                         {section.content.map((item, itemIndex) => (
                           <AccordionItem
-                            className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/60 px-4 md:px-6"
+                            className="overflow-hidden rounded-xl border border-line bg-paper/60 px-4 md:px-6"
                             key={itemIndex}
                             value={`${policy.id}-${sectionIndex}-${itemIndex}`}
                           >
-                            <AccordionTrigger className="py-4 text-left text-sm font-semibold leading-normal text-slate-900 md:text-base">
+                            <AccordionTrigger className="py-4 text-left text-sm font-semibold leading-normal text-ink md:text-base">
                               {item.heading}
                             </AccordionTrigger>
                             <AccordionContent className="pb-5 text-sm leading-relaxed md:text-base">
@@ -129,7 +129,7 @@ export default function PolicyTab() {
     <Suspense
       fallback={
         <div className="flex min-h-[280px] items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-slate-300 border-t-primary" />
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-line border-t-primary" />
         </div>
       }
     >

@@ -1,4 +1,5 @@
 "use client";
+import { RelistLogo } from "@/components/brand/RelistLogo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -16,6 +17,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Plus,
   PlusCircle,
   Search,
   ShoppingBag,
@@ -110,46 +112,31 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-100 bg-white/90 shadow-sm backdrop-blur-md transition-all duration-300">
-      <MainPadding className="flex h-20 items-center justify-between px-4 md:px-6 lg:px-8 xl:px-12 2xl:px-16">
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-paper/[0.92] backdrop-blur-[12px]">
+      <div className="shell flex h-[68px] items-center gap-4 lg:gap-8">
         {/* Logo Section */}
-        <Link href="/" className="group flex flex-shrink-0 items-center">
-          {/* <div className="relative w-10 h-10 mr-2 rounded-xl overflow-hidden shadow-sm group-hover:shadow-md transition-all">
-               <Image 
-                src="/logo.jpeg" 
-                alt="SHE Logo" 
-                fill
-                className="object-cover"
-              />
-            </div>
-            <span className="font-bold text-2xl text-slate-800 tracking-tight group-hover:text-primary transition-colors">SHE</span> */}
-          {/* Now fake logo */}
-          <div className="mr-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-secondary to-primary">
-            <span className="text-xl font-bold text-white">R</span>
-          </div>
-          <span className="text-2xl font-bold tracking-tight text-dark">ReVibe</span>
+        <Link aria-label="Relist home" className="flex flex-shrink-0 items-center" href="/">
+          <RelistLogo size={32} tone="on-light" />
         </Link>
 
         {/* Desktop Search Bar */}
         <form
           onSubmit={handleSearch}
-          className="group relative mx-8 hidden max-w-lg flex-1 md:flex"
+          className="group relative hidden h-[42px] max-w-[460px] flex-1 items-center md:flex"
         >
-          <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-            <Search className="h-5 w-5 text-slate-400 transition-colors group-focus-within:text-primary" />
-          </div>
+          <Search className="pointer-events-none absolute left-4 h-4 w-4 text-ink-faint" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="block w-full rounded-full border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-10 leading-5 placeholder-slate-400 shadow-sm transition-all duration-200 focus:border-primary focus:bg-white focus:shadow-md focus:outline-none focus:ring-2 focus:ring-primary/20 sm:text-sm"
-            placeholder="Search for vintage, tech, furniture..."
+            className="h-full w-full rounded-full border border-line bg-white pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ink"
+            placeholder="Search vintage, tech, furniture…"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600"
+              className="absolute right-3 text-ink-faint transition-colors hover:text-ink"
               aria-label="Clear search"
             >
               <XCircle className="h-4 w-4" />
@@ -158,57 +145,66 @@ const Header = () => {
         </form>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center space-x-6 md:flex">
-          {/* Shop Link */}
+        <nav className="ml-auto hidden items-center gap-[26px] md:flex">
           <Link
+            className="text-[14.5px] font-semibold transition-colors hover:text-lime-deep"
             href="/products"
-            className="flex items-center space-x-1 font-medium text-slate-600 transition-colors hover:text-primary"
           >
-            <ShoppingBag className="h-5 w-5" />
-            <span>Shop</span>
+            Shop
+          </Link>
+          <Link
+            className="hidden text-[14.5px] font-semibold transition-colors hover:text-lime-deep lg:block"
+            href={user ? "/dashboard/listings" : "/auth/login"}
+          >
+            Sell
+          </Link>
+          <Link
+            className="hidden text-[14.5px] font-semibold transition-colors hover:text-lime-deep lg:block"
+            href="/#how-it-works"
+          >
+            How it works
           </Link>
 
-          {/* Favorites */}
-          <Link
-            href={wishlistHref}
-            className="text-slate-600 transition-colors hover:text-red-500"
-            aria-label="Wishlist"
-          >
-            <Heart className="h-6 w-6" />
-          </Link>
+          <div className="h-[22px] w-px bg-line" />
 
-          {/* Cart with Badge */}
-          <Link
-            href="/cart"
-            className="relative text-slate-600 transition-colors hover:text-primary"
-          >
-            <div className="relative">
-              <ShoppingCart className="h-6 w-6" />
+          <div className="flex items-center gap-4">
+            <Link
+              href={wishlistHref}
+              aria-label="Wishlist"
+              className="transition-colors hover:text-lime-deep"
+            >
+              <Heart className="h-5 w-5" strokeWidth={1.8} />
+            </Link>
+            <Link
+              href="/cart"
+              aria-label="Cart"
+              className="relative transition-colors hover:text-lime-deep"
+            >
+              <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
               {cartItemsCount > 0 && (
-                <span className="absolute -right-1.5 -top-1.5 min-w-[1.25rem] rounded-full border-2 border-white bg-accent px-1.5 py-0.5 text-center text-[10px] font-bold text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-lime px-1 font-mono text-[10px] font-medium leading-none text-ink">
                   {cartItemsCount}
                 </span>
               )}
-            </div>
-          </Link>
+            </Link>
+          </div>
 
-          {/* List Item Button - SWAPPED TO LEFT OF PROFILE */}
           <Link
             href={user ? "/dashboard/listings/create" : "/auth/login"}
-            className="flex transform items-center space-x-2 rounded-full bg-gradient-to-r from-secondary to-primary px-5 py-2.5 font-medium text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/30"
+            className="flex h-10 items-center gap-[7px] rounded-full bg-lime px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-lime-hover"
           >
-            <PlusCircle className="h-5 w-5" />
-            <span className="hidden lg:inline">List Item</span>
+            <Plus className="h-[15px] w-[15px]" strokeWidth={2.4} />
+            <span>List an item</span>
           </Link>
 
           {/* User Auth Section - SWAPPED TO RIGHT OF LIST ITEM */}
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="ml-2 focus:outline-none">
-                  <Avatar className="h-9 w-9 cursor-pointer shadow-sm ring-2 ring-white transition-all hover:ring-primary">
+                <button className="focus:outline-none">
+                  <Avatar className="h-[34px] w-[34px] cursor-pointer transition-opacity hover:opacity-85">
                     <AvatarImage src={user.avatar} alt={user.name} />
-                    <AvatarFallback className="bg-gradient-to-br from-secondary to-primary font-bold text-white">
+                    <AvatarFallback className="bg-ink text-[13.5px] font-extrabold text-lime">
                       {user.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -239,48 +235,48 @@ const Header = () => {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-3">
               <Link
                 href="/auth/login"
-                className="text-sm font-medium text-slate-600 hover:text-primary"
+                className="text-[14.5px] font-semibold transition-colors hover:text-lime-deep"
               >
                 Log in
               </Link>
               <Link
                 href="/auth/register"
-                className="flex transform items-center space-x-2 rounded-full bg-dark px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-800 hover:shadow-xl"
+                className="flex h-10 items-center gap-2 rounded-full bg-ink px-5 text-[14.5px] font-bold text-paper transition-colors hover:bg-black"
               >
                 <UserPlus className="h-4 w-4" />
                 <span>Sign Up</span>
               </Link>
             </div>
           )}
-        </div>
+        </nav>
 
         {/* Mobile Menu Button */}
         <div className="flex items-center space-x-4 md:hidden">
           {/* Cart Icon on Mobile Header */}
-          <Link href="/cart" className="relative text-slate-600">
+          <Link href="/cart" className="relative text-ink-soft">
             <ShoppingCart className="h-6 w-6" />
             {cartItemsCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-accent text-[10px] font-bold text-white">
+              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-lime font-mono text-[10px] font-medium text-ink">
                 {cartItemsCount}
               </span>
             )}
           </Link>
 
           <button
-            className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-50"
+            className="rounded-lg p-2 text-ink-soft transition-colors hover:bg-accent"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
           </button>
         </div>
-      </MainPadding>
+      </div>
 
       {/* Mobile Menu */}
       {isMenuOpen && (
-        <div className="animate-accordion-down border-b border-slate-100 bg-white shadow-lg md:hidden">
+        <div className="animate-accordion-down border-b border-line bg-white shadow-lg md:hidden">
           <MainPadding className="py-4">
             <div className="mb-4">
               <form onSubmit={handleSearch} className="relative">
@@ -288,14 +284,14 @@ const Header = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-4 pr-10 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-primary"
+                  className="block w-full rounded-xl border border-line bg-paper py-3 pl-4 pr-10 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-lime-deep"
                   placeholder="Search products..."
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={clearSearch}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 transition-colors hover:text-slate-600"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-ink/40 transition-colors hover:text-ink-soft"
                     aria-label="Clear search"
                   >
                     <XCircle className="h-4 w-4" />
@@ -307,14 +303,14 @@ const Header = () => {
             <div className="flex flex-col space-y-3">
               {/* Mobile Auth Status */}
               {user ? (
-                <div className="mb-2 flex items-center space-x-3 rounded-xl bg-slate-50 p-3">
+                <div className="mb-2 flex items-center space-x-3 rounded-xl bg-paper p-3">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={user.avatar} />
                     <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-semibold text-slate-800">{user.name}</p>
-                    <p className="text-xs text-slate-500">{user.email}</p>
+                    <p className="font-semibold text-ink">{user.name}</p>
+                    <p className="text-xs text-ink-soft">{user.email}</p>
                   </div>
                 </div>
               ) : (
@@ -322,7 +318,7 @@ const Header = () => {
                   <Link
                     href="/auth/login"
                     onClick={() => setIsMenuOpen(false)}
-                    className="flex items-center justify-center rounded-xl border border-slate-200 py-3 font-medium text-slate-700"
+                    className="flex items-center justify-center rounded-xl border border-line py-3 font-medium text-ink-soft"
                   >
                     Log in
                   </Link>
@@ -338,19 +334,19 @@ const Header = () => {
 
               <Link
                 href="/products"
-                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-ink-soft transition-colors hover:bg-accent"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <ShoppingBag className="h-5 w-5 text-slate-400" />
+                <ShoppingBag className="h-5 w-5 text-ink/40" />
                 <span>Shop All Items</span>
               </Link>
 
               <Link
                 href={wishlistHref}
-                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="flex items-center space-x-3 rounded-xl p-3 font-medium text-ink-soft transition-colors hover:bg-accent"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <Heart className="h-5 w-5 text-slate-400" />
+                <Heart className="h-5 w-5 text-ink/40" />
                 <span>Wishlist</span>
               </Link>
 
@@ -358,10 +354,10 @@ const Header = () => {
                 <>
                   <Link
                     href="/dashboard/listings"
-                    className="flex items-center space-x-3 rounded-xl p-3 font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                    className="flex items-center space-x-3 rounded-xl p-3 font-medium text-ink-soft transition-colors hover:bg-accent"
                     onClick={() => setIsMenuOpen(false)}
                   >
-                    <LayoutDashboard className="h-5 w-5 text-slate-400" />
+                    <LayoutDashboard className="h-5 w-5 text-ink/40" />
                     <span>My Dashboard</span>
                   </Link>
                   <button
@@ -380,7 +376,7 @@ const Header = () => {
               <Link
                 href={user ? "/dashboard/listings/create" : "/auth/login"}
                 onClick={() => setIsMenuOpen(false)}
-                className="mt-4 flex w-full items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-secondary to-primary py-3.5 text-center font-bold text-white shadow-md"
+                className="mt-4 flex w-full items-center justify-center space-x-2 rounded-full bg-lime py-3.5 text-center font-bold tracking-[-0.01em] text-ink"
               >
                 <PlusCircle className="h-5 w-5" />
                 <span>List an Item</span>

@@ -1,125 +1,164 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { WISHLIST_STATS } from "@/components/dashboard/dashboard-mock";
+import { cn } from "@/lib/utils";
 import { useGetUserFavorites, useToggleFavorite } from "@/services/queries/productQueries";
-import { ProductWithImages } from "@/types/IProduct";
-import { AnimatePresence, motion } from "framer-motion";
-import { HeartOff } from "lucide-react";
+import { useCartStore } from "@/services/stores/cart";
+import { ProductStatus, type ProductWithImages } from "@/types/IProduct";
+import { Heart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function WishlistPage() {
+  const router = useRouter();
   const { data, isLoading, isError } = useGetUserFavorites();
-  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite();
+  const { mutate: toggleFavorite, isPending } = useToggleFavorite();
+  const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
+
+  const saved = (data?.products ?? []) as ProductWithImages[];
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center py-16">
-        <div className="text-center">
-          <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="text-sm text-slate-600">Loading your wishlist...</p>
-        </div>
+      <div className="rounded-[16px] border border-line bg-white p-16 text-center">
+        <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-4 border-lime-deep border-t-transparent" />
+        <p className="text-sm text-ink-muted">Loading your wishlist…</p>
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <h2 className="text-xl font-bold text-red-700">Failed to load wishlist</h2>
-        <p className="mt-2 text-sm text-red-600">Please refresh and try again.</p>
+      <div className="rounded-[16px] border border-danger-line bg-white p-8 text-center">
+        <h2 className="text-xl font-bold text-danger">Failed to load wishlist</h2>
+        <p className="mt-2 text-sm text-ink-muted">Please refresh and try again.</p>
       </div>
     );
   }
 
-  const wishlistProducts = data?.products || [];
-
-  if (!wishlistProducts.length) {
+  if (!saved.length) {
     return (
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
-          <p className="page-kicker mb-1">Wishlist</p>
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
-            Saved items
-          </h2>
-          <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
-            Keep products here while you decide. Move them to cart anytime.
-          </p>
-        </section>
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-8 text-center">
-          <h3 className="text-lg font-bold text-slate-900">Your wishlist is empty</h3>
-          <p className="mt-2 text-sm text-slate-600">
-            Browse listings and save products you want to revisit.
-          </p>
-          <Button asChild className="mt-5 h-10 rounded-xl">
-            <Link href="/products">Explore products</Link>
-          </Button>
-        </div>
+      <div className="rounded-[16px] border border-line bg-white p-12 text-center">
+        <h2 className="text-[22px] font-black tracking-[-0.03em]">Your wishlist is empty</h2>
+        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
+          Save anything you are still deciding on and it will wait for you here.
+        </p>
+        <Link
+          className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"
+          href="/products"
+        >
+          Explore listings
+        </Link>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-slate-200 bg-gradient-to-r from-amber-100/60 via-orange-50 to-teal-50 p-5 md:p-6">
-        <p className="page-kicker mb-1">Wishlist</p>
-        <h2 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
-          Saved items ({wishlistProducts.length})
-        </h2>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600 md:text-base">
-          Review your favorites and jump back into product details quickly.
-        </p>
-      </section>
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      {saved.map((product) => {
+        const image = product.images?.[0]?.url ?? "/retro.jpg";
+        const originalPrice =
+          product.originalPrice && product.originalPrice > product.price
+            ? product.originalPrice
+            : null;
+        const isSold = product.status === ProductStatus.SOLD;
 
-      <div className="space-y-3">
-        <AnimatePresence>
-          {wishlistProducts.map((item) => {
-            const productWithImages = item as ProductWithImages;
-            return (
-              <motion.article
-                animate={{ opacity: 1, y: 0 }}
-                className="grid grid-cols-[80px_1fr] items-center gap-4 rounded-2xl border border-slate-200 bg-white p-3 md:grid-cols-[100px_1fr_auto]"
-                exit={{ opacity: 0, y: -8 }}
-                initial={{ opacity: 0, y: 8 }}
-                key={item.id}
-                layout
-              >
+        // The design flags "Price dropped"; the real signal is the seller's own
+        // original price, since nothing records the price at the time of saving.
+        const flag = isSold
+          ? { label: "Sold", onLime: false }
+          : originalPrice
+            ? { label: "Below original", onLime: true }
+            : { label: product.category?.name ?? "Saved", onLime: false };
+
+        return (
+          <div
+            className="flex flex-col overflow-hidden rounded-[14px] border border-line bg-white transition-all hover:border-line-hover hover:shadow-[0_6px_18px_rgba(27,28,33,0.07)]"
+            key={product.id}
+          >
+            <div className="relative aspect-square bg-mist">
+              <Link href={`/products/${product.id}`}>
                 <Image
-                  alt={item.title ?? "Product image"}
-                  className="h-20 w-20 rounded-xl object-cover md:h-[100px] md:w-[100px]"
-                  height={100}
-                  src={productWithImages.images?.[0]?.url ?? "/retro.jpg"}
-                  width={100}
+                  alt={product.title}
+                  className={cn("object-cover", isSold && "opacity-60")}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 260px"
+                  src={image}
                 />
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 md:text-base">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm font-semibold text-sky-700 md:text-base">
-                    ${item.price.toFixed(2)}
-                  </p>
-                  <Button
-                    asChild
-                    className="mt-3 h-9 rounded-lg border-slate-300 bg-white px-3 text-slate-700 hover:bg-slate-100"
-                    variant="outline"
-                  >
-                    <Link href={`/products/${item.id}`}>View product</Link>
-                  </Button>
-                </div>
-                <Button
-                  className="col-span-2 h-10 rounded-xl border-red-200 bg-red-50 text-red-700 hover:bg-red-100 md:col-span-1"
-                  disabled={isPending}
-                  onClick={() => toggleFavoriteMutation(item.id)}
-                  variant="outline"
+              </Link>
+              <span
+                className={cn(
+                  "pointer-events-none absolute left-2.5 top-2.5 rounded-full px-2.5 py-[5px] font-mono text-[9px] uppercase tracking-[0.12em]",
+                  flag.onLime ? "bg-lime text-ink" : "bg-ink/[0.86] text-paper"
+                )}
+              >
+                {flag.label}
+              </span>
+              <button
+                aria-label="Remove from wishlist"
+                className="absolute right-2 top-2 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/[0.94] transition-transform hover:scale-105 disabled:opacity-60"
+                disabled={isPending}
+                onClick={() => toggleFavorite(product.id)}
+                type="button"
+              >
+                <Heart className="h-[15px] w-[15px] fill-lime text-ink" strokeWidth={1.9} />
+              </button>
+            </div>
+
+            <div className="flex flex-1 flex-col gap-2.5 p-3.5">
+              <Link
+                className="line-clamp-2 text-[14.5px] font-semibold leading-[1.3] hover:text-lime-dark"
+                href={`/products/${product.id}`}
+              >
+                {product.title}
+              </Link>
+              <div className="flex items-baseline gap-[7px]">
+                <span className="text-[20px] font-extrabold tracking-[-0.03em]">
+                  ${product.price.toLocaleString()}
+                </span>
+                <span
+                  className={cn(
+                    "font-mono text-[10.5px]",
+                    originalPrice ? "text-lime-dark" : "text-paper-faint"
+                  )}
                 >
-                  <HeartOff className="mr-2 h-4 w-4" />
-                  Remove
-                </Button>
-              </motion.article>
-            );
-          })}
-        </AnimatePresence>
-      </div>
+                  {originalPrice
+                    ? `−$${(originalPrice - product.price).toLocaleString()}`
+                    : `${product.favoriteCount ?? 0} saved`}
+                </span>
+              </div>
+
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-[11px]">
+                <span className="min-w-0 truncate text-[12px] text-ink-muted">
+                  {product.location || WISHLIST_STATS.nearbyNote}
+                </span>
+                <button
+                  className="h-[31px] flex-none rounded-full bg-lime px-[13px] text-[12.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-40"
+                  disabled={isSold || product.quantity <= 0}
+                  onClick={() => {
+                    setInstantBuyItem({
+                      id: product.id,
+                      title: product.title,
+                      price: product.price,
+                      image,
+                      quantity: 1,
+                      stock: product.quantity,
+                      sellerId: product.seller?.id,
+                      sellerName: product.seller?.name ?? undefined,
+                      condition: product.condition,
+                      originalPrice: product.originalPrice ?? undefined,
+                    });
+                    router.push("/checkout");
+                  }}
+                  type="button"
+                >
+                  {isSold ? "Gone" : "Buy"}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }

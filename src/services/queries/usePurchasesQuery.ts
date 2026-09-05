@@ -12,16 +12,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { TransactionQueryParams, UpdateItemStatus } from "../api/purchase";
 import { toast } from "sonner";
 
-export function useGetPurchases(params: TransactionQueryParams) {
+export function useGetPurchases(params: TransactionQueryParams, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["purchases", params],
+    enabled: options?.enabled ?? true,
     queryFn: () => getPurchases(params),
   });
 }
 
-export function useGetMySales(params?: TransactionQueryParams) {
+export function useGetMySales(params?: TransactionQueryParams, options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["mySales", params],
+    enabled: options?.enabled ?? true,
     queryFn: () => getMySales(params),
   });
 }
@@ -33,9 +35,10 @@ export function useGetMySalesItems(params?: TransactionQueryParams) {
   });
 }
 
-export function useGetMyStats() {
+export function useGetMyStats(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: ["myTransactionStats"],
+    enabled: options?.enabled ?? true,
     queryFn: () => getMyStats(),
   });
 }

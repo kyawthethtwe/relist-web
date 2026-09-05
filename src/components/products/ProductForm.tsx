@@ -216,9 +216,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
               animate={{ opacity: 1, y: 0 }}
               className="page-card p-6 md:p-7"
             >
-              <h2 className="mb-4 text-2xl font-black tracking-tight text-slate-900">
-                Product Images
-              </h2>
+              <h2 className="mb-4 text-2xl font-black tracking-tight text-ink">Product Images</h2>
               <FormField
                 control={form.control}
                 name="images"
@@ -268,9 +266,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                 transition={{ delay: 0.2 + sectionIndex * 0.1 }}
                 className="page-card p-6 md:p-7"
               >
-                <h2 className="mb-6 text-xl font-black tracking-tight text-slate-900">
-                  {section.title}
-                </h2>
+                <h2 className="mb-6 text-xl font-black tracking-tight text-ink">{section.title}</h2>
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {/* Basic Information Fields */}
                   {section.title === "Basic Information" && (
@@ -718,14 +714,14 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
               className="page-card p-6 md:p-7"
             >
               <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-xl font-black tracking-tight text-slate-900">
+                <h2 className="text-xl font-black tracking-tight text-ink">
                   Additional Attributes
                 </h2>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="rounded-lg border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border-line bg-white text-ink-soft hover:bg-accent"
                   onClick={() => appendAttribute({ key: "", value: "" })}
                 >
                   <Plus className="mr-2 h-4 w-4" />

@@ -21,28 +21,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <Providers>
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,_rgba(254,243,199,0.45),_transparent_45%),radial-gradient(circle_at_top_right,_rgba(204,251,241,0.45),_transparent_40%),#f8fafc]">
-        <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur">
+      <div className="min-h-screen bg-paper">
+        <header className="border-b border-line bg-white/90 backdrop-blur">
           <MainPadding className="flex flex-wrap items-center justify-between gap-3 py-4">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-slate-900 to-sky-800 text-white">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-lime">
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-                  Admin
-                </p>
-                <h1 className="text-lg font-black tracking-tight text-slate-900">
-                  ReVibe Control Center
+                <p className="relist-meta">Admin</p>
+                <h1 className="text-2xl font-black tracking-[-0.04em] text-ink">
+                  Relist Control Center
                 </h1>
               </div>
             </div>
 
-            <Button
-              asChild
-              className="h-10 rounded-xl border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-              variant="outline"
-            >
+            <Button asChild className="h-10" variant="outline">
               <Link href="/">Exit admin</Link>
             </Button>
           </MainPadding>
@@ -54,10 +48,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
               return (
                 <Link
-                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
                     isActive
-                      ? "border-sky-200 bg-sky-50 text-sky-700"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                      ? "border-ink bg-ink text-paper"
+                      : "border-line bg-white text-ink-soft hover:bg-accent"
                   }`}
                   href={link.href}
                   key={link.href}

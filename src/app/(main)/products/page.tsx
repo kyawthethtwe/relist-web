@@ -1,11 +1,8 @@
 "use client";
 
-import ActiveFilterChips from "@/components/products/activeFilterChips";
-import FilterSidebar from "@/components/products/filterSidebar";
+import FilterSidebar, { type AppliedFilters } from "@/components/products/filterSidebar";
+import ListingToolbar, { type ListingView } from "@/components/products/listingToolbar";
 import ProductListings from "@/components/products/productListing";
-import MainPadding from "@/components/theme/MainPadding";
-import PageIntro from "@/components/theme/PageIntro";
-import { Button } from "@/components/ui/button";
 import {
   ProductSearchState,
   ProductSortOption,
@@ -14,9 +11,8 @@ import {
   serializeProductSearchState,
 } from "@/lib/product-search-state";
 import { useGetCategories } from "@/services/queries/categoryQueries";
-import { SlidersHorizontal } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 
 const toSlug = (value: string) =>
   value
@@ -27,6 +23,8 @@ const toSlug = (value: string) =>
 
 function ProductPage() {
   const [filterOpen, setFilterOpen] = useState(false);
+  const [view, setView] = useState<ListingView>("grid");
+  const [total, setTotal] = useState(0);
   const router = useRouter();
   const searchParams = useSearchParams();
   const state = parseProductSearchState(searchParams);
@@ -40,97 +38,60 @@ function ProductPage() {
 
   const pushState = (nextState: ProductSearchState) => {
     const query = serializeProductSearchState(nextState).toString();
-    router.push(query ? `/products?${query}` : "/products");
+    router.push(query ? `/products?${query}` : "/products", { scroll: false });
   };
 
-  const updateState = (patch: Partial<ProductSearchState>, options?: { resetPage?: boolean }) => {
-    const resetPage = options?.resetPage ?? true;
-    pushState({
-      ...state,
-      ...patch,
-      page: resetPage ? 1 : (patch.page ?? state.page),
-    });
-  };
+  // "Load more" owns paging now, so every filter change resets to page 1.
+  const updateState = (patch: Partial<ProductSearchState>) =>
+    pushState({ ...state, ...patch, page: 1 });
 
-  const clearFilters = () => {
-    updateState({
-      category: undefined,
-      minPrice: undefined,
-      maxPrice: undefined,
-    });
-  };
-
-  const clearAll = () => {
+  const clearAll = () =>
     pushState({
       q: undefined,
       category: undefined,
       minPrice: undefined,
       maxPrice: undefined,
+      condition: undefined,
       sort: getDefaultSort(undefined),
       page: 1,
     });
-  };
+
+  const handleTotalChange = useCallback((next: number) => setTotal(next), []);
+
+  const heading = state.q ? `Results for “${state.q}”` : (selectedCategory?.name ?? "All listings");
 
   return (
-    <div className="bg-[radial-gradient(circle_at_top_left,_rgba(254,243,199,0.45),_transparent_45%),radial-gradient(circle_at_top_right,_rgba(204,251,241,0.45),_transparent_40%),#f8fafc]">
-      <MainPadding>
-        <PageIntro
-          actions={
-            <Button
-              className="h-10 rounded-xl lg:hidden"
-              onClick={() => setFilterOpen(true)}
-              type="button"
-              variant="outline"
-            >
-              <SlidersHorizontal size={16} />
-              <span className="ml-2">Filters</span>
-            </Button>
-          }
-          description="Use header search and refine listings with category, price, and sorting controls."
-          kicker="Product Browsing"
-          title={
-            selectedCategory?.name
-              ? `${selectedCategory.name} Picks`
-              : state.q
-                ? `Results for "${state.q}"`
-                : "Discover Fresh Listings"
-          }
-        />
-      </MainPadding>
+    <div className="bg-paper">
+      <div className="shell-wide pt-6">
+        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+          <h1 className="text-[34px] font-black leading-none tracking-[-0.045em]">{heading}</h1>
+          <span className="font-mono text-[12.5px] text-ink-meta">
+            {total.toLocaleString()} item{total === 1 ? "" : "s"}
+          </span>
+        </div>
+      </div>
 
-      <MainPadding className="flex flex-col gap-8 pb-12 lg:flex-row">
+      <ListingToolbar
+        categoryName={selectedCategory?.name}
+        onClearAll={clearAll}
+        onOpenFilters={() => setFilterOpen(true)}
+        onSortChange={(sort: ProductSortOption) => updateState({ sort })}
+        onUpdate={updateState}
+        onViewChange={setView}
+        state={state}
+        view={view}
+      />
+
+      <div className="shell-wide grid items-start gap-8 pb-24 pt-6 lg:grid-cols-[252px_1fr]">
         <FilterSidebar
           isOpen={filterOpen}
-          onApplyFilters={(filters) => updateState(filters)}
-          onClearAll={clearAll}
-          onClearFilters={clearFilters}
+          onApplyFilters={(filters: Partial<AppliedFilters>) => updateState(filters)}
           onClose={() => setFilterOpen(false)}
           state={state}
         />
 
-        <div className="flex-1">
-          <ActiveFilterChips
-            categoryName={selectedCategory?.name}
-            maxPrice={state.maxPrice}
-            minPrice={state.minPrice}
-            onClearAll={clearAll}
-            onClearFilters={clearFilters}
-            onRemoveCategory={() => updateState({ category: undefined })}
-            onRemovePrice={() => updateState({ minPrice: undefined, maxPrice: undefined })}
-            onRemoveQuery={() => {
-              const nextSort = state.sort === "relevance" ? getDefaultSort(undefined) : state.sort;
-              updateState({ q: undefined, sort: nextSort });
-            }}
-            query={state.q}
-          />
-
-          <ProductListings
-            onPageChange={(page) => updateState({ page }, { resetPage: false })}
-            onSortChange={(sort: ProductSortOption) => updateState({ sort })}
-            state={state}
-          />
-        </div>
-      </MainPadding>
+        <ProductListings onTotalChange={handleTotalChange} state={state} view={view} />
+      </div>
     </div>
   );
 }

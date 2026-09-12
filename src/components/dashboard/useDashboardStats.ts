@@ -9,6 +9,7 @@ import {
 } from "@/components/dashboard/dashboard-mock";
 import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
 import type { DashboardSection } from "@/components/dashboard/sections";
+import { formatPrice } from "@/lib/money";
 import { ProductStatus, type ProductWithImages } from "@/types/IProduct";
 import { useGetUserFavorites, useGetUserProducts } from "@/services/queries/productQueries";
 import {
@@ -28,7 +29,7 @@ export interface StatCard {
   note?: string;
 }
 
-const money = (value: number) => `$${Math.round(value).toLocaleString()}`;
+const money = (value: number) => formatPrice(Math.round(value));
 
 /** The design's four chips; `expired` and anything unmapped shows under All only. */
 export function bucketOf(status: ProductStatus): "active" | "draft" | "sold" | "other" {

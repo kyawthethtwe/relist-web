@@ -2,7 +2,8 @@
 
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
 import OrderSummaryRail from "@/components/cart/OrderSummaryRail";
-import { groupBySeller, money, summarise } from "@/components/cart/cart-groups";
+import { groupBySeller, summarise } from "@/components/cart/cart-groups";
+import { formatMoney } from "@/lib/money";
 import { conditionDotClass, conditionLabel } from "@/lib/product-search-state";
 import { cn, initialsOf } from "@/lib/utils";
 import { useToggleFavorite } from "@/services/queries/productQueries";
@@ -20,6 +21,7 @@ export default function CartPage() {
   const items = useCartStore((state) => state.items);
   const removeItem = useCartStore((state) => state.removeItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
+  const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
   const { mutate: toggleFavorite } = useToggleFavorite();
 
   const groups = useMemo(() => groupBySeller(items), [items]);
@@ -215,11 +217,11 @@ export default function CartPage() {
 
                       <div className="flex flex-none flex-row items-baseline gap-2 sm:flex-col sm:items-end sm:gap-1">
                         <span className="text-[21px] font-extrabold tracking-[-0.03em]">
-                          {money(item.price * item.quantity)}
+                          {formatMoney(item.price * item.quantity)}
                         </span>
                         {item.originalPrice && item.originalPrice > item.price && (
                           <span className="text-[12.5px] text-ink-faint line-through">
-                            {money(item.originalPrice * item.quantity)}
+                            {formatMoney(item.originalPrice * item.quantity)}
                           </span>
                         )}
                       </div>
@@ -249,7 +251,13 @@ export default function CartPage() {
 
           <OrderSummaryRail
             items={items}
-            onPrimary={() => router.push("/checkout")}
+            onPrimary={() => {
+              // Checkout pays for a "Buy now" item ahead of the cart, and that
+              // item is persisted until it is paid for — so an abandoned Buy now
+              // would otherwise replace this basket at checkout.
+              setInstantBuyItem(null);
+              router.push("/checkout");
+            }}
             primaryLabel="Continue to checkout"
           />
         </div>

@@ -57,6 +57,3 @@ export function summarise(items: CartItem[]): OrderTotals {
 
   return { itemCount, sellerCount: sellers.size, subtotal, saved };
 }
-
-export const money = (value: number) =>
-  `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

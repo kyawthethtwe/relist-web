@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import StatusBadge from "@/components/theme/StatusBadge";
+import { formatMoney } from "@/lib/money";
 import { itemStatusLabel } from "@/lib/order-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -116,12 +117,12 @@ export default function SaleDetailsPage() {
                       <div className="text-right">
                         <p className="text-xs text-ink-soft">Net payout</p>
                         <p className="text-lg font-black text-emerald-700">
-                          ${item.sellerPayout.toFixed(2)}
+                          {formatMoney(item.sellerPayout)}
                         </p>
                       </div>
                     </div>
                     <p className="mt-1 text-xs text-ink-soft md:text-sm">
-                      ${item.unitPrice.toFixed(2)} x {item.quantity} unit(s)
+                      {formatMoney(item.unitPrice)} x {item.quantity} unit(s)
                     </p>
                     <div className="mt-2">
                       <StatusBadge
@@ -224,7 +225,7 @@ export default function SaleDetailsPage() {
             <CardContent className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-ink-soft">Sale subtotal</span>
-                <span className="font-medium text-ink">${myTotalRevenue.toFixed(2)}</span>
+                <span className="font-medium text-ink">{formatMoney(myTotalRevenue)}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-ink-soft">Platform fee</span>
@@ -232,7 +233,7 @@ export default function SaleDetailsPage() {
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-base">
                 <span className="font-semibold text-ink-soft">Net earning</span>
-                <span className="font-black text-emerald-700">${myTotalEarnings.toFixed(2)}</span>
+                <span className="font-black text-emerald-700">{formatMoney(myTotalEarnings)}</span>
               </div>
             </CardContent>
           </Card>

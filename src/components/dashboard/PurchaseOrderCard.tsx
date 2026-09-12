@@ -1,6 +1,7 @@
 "use client";
 
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
+import { formatMoney } from "@/lib/money";
 import { getOrderStatus } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/services/api/purchase";
@@ -117,7 +118,7 @@ const PurchaseOrderCard = ({ transaction }: { transaction: Transaction }) => {
 
         <div className="flex flex-none flex-col items-end gap-2">
           <span className="text-[22px] font-extrabold tracking-[-0.03em]">
-            ${transaction.totalAmount.toFixed(2)}
+            {formatMoney(transaction.totalAmount)}
           </span>
           <Link
             className="flex h-8 items-center rounded-full border-[1.5px] border-ink px-3.5 text-[12.5px] font-bold text-ink transition-colors hover:bg-line-soft"

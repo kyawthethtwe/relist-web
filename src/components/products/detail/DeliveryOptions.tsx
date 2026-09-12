@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/money";
 import { MapPin, Truck } from "lucide-react";
 import ListingSection from "./ListingSection";
 import type { ListingMock } from "./listing-mock";
@@ -19,7 +20,7 @@ const DeliveryOptions = ({ location, mock }: { location?: string | null; mock: L
             </span>
             <span className="text-[16.5px] font-extrabold tracking-[-0.02em]">Shipping</span>
           </div>
-          <span className="text-[15px] font-extrabold">${mock.shipping.price}</span>
+          <span className="text-[15px] font-extrabold">{formatPrice(mock.shipping.price)}</span>
         </div>
         <p className="m-0 text-[14.5px] leading-[1.5] text-ink-muted">{mock.shipping.blurb}</p>
       </div>

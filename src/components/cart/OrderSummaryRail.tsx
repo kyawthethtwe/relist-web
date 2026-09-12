@@ -1,6 +1,7 @@
 "use client";
 
-import { money, summarise } from "@/components/cart/cart-groups";
+import { summarise } from "@/components/cart/cart-groups";
+import { formatMoney } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { CartItem } from "@/services/stores/cart";
 import { Check, ShieldCheck } from "lucide-react";
@@ -57,7 +58,7 @@ const OrderSummaryRail = ({
             <span className="text-[14.5px] text-ink-muted">
               {itemCount} item{itemCount === 1 ? "" : "s"}
             </span>
-            <span className="text-[14.5px] font-semibold">{money(subtotal)}</span>
+            <span className="text-[14.5px] font-semibold">{formatMoney(subtotal)}</span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -83,11 +84,11 @@ const OrderSummaryRail = ({
             <span className="text-[16px] font-extrabold tracking-[-0.02em]">Total</span>
             <div className="flex flex-col items-end gap-0.5">
               <span className="text-[26px] font-black leading-none tracking-[-0.035em]">
-                {money(subtotal)}
+                {formatMoney(subtotal)}
               </span>
               {saved > 0 && (
                 <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lime-dark">
-                  You saved {money(saved)}
+                  You saved {formatMoney(saved)}
                 </span>
               )}
             </div>

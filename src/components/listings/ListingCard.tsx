@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { formatMoney } from "@/lib/money";
 import { ProductStatus } from "@/types/IProduct";
 import Image from "next/image";
 import type React from "react";
@@ -55,7 +56,7 @@ export default function ListingCard({ listing, actions }: ListingProps) {
         <h3 className="line-clamp-2 text-sm font-semibold text-ink md:text-base">
           {listing.title}
         </h3>
-        <p className="text-lg font-black text-sky-700">${listing.price.toFixed(2)}</p>
+        <p className="text-lg font-black text-sky-700">{formatMoney(listing.price)}</p>
       </CardContent>
       {actions && <CardFooter className="p-4 pt-0">{actions}</CardFooter>}
     </Card>

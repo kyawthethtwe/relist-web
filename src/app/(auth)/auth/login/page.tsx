@@ -12,9 +12,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { loginSchema, type LoginFormData } from "@/lib/auth-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -37,7 +38,10 @@ export default function LoginPage() {
       // Redirect to dashboard or home page
       router.push("/");
     } catch (error) {
-      console.error("Login error:", error);
+      // Cleared by handleSubmit on the next attempt.
+      form.setError("root", {
+        message: getApiErrorMessage(error, "Something went wrong. Please try again."),
+      });
     }
   }
 
@@ -52,6 +56,24 @@ export default function LoginPage() {
     >
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          {form.formState.errors.root && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-[13px] border border-danger-line bg-white px-4 py-3.5"
+            >
+              <AlertCircle
+                className="mt-0.5 h-[17px] w-[17px] flex-none text-danger"
+                strokeWidth={2.1}
+              />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-[14px] font-bold text-danger">Could not sign you in</span>
+                <span className="text-[13.5px] text-ink-muted">
+                  {form.formState.errors.root.message}
+                </span>
+              </div>
+            </div>
+          )}
+
           <FormField
             control={form.control}
             name="email"

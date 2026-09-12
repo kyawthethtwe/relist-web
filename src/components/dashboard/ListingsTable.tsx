@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
+import { formatPrice } from "@/lib/money";
 import { cn, timeAgo } from "@/lib/utils";
 import type { ProductWithImages } from "@/types/IProduct";
 import { Heart, ImageIcon, MoreHorizontal, Share2 } from "lucide-react";
@@ -109,7 +110,7 @@ const ListingsTable = ({
         const priceNote = !image
           ? "no photos yet"
           : originalPrice
-            ? `was $${originalPrice.toLocaleString()}`
+            ? `was ${formatPrice(originalPrice)}`
             : bucket === "sold"
               ? "sold"
               : `${product.quantity} in stock`;
@@ -151,7 +152,7 @@ const ListingsTable = ({
 
             <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0.5">
               <span className="text-[16px] font-extrabold tracking-[-0.025em]">
-                ${product.price.toLocaleString()}
+                {formatPrice(product.price)}
               </span>
               <span className="font-mono text-[10px] text-paper-faint">{priceNote}</span>
             </div>

@@ -1,3 +1,4 @@
+import { formatPrice } from "@/lib/money";
 import { ProductCondition, type ProductWithImages } from "@/types/IProduct";
 
 /**
@@ -131,7 +132,7 @@ export function buildListingMock(product: ProductWithImages): ListingMock {
     },
 
     shipping: {
-      price: between(`${id}:ship`, 4, 12),
+      price: between(`${id}:ship`, 40, 120),
       blurb: "Tracked courier, 2–3 business days. Seller covers the return if it comes back.",
     },
 
@@ -140,7 +141,7 @@ export function buildListingMock(product: ProductWithImages): ListingMock {
       blurb: "Staffed pickup point, open until 9pm.",
     },
 
-    priceInsight: `$${between(`${id}:avg`, 12, 60)} under the 30-day average for this category`,
+    priceInsight: `${formatPrice(between(`${id}:avg`, 120, 600))} under the 30-day average for this category`,
 
     seller: {
       verifiedCopy: `ID verified · joined ${2021 + (hashOf(`${id}:joined`) % 5)}`,
@@ -164,7 +165,7 @@ export function buildListingMock(product: ProductWithImages): ListingMock {
         id: `${id}-q2`,
         author: askers[1],
         askedAt: "4 hours ago",
-        body: `Would you take $${Math.max(Math.round(askingPrice * 0.85), 1).toLocaleString()} for it?`,
+        body: `Would you take ${formatPrice(Math.max(Math.round(askingPrice * 0.85), 1))} for it?`,
       },
     ],
 

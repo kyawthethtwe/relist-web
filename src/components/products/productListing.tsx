@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/money";
 import {
   ProductSearchState,
   conditionDotClass,
@@ -146,12 +147,12 @@ const ListRow = ({ product }: { product: ProductWithImages }) => {
       <div className="hidden min-w-[186px] flex-none flex-col items-end justify-between gap-3 border-l border-line-soft py-0.5 pl-5 pr-1 sm:flex">
         <div className="flex flex-col items-end gap-0.5">
           <span className="text-[26px] font-extrabold leading-none tracking-[-0.035em]">
-            ${product.price.toLocaleString()}
+            {formatPrice(product.price)}
           </span>
           {originalPrice && (
             <div className="flex items-baseline gap-[7px]">
               <span className="text-[12.5px] text-ink-faint line-through">
-                ${originalPrice.toLocaleString()}
+                {formatPrice(originalPrice)}
               </span>
               {discount ? (
                 <span className="font-mono text-[10.5px] text-lime-dark">&minus;{discount}%</span>

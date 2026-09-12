@@ -3,6 +3,7 @@
 import FilterChips from "@/components/dashboard/FilterChips";
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
 import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
+import { formatMoney } from "@/lib/money";
 import type { ItemStatus } from "@/services/api/purchase";
 import { useGetMySales } from "@/services/queries/usePurchasesQuery";
 import { useUserStore } from "@/services/stores/user";
@@ -78,7 +79,7 @@ export default function SellerSalesPage() {
           <div className="flex flex-col gap-0.5">
             <span className="text-[13px] text-paper-dim">Available to withdraw</span>
             <span className="text-[26px] font-black leading-none tracking-[-0.035em] text-paper">
-              ${payouts.available.toFixed(2)}
+              {formatMoney(payouts.available)}
             </span>
           </div>
         </div>
@@ -89,7 +90,7 @@ export default function SellerSalesPage() {
               In escrow
             </span>
             <span className="text-[17px] font-extrabold text-paper">
-              ${payouts.escrow.toFixed(2)}
+              {formatMoney(payouts.escrow)}
             </span>
           </div>
           <button
@@ -188,10 +189,10 @@ export default function SellerSalesPage() {
 
                   <div className="flex items-baseline gap-2 md:flex-col md:items-start md:gap-0.5">
                     <span className="text-[16px] font-extrabold tracking-[-0.025em]">
-                      ${Number(item.sellerPayout ?? 0).toFixed(2)}
+                      {formatMoney(Number(item.sellerPayout ?? 0))}
                     </span>
                     <span className="font-mono text-[10px] text-paper-faint">
-                      after ${Number(item.commissionAmount ?? 0).toFixed(2)} fee
+                      after {formatMoney(Number(item.commissionAmount ?? 0))} fee
                     </span>
                   </div>
 

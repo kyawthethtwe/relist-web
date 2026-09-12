@@ -54,9 +54,7 @@ export function useLogin() {
       }
       toast.success("Login successful!");
     },
-    onError: () => {
-      toast.error("Login failed. Please check your credentials.");
-    },
+    // No error toast: the login form shows the reason inline.
   });
 }
 

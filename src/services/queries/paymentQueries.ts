@@ -7,6 +7,7 @@ import {
   CreateTransactionDto,
   CreatePaymentIntentDto,
 } from "../api/payment";
+import { cancelTransaction } from "../api/purchase";
 
 // Create transaction mutation
 export function useCreateTransaction() {
@@ -25,6 +26,15 @@ export function useCreatePaymentIntent() {
     onError: (error) => {
       console.error("Failed to create payment intent:", error);
     },
+  });
+}
+
+// Cancel an order whose payment could not be started, so the stock it reserved
+// goes back on sale. Silent: the checkout page reports the payment error itself.
+export function useReleaseTransaction() {
+  return useMutation({
+    mutationFn: (transactionId: string) =>
+      cancelTransaction(transactionId, "Payment could not be started"),
   });
 }
 

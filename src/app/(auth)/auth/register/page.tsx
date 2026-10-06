@@ -12,6 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { registerSchema, type RegisterFormData } from "@/lib/auth-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -100,9 +101,9 @@ export default function RegisterPage() {
               <FormItem className="space-y-2">
                 <FormLabel className="text-sm font-medium">Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="Create a password"
+                    autoComplete="new-password"
                     className="h-11 text-base"
                     {...field}
                     disabled={isPending}
@@ -120,9 +121,9 @@ export default function RegisterPage() {
               <FormItem className="space-y-2">
                 <FormLabel className="text-sm font-medium">Confirm Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="••••••••"
+                    autoComplete="new-password"
                     className="h-11 text-base"
                     {...field}
                     disabled={isPending}

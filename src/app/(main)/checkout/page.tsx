@@ -7,7 +7,11 @@ import CheckoutForm from "@/components/checkout/CheckoutForm";
 import { formatMoney } from "@/lib/money";
 import { checkoutFormSchema, type CheckoutFormData } from "@/lib/schema";
 import { cn } from "@/lib/utils";
-import { useCreatePaymentIntent, useCreateTransaction } from "@/services/queries/paymentQueries";
+import {
+  useCreatePaymentIntent,
+  useCreateTransaction,
+  useReleaseTransaction,
+} from "@/services/queries/paymentQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Elements } from "@stripe/react-stripe-js";
@@ -48,6 +52,7 @@ export default function Checkout() {
 
   const createTransactionMutation = useCreateTransaction();
   const createPaymentIntentMutation = useCreatePaymentIntent();
+  const releaseTransactionMutation = useReleaseTransaction();
 
   const form = useForm<CheckoutFormData>({
     defaultValues: {
@@ -98,9 +103,16 @@ export default function Checkout() {
         },
       });
 
-      const paymentData = await createPaymentIntentMutation.mutateAsync({
-        transactionId: transaction.id,
-      });
+      const paymentData = await createPaymentIntentMutation
+        .mutateAsync({ transactionId: transaction.id })
+        .catch(async (err: unknown) => {
+          // The order has already taken the items off sale, and nothing can pay
+          // for it now. Cancel it instead of leaving them hidden until the
+          // 30-minute expiry sweep — which also blocked the buyer's own retry.
+          // Best effort: if this fails too, the sweep still releases them.
+          await releaseTransactionMutation.mutateAsync(transaction.id).catch(() => undefined);
+          throw err;
+        });
 
       setTransactionId(transaction.id);
       setClientSecret(paymentData.clientSecret);
@@ -127,7 +139,12 @@ export default function Checkout() {
     router.push(`/order-confirmation/${transactionId}`);
   };
 
-  const creating = createTransactionMutation.isPending || createPaymentIntentMutation.isPending;
+  // Includes the release: a retry sent before the stock is back would find the
+  // items still held and fail as "not available".
+  const creating =
+    createTransactionMutation.isPending ||
+    createPaymentIntentMutation.isPending ||
+    releaseTransactionMutation.isPending;
   const readyToPay = Boolean(clientSecret && transactionId);
 
   if (items.length === 0) {

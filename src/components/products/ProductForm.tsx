@@ -162,7 +162,12 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
       };
 
       if (mode === "edit" && productId) {
-        await updateProduct({ id: productId, data: payload, imageFiles });
+        // Send quantity only when the seller changed it. The field shows at
+        // least 1, so an untouched save used to put a sold-out listing back on
+        // sale — and could overwrite stock a checkout had reserved meanwhile.
+        const { quantity, ...unchangedStock } = payload;
+        const data = quantity === (productData?.quantity || 1) ? unchangedStock : payload;
+        await updateProduct({ id: productId, data, imageFiles });
         router.push(`/dashboard/listings`);
       } else {
         // Create mode

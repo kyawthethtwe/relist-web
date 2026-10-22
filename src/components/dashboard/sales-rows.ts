@@ -32,19 +32,19 @@ export function flattenSaleRows(
 }
 
 /**
- * Escrow is the platform's own rule (see the parent CLAUDE.md): money is held
- * until the item is delivered, so anything paid-or-shipped is still in escrow
- * and only delivered items are withdrawable. Both figures are real.
+ * Relist arranges a seller's payout after the item is delivered; there is no
+ * escrow and no self-serve withdrawal. So delivered items are payout due, and
+ * paid-or-shipped ones are still awaiting delivery. Both figures are real.
  */
 export function summarisePayouts(rows: SaleRow[]) {
-  let available = 0;
-  let escrow = 0;
+  let payoutDue = 0;
+  let awaitingDelivery = 0;
 
   for (const { item } of rows) {
     const payout = Number(item.sellerPayout ?? 0);
-    if (item.status === "delivered") available += payout;
-    else if (item.status === "paid" || item.status === "shipped") escrow += payout;
+    if (item.status === "delivered") payoutDue += payout;
+    else if (item.status === "paid" || item.status === "shipped") awaitingDelivery += payout;
   }
 
-  return { available, escrow };
+  return { payoutDue, awaitingDelivery };
 }

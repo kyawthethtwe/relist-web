@@ -5,7 +5,14 @@ import { PRODUCT_CONDITIONS, conditionLabel } from "@/lib/product-search-state";
 import { ProductCondition } from "@/types/IProduct";
 import { AlertCircle, Check } from "lucide-react";
 import ListingSection from "./ListingSection";
-import type { ConditionNote } from "./listing-mock";
+
+export type ConditionNoteTone = "good" | "caution";
+
+/** A fact about the item's condition that comes from the listing itself. */
+export interface ConditionNote {
+  text: string;
+  tone: ConditionNoteTone;
+}
 
 /**
  * The design draws a five-rung ladder from "For parts" up to "Unworn".

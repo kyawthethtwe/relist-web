@@ -15,14 +15,12 @@ const MODEL_SLIDE = -1;
 const ListingGallery = ({
   product,
   images,
-  conditionNote,
   isFavorited,
   onToggleFavorite,
   favoritePending,
 }: {
   product: ProductWithImages;
   images: string[];
-  conditionNote: string;
   isFavorited: boolean;
   onToggleFavorite: () => void;
   favoritePending: boolean;
@@ -107,12 +105,7 @@ const ListingGallery = ({
               <span
                 className={cn("h-1.5 w-1.5 rounded-full", conditionDotClass(product.condition))}
               />
-              {/* TODO: MOCK — the trailing note ("worn twice" in the design) needs
-                  a free-text condition field on the Product entity. */}
-              <span className="whitespace-nowrap text-[11.5px] font-bold">
-                {condition}
-                <span className="hidden sm:inline"> &middot; {conditionNote}</span>
-              </span>
+              <span className="whitespace-nowrap text-[11.5px] font-bold">{condition}</span>
             </span>
           )}
         </div>

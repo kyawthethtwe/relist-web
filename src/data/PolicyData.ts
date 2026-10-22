@@ -211,79 +211,53 @@ export const policyData: PolicyData[] = [
   },
   {
     id: "refunds",
-    title: "Refund & Return Policy",
-    description: "Our policies for returns, refunds, and exchanges",
+    title: "Cancellation & Refund Policy",
+    description: "When you can cancel an order and how refunds work",
     sections: [
       {
-        title: "Return Eligibility",
+        title: "Cancelling an Order",
         content: [
           {
-            heading: "Eligible Items",
-            text: "Most items purchased on our platform can be returned within 14 days of delivery, provided they are in the same condition as when you received them. Certain categories of items, such as personalized goods, digital products, and intimate items, are not eligible for return due to health and hygiene reasons.",
+            heading: "Before It Ships",
+            text: "You can cancel an order until the seller marks your item as shipped. The full amount you paid is refunded to your original payment method. To cancel, contact our support team with your order number.",
           },
           {
-            heading: "Condition of Returns",
-            text: "Items must be returned in their original packaging, with all tags and labels attached, and in the same condition as when you received them. Items that are damaged, used, or missing parts may not be eligible for a full refund.",
+            heading: "Unpaid Orders",
+            text: "If you don't complete payment within 30 minutes of placing an order, it's cancelled automatically and the items go back on sale. You are not charged.",
+          },
+          {
+            heading: "After It Ships",
+            text: "Once an item has shipped, the order can't be cancelled. If something is wrong with it, see Problems With an Order below.",
           },
         ],
       },
       {
-        title: "Return Process",
+        title: "Problems With an Order",
         content: [
           {
-            heading: "Initiating a Return",
-            text: "To initiate a return, go to your order history, select the order containing the item you wish to return, and follow the return instructions. You will need to specify the reason for the return and may be required to provide photos of the item.",
+            heading: "Contacting Support",
+            text: "If an item arrives damaged, is significantly different from its description, or doesn't arrive, contact our support team as soon as possible with your order number and photos.",
           },
           {
-            heading: "Return Shipping",
-            text: "You are responsible for the cost of return shipping unless the item was received damaged, defective, or if we sent you the wrong item. In these cases, we will provide a prepaid return shipping label.",
+            heading: "How We Decide",
+            text: "Our team reviews each case individually and decides whether a refund is due. There is no automatic return window, and returns aren't arranged through the platform; if we need you to send an item back, we'll tell you how.",
+          },
+        ],
+      },
+      {
+        title: "Refunds",
+        content: [
+          {
+            heading: "Refund Method",
+            text: "Refunds go back to the original payment method through Stripe. We don't offer store credit or exchanges.",
+          },
+          {
+            heading: "Refund Amount",
+            text: "A refund covers the full amount you paid for the order.",
           },
           {
             heading: "Processing Time",
-            text: "Once we receive your return, we will inspect the item and process your refund within 5-7 business days. You will receive an email notification when your refund has been processed.",
-          },
-        ],
-      },
-      {
-        title: "Refund Policy",
-        content: [
-          {
-            heading: "Refund Methods",
-            text: "Refunds will be issued to the original payment method used for the purchase. If the original payment method is no longer available, we may issue the refund as store credit.",
-          },
-          {
-            heading: "Partial Refunds",
-            text: "We may issue partial refunds for items that are returned with signs of use, damage, or missing parts. The refund amount will be determined based on the condition of the returned item.",
-          },
-          {
-            heading: "Refund Processing Time",
-            text: "After your refund is processed, it may take an additional 5-10 business days for the funds to appear in your account, depending on your payment provider's policies.",
-          },
-        ],
-      },
-      {
-        title: "Exchanges",
-        content: [
-          {
-            heading: "Exchange Process",
-            text: "If you wish to exchange an item for a different size, color, or variant, you can request an exchange instead of a return. The exchange process follows the same steps as the return process, but you will need to specify the item you want in exchange.",
-          },
-          {
-            heading: "Availability",
-            text: "Exchanges are subject to the availability of the requested item. If the item is not available, we will process a refund instead.",
-          },
-        ],
-      },
-      {
-        title: "Damaged or Defective Items",
-        content: [
-          {
-            heading: "Reporting Damage",
-            text: "If you receive a damaged or defective item, please report it within 48 hours of delivery by contacting our customer support team with photos of the damage.",
-          },
-          {
-            heading: "Resolution Options",
-            text: "For damaged or defective items, we offer the following options: full refund, replacement (if available), or store credit with an additional 10% bonus.",
+            text: "Refunds are sent as soon as they're approved. It usually takes 5–10 business days for the money to appear, depending on your bank.",
           },
         ],
       },
@@ -392,7 +366,7 @@ export const policyData: PolicyData[] = [
         content: [
           {
             heading: "Account Requirements",
-            text: "To sell on our platform, you must have a verified account with a valid email address, phone number, and payment method. Depending on your location and the volume of sales, you may also be required to provide additional information for tax purposes.",
+            text: "To sell on Relist you need an account with a valid email address. Depending on your location and the volume of sales, you may also be required to provide additional information for tax purposes.",
           },
           {
             heading: "Seller Performance Standards",
@@ -437,11 +411,11 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Platform Fees",
-            text: "We charge a commission of 10% on the final sale price (including shipping) for each successful transaction. This fee is automatically deducted from your payout. There are no listing fees or monthly subscription fees.",
+            text: "Relist keeps a commission of 5% of the sale price of each item sold. It is deducted from your payout. There are no listing fees or monthly subscription fees.",
           },
           {
-            heading: "Payment Processing Fees",
-            text: "Payment processing fees of 2.9% + $0.30 per transaction apply to all sales. These fees are in addition to the platform commission and are also deducted from your payout.",
+            heading: "Card Processing",
+            text: "There is no separate card-processing fee for sellers; it is covered by the commission.",
           },
         ],
       },
@@ -450,7 +424,7 @@ export const policyData: PolicyData[] = [
         content: [
           {
             heading: "Shipping Options",
-            text: "You can choose to use our integrated shipping labels with discounted rates or arrange shipping on your own. If you use our shipping labels, the cost will be deducted from your payout.",
+            text: "You arrange shipping yourself, with any courier. When you mark an item as shipped, you add its tracking number.",
           },
           {
             heading: "Shipping Timeframes",
@@ -471,11 +445,11 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Returns and Refunds",
-            text: "You must honor our platform's return and refund policies. If a buyer requests a return within the eligible timeframe and the item meets the return criteria, you must accept the return and process the refund promptly.",
+            text: "If a buyer cancels before you ship, the order is refunded in full and the item goes back on sale. After shipping, refund decisions are made by Relist's support team, who may contact you about the order.",
           },
           {
-            heading: "Dispute Resolution",
-            text: "In case of disputes with buyers, we encourage you to work towards an amicable resolution. If a resolution cannot be reached, our support team will review the case and make a final decision based on our policies and the evidence provided.",
+            heading: "Order Problems",
+            text: "If a buyer reports a problem with an order, our support team reviews the case and makes the final decision on any refund, based on our policies and the evidence provided.",
           },
         ],
       },
@@ -487,8 +461,8 @@ export const policyData: PolicyData[] = [
             text: "We have systems in place to detect and prevent fraudulent buyer activity. If you suspect a buyer is engaging in fraud, report it to our support team immediately.",
           },
           {
-            heading: "Payment Guarantee",
-            text: "When a sale is completed successfully and the buyer confirms receipt of the item in the described condition, we guarantee that you will receive your payment according to our payout schedule.",
+            heading: "Payouts",
+            text: "Relist arranges your payout, minus the 5% commission, after the order has been delivered.",
           },
         ],
       },

@@ -144,10 +144,13 @@ export const createProduct = async (
   return response.data;
 };
 
+// New files are added to the listing's gallery; removeImageIds names the
+// existing photos to delete. Leaving both empty keeps the gallery as it is.
 export const updateProduct = async (
   id: string,
   data: Partial<CreateProductPayload>,
-  imageFiles: File[]
+  imageFiles: File[],
+  removeImageIds: string[] = []
 ): Promise<ProductWithImages> => {
   const formData = new FormData();
 
@@ -180,11 +183,15 @@ export const updateProduct = async (
   imageFiles.forEach((file) => {
     formData.append("images", file);
   });
+  removeImageIds.forEach((imageId) => {
+    formData.append("removeImageIds", imageId);
+  });
   const response = await axiosInstance.patch<ProductWithImages>(`/products/${id}`, formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
-    // Image replacement uploads + deletes on the server side; see createProduct
+    // Image uploads + deletes happen on the server before it responds; see
+    // createProduct
     timeout: 120000,
   });
   return response.data;

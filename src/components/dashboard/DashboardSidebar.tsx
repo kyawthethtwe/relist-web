@@ -1,6 +1,5 @@
 "use client";
 
-import { SELLER_LEVEL } from "@/components/dashboard/dashboard-mock";
 import {
   DASHBOARD_SECTIONS,
   SECTION_META,
@@ -89,29 +88,6 @@ const DashboardSidebar = ({
           );
         })}
       </nav>
-    </div>
-
-    {/*
-     * TODO: STATIC — there is no seller-tier model on the backend. The name,
-     * rating, progress and target are all from dashboard-mock.ts.
-     */}
-    <div className="flex flex-col gap-3 rounded-[16px] bg-ink px-5 py-[18px]">
-      <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-paper-faint">
-        Seller level
-      </span>
-      <div className="flex items-baseline gap-2">
-        <span className="text-[22px] font-black tracking-[-0.03em] text-paper">
-          {SELLER_LEVEL.name}
-        </span>
-        <span className="font-mono text-[11px] text-lime-dim">{SELLER_LEVEL.rating}</span>
-      </div>
-      <div className="h-[5px] overflow-hidden rounded-full bg-ink-border">
-        <div className="h-full bg-lime" style={{ width: `${SELLER_LEVEL.progress}%` }} />
-      </div>
-      <p className="m-0 text-[12.5px] leading-[1.45] text-paper-dim">
-        {SELLER_LEVEL.remaining} to reach{" "}
-        <strong className="font-bold text-lime">{SELLER_LEVEL.nextTier}</strong>.
-      </p>
     </div>
   </aside>
 );

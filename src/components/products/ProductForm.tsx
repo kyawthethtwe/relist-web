@@ -58,6 +58,17 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
 
   const { mutateAsync: updateProduct, isPending: isUpdating } = useUpdateProduct();
 
+  // Photos the seller removed during this edit. Tied to the loaded product:
+  // when a refetch brings new data and resets the form, they reset with it.
+  const [removal, setRemoval] = useState<{ product?: typeof productData; ids: string[] }>({
+    ids: [],
+  });
+  const removedImageIds = removal.product === productData ? removal.ids : [];
+  const existingImages =
+    mode === "edit"
+      ? (productData?.images ?? []).filter((image) => !removedImageIds.includes(image.id))
+      : [];
+
   const form = useForm<CreateProductFormData>({
     resolver: zodResolver(createProductSchema),
     mode: "onChange",
@@ -124,9 +135,17 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
         reasonForSelling: productData.reasonForSelling || "",
         attributes: attributesArray,
         images: [], // New images to upload
+        // The current photos count toward the one-photo minimum, so a price
+        // change doesn't force a re-upload
+        existingImageCount: productData.images?.length ?? 0,
       });
     }
   }, [mode, productData, form]);
+
+  const removeExistingImage = (imageId: string) => {
+    setRemoval({ product: productData, ids: [...removedImageIds, imageId] });
+    form.setValue("existingImageCount", existingImages.length - 1, { shouldValidate: true });
+  };
 
   const handleSubmit = async (data: CreateProductFormData) => {
     try {
@@ -167,7 +186,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
         // sale — and could overwrite stock a checkout had reserved meanwhile.
         const { quantity, ...unchangedStock } = payload;
         const data = quantity === (productData?.quantity || 1) ? unchangedStock : payload;
-        await updateProduct({ id: productId, data, imageFiles });
+        await updateProduct({ id: productId, data, imageFiles, removeImageIds: removedImageIds });
         router.push(`/dashboard/listings`);
       } else {
         // Create mode
@@ -229,9 +248,11 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                   <FormItem>
                     <FormControl>
                       <ImageUpload
+                        existingImages={existingImages}
                         images={field.value || []}
-                        onImagesChange={field.onChange}
                         onFilesChange={setImageFiles}
+                        onImagesChange={field.onChange}
+                        onRemoveExisting={removeExistingImage}
                       />
                     </FormControl>
                     <FormMessage />
@@ -805,7 +826,12 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
 
       {/* Preview Panel */}
       <div className="lg:col-span-1">
-        <ProductPreview data={watchedValues} />
+        <ProductPreview
+          data={{
+            ...watchedValues,
+            images: [...existingImages.map((image) => image.url), ...(watchedValues.images ?? [])],
+          }}
+        />
       </div>
     </div>
   );

@@ -1,11 +1,6 @@
 "use client";
 
 import {
-  NOTIFICATION_TOGGLES,
-  PROFILE_STATS,
-  VERIFICATION_STEPS,
-} from "@/components/dashboard/dashboard-mock";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -21,7 +16,7 @@ import { cn, initialsOf } from "@/lib/utils";
 import { useMyProfile, useUpdateMyProfile } from "@/services/queries/authQueries";
 import { useUserStore } from "@/services/stores/user";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertCircle, Check, ShieldCheck } from "lucide-react";
+
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -54,11 +49,6 @@ export default function SettingsPage() {
   const { data: profile, isLoading: isProfileLoading } = useMyProfile();
   const updateProfileMutation = useUpdateMyProfile();
   const [editingPhoto, setEditingPhoto] = useState(false);
-
-  // TODO: STATIC — no notification-preferences endpoint; this never persists.
-  const [notifications, setNotifications] = useState(() =>
-    Object.fromEntries(NOTIFICATION_TOGGLES.map((toggle) => [toggle.id, toggle.defaultOn]))
-  );
 
   const form = useForm<ProfileFormData>({
     defaultValues: {
@@ -170,16 +160,10 @@ export default function SettingsPage() {
                 render={({ field }) => (
                   <FormItem className="flex flex-col gap-[7px] space-y-0">
                     <span className={FIELD_LABEL}>Email</span>
-                    <div className="relative">
-                      <FormControl>
-                        <input className={cn(FIELD, "pr-[104px]")} type="email" {...field} />
-                      </FormControl>
-                      {/* TODO: STATIC — no email-verification flag on the user model. */}
-                      <span className="pointer-events-none absolute right-3.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
-                        <Check className="h-3 w-3" strokeWidth={3} />
-                        Verified
-                      </span>
-                    </div>
+                    {/* No "Verified" badge: email addresses are never verified. */}
+                    <FormControl>
+                      <input className={FIELD} type="email" {...field} />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -264,46 +248,6 @@ export default function SettingsPage() {
               </div>
             </div>
           </section>
-
-          <section className={CARD}>
-            <h2 className={CARD_TITLE}>Notifications</h2>
-            <div className="px-[22px] py-2">
-              {NOTIFICATION_TOGGLES.map((toggle, index) => {
-                const isOn = notifications[toggle.id];
-                return (
-                  <div
-                    className={cn(
-                      "flex items-center gap-4 py-4",
-                      index < NOTIFICATION_TOGGLES.length - 1 && "border-b border-line-soft"
-                    )}
-                    key={toggle.id}
-                  >
-                    <div className="flex flex-1 flex-col gap-0.5">
-                      <span className="text-[15px] font-bold tracking-[-0.015em]">
-                        {toggle.label}
-                      </span>
-                      <span className="text-[13px] text-ink-meta">{toggle.note}</span>
-                    </div>
-                    <button
-                      aria-checked={isOn}
-                      aria-label={toggle.label}
-                      className={cn(
-                        "flex h-6 w-[42px] flex-none items-center rounded-full p-[3px] transition-colors",
-                        isOn ? "justify-end bg-lime" : "justify-start bg-line-control"
-                      )}
-                      onClick={() =>
-                        setNotifications((prev) => ({ ...prev, [toggle.id]: !prev[toggle.id] }))
-                      }
-                      role="switch"
-                      type="button"
-                    >
-                      <span className="h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_3px_rgba(27,28,33,0.2)]" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
         </div>
 
         <div className="flex flex-col gap-4">
@@ -326,9 +270,8 @@ export default function SettingsPage() {
                 <span className="truncate text-[18px] font-extrabold tracking-[-0.025em]">
                   {displayName}
                 </span>
-                {/* TODO: STATIC — `UserProfileResponse` carries no join date. */}
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
-                  Member since {PROFILE_STATS.memberSince}
+                <span className="truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
+                  {user?.email}
                 </span>
               </div>
             </div>
@@ -363,48 +306,6 @@ export default function SettingsPage() {
             >
               {editingPhoto ? "Hide photo field" : "Change photo"}
             </button>
-          </section>
-
-          <section className={CARD}>
-            <h2 className={CARD_TITLE}>Verification</h2>
-            {/* TODO: STATIC — no KYC/verification model exists on the backend. */}
-            <div className="px-[22px] py-2">
-              {VERIFICATION_STEPS.map((step, index) => (
-                <div
-                  className={cn(
-                    "flex items-center gap-3 py-[15px]",
-                    index < VERIFICATION_STEPS.length - 1 && "border-b border-line-soft"
-                  )}
-                  key={step.id}
-                >
-                  {step.done ? (
-                    <ShieldCheck
-                      className="h-[17px] w-[17px] flex-none text-lime-dark"
-                      strokeWidth={2.2}
-                    />
-                  ) : (
-                    <AlertCircle
-                      className="h-[17px] w-[17px] flex-none text-ochre"
-                      strokeWidth={2.1}
-                    />
-                  )}
-                  <span className="flex-1 text-[14.5px] font-semibold">{step.label}</span>
-                  {step.done ? (
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
-                      Done
-                    </span>
-                  ) : (
-                    <button
-                      className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark hover:underline"
-                      onClick={() => toast.info("Payout accounts aren't live yet.")}
-                      type="button"
-                    >
-                      {step.action}
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
           </section>
 
           <section className="flex flex-col gap-3 rounded-[16px] border border-danger-line bg-white px-6 py-[22px]">

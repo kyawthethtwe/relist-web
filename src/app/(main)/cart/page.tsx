@@ -9,7 +9,7 @@ import { cn, initialsOf } from "@/lib/utils";
 import { useToggleFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import type { ProductCondition } from "@/types/IProduct";
-import { ArrowLeft, Clock, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Clock, Minus, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -105,10 +105,6 @@ export default function CartPage() {
                   <span className="text-[15px] font-extrabold tracking-[-0.02em]">
                     {group.sellerName}
                   </span>
-                  <ShieldCheck
-                    className="h-[13px] w-[13px] flex-none text-lime-dark"
-                    strokeWidth={2.2}
-                  />
                   <span className="ml-auto font-mono text-[11px] text-ink-meta">
                     {group.items.length} item{group.items.length === 1 ? "" : "s"}
                   </span>

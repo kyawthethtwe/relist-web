@@ -371,7 +371,7 @@ export default function Checkout() {
                 <span className="ml-auto flex items-center gap-1.5">
                   <Lock className="h-3.5 w-3.5 text-lime-dark" strokeWidth={2.1} />
                   <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
-                    Held in escrow
+                    Secured by Stripe
                   </span>
                 </span>
               </h2>
@@ -388,8 +388,8 @@ export default function Checkout() {
                   </Elements>
                 ) : (
                   <p className="m-0 text-[13.5px] leading-[1.5] text-ink-muted">
-                    Payment opens once your order is created — the item is reserved at that point,
-                    and the money is held until you confirm the handover.
+                    Payment opens once your order is created — the item is reserved for you for 30
+                    minutes at that point.
                   </p>
                 )}
               </div>

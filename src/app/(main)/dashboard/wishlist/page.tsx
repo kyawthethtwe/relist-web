@@ -1,6 +1,5 @@
 "use client";
 
-import { WISHLIST_STATS } from "@/components/dashboard/dashboard-mock";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useGetUserFavorites, useToggleFavorite } from "@/services/queries/productQueries";
@@ -131,7 +130,7 @@ export default function WishlistPage() {
 
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-line-soft pt-[11px]">
                 <span className="min-w-0 truncate text-[12px] text-ink-muted">
-                  {product.location || WISHLIST_STATS.nearbyNote}
+                  {product.location || "Location not given"}
                 </span>
                 <button
                   className="h-[31px] flex-none rounded-full bg-lime px-[13px] text-[12.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-40"

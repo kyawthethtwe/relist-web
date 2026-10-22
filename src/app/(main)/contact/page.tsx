@@ -4,8 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Contact us | Relist",
-  description:
-    "Track an order, start a return, message a seller or open a dispute — or send the support team a message.",
+  description: "Send the Relist support team a message about an order, a payment or your account.",
 };
 
 export default function ContactPage() {

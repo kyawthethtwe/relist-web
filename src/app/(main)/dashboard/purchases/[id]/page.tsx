@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import StatusBadge, { OrderStatusBadge } from "@/components/theme/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatMoney } from "@/lib/money";
 import { itemStatusLabel } from "@/lib/order-status";
 import type { Transaction } from "@/services/api/purchase";
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
@@ -142,9 +143,11 @@ export default function TransactionDetailsPage() {
                         <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
                           Qty {item.quantity}
                         </span>
-                        <span className="font-semibold text-ink">${item.unitPrice.toFixed(2)}</span>
                         <span className="font-semibold text-ink">
-                          ${(item.unitPrice * item.quantity).toFixed(2)}
+                          {formatMoney(item.unitPrice)}
+                        </span>
+                        <span className="font-semibold text-ink">
+                          {formatMoney(item.unitPrice * item.quantity)}
                         </span>
                       </div>
                     </div>
@@ -170,7 +173,7 @@ export default function TransactionDetailsPage() {
               <div className="flex items-center justify-between border-t border-line pt-4">
                 <span className="text-sm font-semibold text-ink-soft">Total amount</span>
                 <span className="text-xl font-black text-ink">
-                  ${transaction.totalAmount.toFixed(2)}
+                  {formatMoney(transaction.totalAmount)}
                 </span>
               </div>
             </CardContent>

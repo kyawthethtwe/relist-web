@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { formatMoney } from "@/lib/money";
 import type { CreateProductFormData } from "@/lib/product-schema";
 import { motion } from "framer-motion";
 import { Box, Calendar, MapPin, Tag } from "lucide-react";
@@ -89,7 +90,7 @@ export default function ProductPreview({ data }: ProductPreviewProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-2xl font-black text-sky-700">${price?.toFixed(2) || "0.00"}</span>
+            <span className="text-2xl font-black text-sky-700">{formatMoney(price ?? 0)}</span>
             {isNegotiable && (
               <Badge className="border-ink/25 text-ink-soft" variant="outline">
                 Negotiable
@@ -99,9 +100,9 @@ export default function ProductPreview({ data }: ProductPreviewProps) {
 
           {originalPrice && originalPrice > (price || 0) && (
             <div className="text-sm text-ink-soft">
-              Original: <span className="line-through">${originalPrice.toFixed(2)}</span>
+              Original: <span className="line-through">{formatMoney(originalPrice)}</span>
               <span className="ml-2 font-semibold text-emerald-700">
-                Save ${(originalPrice - (price || 0)).toFixed(2)}
+                Save {formatMoney(originalPrice - (price || 0))}
               </span>
             </div>
           )}

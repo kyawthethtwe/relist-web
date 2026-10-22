@@ -1,4 +1,5 @@
 "use client";
+import { CURRENCY_SYMBOL, formatMoney } from "@/lib/money";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck } from "lucide-react";
@@ -106,14 +107,14 @@ const HeroSection = () => {
 
         <div className="absolute -bottom-[18px] left-2 flex items-center gap-3 rounded-[16px] bg-ink py-3 pl-3 pr-[18px] shadow-[0_10px_30px_rgba(27,28,33,0.22)] lg:-left-6">
           <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-lime text-[17px] font-black text-ink">
-            $
+            {CURRENCY_SYMBOL}
           </div>
           <div className="flex flex-col gap-px">
             <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-paper-faint">
               Sold in 2 hours
             </span>
             <span className="text-[17px] font-extrabold tracking-[-0.02em] text-paper">
-              +$125.00
+              +{formatMoney(125)}
             </span>
           </div>
         </div>

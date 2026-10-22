@@ -2,15 +2,21 @@
 
 import CheckoutSteps from "@/components/cart/CheckoutSteps";
 import OrderSummaryRail from "@/components/cart/OrderSummaryRail";
-import { money, summarise } from "@/components/cart/cart-groups";
+import { summarise } from "@/components/cart/cart-groups";
 import CheckoutForm from "@/components/checkout/CheckoutForm";
+import { formatMoney } from "@/lib/money";
 import { checkoutFormSchema, type CheckoutFormData } from "@/lib/schema";
 import { cn } from "@/lib/utils";
-import { useCreatePaymentIntent, useCreateTransaction } from "@/services/queries/paymentQueries";
+import {
+  useCreatePaymentIntent,
+  useCreateTransaction,
+  useReleaseTransaction,
+} from "@/services/queries/paymentQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import axios from "axios";
 import { AlertCircle, Clock, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -46,6 +52,7 @@ export default function Checkout() {
 
   const createTransactionMutation = useCreateTransaction();
   const createPaymentIntentMutation = useCreatePaymentIntent();
+  const releaseTransactionMutation = useReleaseTransaction();
 
   const form = useForm<CheckoutFormData>({
     defaultValues: {
@@ -96,15 +103,32 @@ export default function Checkout() {
         },
       });
 
-      const paymentData = await createPaymentIntentMutation.mutateAsync({
-        transactionId: transaction.id,
-      });
+      const paymentData = await createPaymentIntentMutation
+        .mutateAsync({ transactionId: transaction.id })
+        .catch(async (err: unknown) => {
+          // The order has already taken the items off sale, and nothing can pay
+          // for it now. Cancel it instead of leaving them hidden until the
+          // 30-minute expiry sweep — which also blocked the buyer's own retry.
+          // Best effort: if this fails too, the sweep still releases them.
+          await releaseTransactionMutation.mutateAsync(transaction.id).catch(() => undefined);
+          throw err;
+        });
 
       setTransactionId(transaction.id);
       setClientSecret(paymentData.clientSecret);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed to process order";
+      // Axios's own message is only "Request failed with status code 400"; the
+      // reason (e.g. the item is still held by an unpaid order) is in the body.
+      const apiMessage = axios.isAxiosError<{ message?: string | string[] }>(err)
+        ? err.response?.data?.message
+        : undefined;
+      const errorMessage =
+        (Array.isArray(apiMessage) ? apiMessage.join(", ") : apiMessage) ||
+        (err instanceof Error ? err.message : "Failed to process order");
       setError(errorMessage);
+      // The banner sits above the form, while the button that got us here is
+      // in the summary rail — usually scrolled well below it.
+      window.scrollTo({ top: 0, behavior: "smooth" });
       console.error("Transaction creation failed:", err);
     }
   };
@@ -115,7 +139,12 @@ export default function Checkout() {
     router.push(`/order-confirmation/${transactionId}`);
   };
 
-  const creating = createTransactionMutation.isPending || createPaymentIntentMutation.isPending;
+  // Includes the release: a retry sent before the stock is back would find the
+  // items still held and fail as "not available".
+  const creating =
+    createTransactionMutation.isPending ||
+    createPaymentIntentMutation.isPending ||
+    releaseTransactionMutation.isPending;
   const readyToPay = Boolean(clientSecret && transactionId);
 
   if (items.length === 0) {
@@ -325,46 +354,53 @@ export default function Checkout() {
                   )}
                 </div>
               </section>
-
-              <section className={CARD}>
-                <h2 className={CARD_HEAD}>
-                  {/* Card 2 now always renders, so payment is always step 3. */}
-                  <span className={STEP_DOT}>3</span>
-                  Payment
-                  <span className="ml-auto flex items-center gap-1.5">
-                    <Lock className="h-3.5 w-3.5 text-lime-dark" strokeWidth={2.1} />
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
-                      Held in escrow
-                    </span>
-                  </span>
-                </h2>
-                <div className="px-[22px] py-5">
-                  {readyToPay && clientSecret ? (
-                    <Elements options={{ clientSecret }} stripe={stripePromise}>
-                      <CheckoutForm
-                        formId={PAYMENT_FORM}
-                        onError={setError}
-                        onPendingChange={setPaying}
-                        onSuccess={handlePaymentSuccess}
-                        transactionId={transactionId!}
-                      />
-                    </Elements>
-                  ) : (
-                    <p className="m-0 text-[13.5px] leading-[1.5] text-ink-muted">
-                      Payment opens once your order is created — the item is reserved at that point,
-                      and the money is held until you confirm the handover.
-                    </p>
-                  )}
-                </div>
-              </section>
             </form>
+
+            {/*
+             * Must stay outside the details form: CheckoutForm renders its own
+             * <form>, and browsers stop a nested form's submit event at the
+             * outer form. React listens for submit at the root, so Pay's
+             * onSubmit never ran — the browser did a native GET to /checkout?
+             * instead, reloading the page mid-checkout.
+             */}
+            <section className={CARD}>
+              <h2 className={CARD_HEAD}>
+                {/* Card 2 now always renders, so payment is always step 3. */}
+                <span className={STEP_DOT}>3</span>
+                Payment
+                <span className="ml-auto flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 text-lime-dark" strokeWidth={2.1} />
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dark">
+                    Held in escrow
+                  </span>
+                </span>
+              </h2>
+              <div className="px-[22px] py-5">
+                {readyToPay && clientSecret ? (
+                  <Elements options={{ clientSecret }} stripe={stripePromise}>
+                    <CheckoutForm
+                      formId={PAYMENT_FORM}
+                      onError={setError}
+                      onPendingChange={setPaying}
+                      onSuccess={handlePaymentSuccess}
+                      transactionId={transactionId!}
+                    />
+                  </Elements>
+                ) : (
+                  <p className="m-0 text-[13.5px] leading-[1.5] text-ink-muted">
+                    Payment opens once your order is created — the item is reserved at that point,
+                    and the money is held until you confirm the handover.
+                  </p>
+                )}
+              </div>
+            </section>
           </div>
 
           <OrderSummaryRail
             fulfilment={fulfilment}
             items={items}
             primaryFormId={readyToPay ? PAYMENT_FORM : DETAILS_FORM}
-            primaryLabel={readyToPay ? `Pay ${money(subtotal)}` : "Continue to payment"}
+            primaryLabel={readyToPay ? `Pay ${formatMoney(subtotal)}` : "Continue to payment"}
             primaryPending={creating || paying}
           />
         </div>

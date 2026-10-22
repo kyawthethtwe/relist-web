@@ -10,7 +10,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { resetPasswordSchema, type ResetPasswordFormData } from "@/lib/auth-schema";
 import { useResetPassword } from "@/services/queries/authQueries";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -92,9 +92,9 @@ function ResetPasswordPage() {
               <FormItem className="space-y-2">
                 <FormLabel className="text-sm font-medium">New Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="••••••••"
+                    autoComplete="new-password"
                     className="h-11 text-base"
                     {...field}
                     disabled={isPending}
@@ -112,9 +112,9 @@ function ResetPasswordPage() {
               <FormItem className="space-y-2">
                 <FormLabel className="text-sm font-medium">Confirm New Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="••••••••"
+                    autoComplete="new-password"
                     className="h-11 text-base"
                     {...field}
                     disabled={isPending}

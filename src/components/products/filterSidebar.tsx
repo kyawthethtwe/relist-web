@@ -1,5 +1,6 @@
 "use client";
 
+import { CURRENCY_SYMBOL } from "@/lib/money";
 import { PRODUCT_CONDITIONS, ProductSearchState } from "@/lib/product-search-state";
 import { cn } from "@/lib/utils";
 import { useGetCategories } from "@/services/queries/categoryQueries";
@@ -109,7 +110,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
           <MonoLabel>Price</MonoLabel>
           <div className="flex items-center gap-2">
             <label className="flex h-9 flex-1 items-center gap-1 rounded-[9px] border border-line px-2.5 focus-within:border-ink">
-              <span className="text-[13px] text-ink-faint">$</span>
+              <span className="text-[13px] text-ink-faint">{CURRENCY_SYMBOL}</span>
               <input
                 type="number"
                 min={DEFAULT_MIN_PRICE}
@@ -128,7 +129,7 @@ const FilterSidebar: React.FC<FilterSidebarProps> = ({
                 state.maxPrice !== undefined ? "border-[1.5px] border-ink" : "border border-line"
               )}
             >
-              <span className="text-[13px] text-ink-faint">$</span>
+              <span className="text-[13px] text-ink-faint">{CURRENCY_SYMBOL}</span>
               <input
                 type="number"
                 min={DEFAULT_MIN_PRICE}

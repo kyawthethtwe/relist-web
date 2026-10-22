@@ -1,3 +1,5 @@
+import { formatMoney } from "@/lib/money";
+
 /**
  * Copy and sample data for the contact page.
  *
@@ -107,7 +109,7 @@ export const SAMPLE_TRACKED_ORDER = {
 /** TODO: STATIC — no returns model. */
 export const SAMPLE_RETURN_ITEM = {
   title: "Kindle Paperwhite 11th gen",
-  meta: "Delivered 6 Aug · $65.00",
+  meta: `Delivered 6 Aug · ${formatMoney(65)}`,
 };
 
 export const RETURN_REASONS = [
@@ -151,8 +153,8 @@ export const SAMPLE_THREAD = {
 /** TODO: STATIC — no dispute/claims model. */
 export const SAMPLE_DISPUTE_ORDER = {
   title: "Air Jordan 4 Retro · UK 9",
-  meta: "#RL-48210 · from Mint Jae · $290.00",
-  escrowAmount: "$290.00",
+  meta: `#RL-48210 · from Mint Jae · ${formatMoney(290)}`,
+  escrowAmount: formatMoney(290),
 };
 
 export const DISPUTE_OUTCOMES = ["Full refund", "Partial refund", "Replacement"];

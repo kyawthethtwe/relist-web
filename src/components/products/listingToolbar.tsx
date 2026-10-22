@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/money";
 import { ProductSearchState, ProductSortOption, conditionLabel } from "@/lib/product-search-state";
 import { cn } from "@/lib/utils";
 import {
@@ -61,14 +62,14 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
     chips.push({
       key: "min",
       label: "Min",
-      value: `$${state.minPrice.toLocaleString()}`,
+      value: formatPrice(state.minPrice),
       onRemove: () => onUpdate({ minPrice: undefined }),
     });
   if (state.maxPrice !== undefined)
     chips.push({
       key: "max",
       label: "Max",
-      value: `$${state.maxPrice.toLocaleString()}`,
+      value: formatPrice(state.maxPrice),
       onRemove: () => onUpdate({ maxPrice: undefined }),
     });
   if (state.condition)
@@ -82,7 +83,7 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
   // Each quick filter maps onto a query the API actually supports.
   const quickFilters: Array<{ label: string; active: boolean; apply: () => void }> = [
     {
-      label: "Under $100",
+      label: `Under ${formatPrice(100)}`,
       active: state.maxPrice === 100,
       apply: () => onUpdate({ maxPrice: state.maxPrice === 100 ? undefined : 100 }),
     },

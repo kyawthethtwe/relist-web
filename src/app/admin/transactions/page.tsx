@@ -2,6 +2,7 @@
 
 import RenderPagination from "@/components/pagination";
 import StatusBadge from "@/components/theme/StatusBadge";
+import { formatMoney } from "@/lib/money";
 import {
   fulfillmentStatusLabel,
   ORDER_FILTER_OPTIONS,
@@ -170,7 +171,7 @@ export default function AdminTransactionsPage() {
                     </div>
                   </TableCell>
                   <TableCell className="font-semibold">
-                    ${transaction.totalAmount.toFixed(2)}
+                    {formatMoney(transaction.totalAmount)}
                   </TableCell>
                   <TableCell>
                     <StatusBadge status={transaction.paymentStatus} />
@@ -230,7 +231,7 @@ export default function AdminTransactionsPage() {
                   </div>
                   <div>
                     <p className="text-xs text-ink-soft">Amount</p>
-                    <p className="font-semibold text-ink">${transaction.totalAmount.toFixed(2)}</p>
+                    <p className="font-semibold text-ink">{formatMoney(transaction.totalAmount)}</p>
                   </div>
                 </div>
                 <Button

@@ -1,4 +1,5 @@
 "use client";
+import { formatPrice } from "@/lib/money";
 import { cn, initialsOf, timeAgo } from "@/lib/utils";
 import { conditionLabel } from "@/lib/product-search-state";
 import { useToggleFavorite } from "@/services/queries/productQueries";
@@ -145,7 +146,7 @@ export default function ProductCard({
                 listing ? "text-[21px]" : "text-[22px]"
               )}
             >
-              ${product.price.toLocaleString()}
+              {formatPrice(product.price)}
             </span>
             {originalPrice && (
               <span
@@ -154,7 +155,7 @@ export default function ProductCard({
                   listing ? "text-[12.5px]" : "text-[13.5px]"
                 )}
               >
-                ${originalPrice.toLocaleString()}
+                {formatPrice(originalPrice)}
               </span>
             )}
             {listing && discount ? (

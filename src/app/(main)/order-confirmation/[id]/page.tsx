@@ -3,6 +3,7 @@
 import MainPadding from "@/components/theme/MainPadding";
 import PageIntro from "@/components/theme/PageIntro";
 import { Button } from "@/components/ui/button";
+import { formatMoney } from "@/lib/money";
 import { getOrderStatus } from "@/lib/order-status";
 import { useGetTransaction } from "@/services/queries/paymentQueries";
 import { AlertCircle, CheckCircle2, Clock3, Loader2, Package } from "lucide-react";
@@ -166,7 +167,7 @@ export default function OrderConfirmationPage() {
           <article className="rounded-xl border border-line bg-white p-4">
             <p className="text-xs uppercase tracking-wide text-ink-soft">Total paid</p>
             <p className="mt-1 text-sm font-semibold text-ink">
-              ${transaction.totalAmount.toFixed(2)}
+              {formatMoney(transaction.totalAmount)}
             </p>
           </article>
         </div>
@@ -193,11 +194,11 @@ export default function OrderConfirmationPage() {
                 </p>
                 <p className="mt-1 text-xs text-ink-soft md:text-sm">Sold by {item.seller.name}</p>
                 <p className="mt-1 text-xs text-ink-soft md:text-sm">
-                  Qty {item.quantity} x ${item.unitPrice.toFixed(2)}
+                  Qty {item.quantity} x {formatMoney(item.unitPrice)}
                 </p>
               </div>
               <p className="text-sm font-semibold text-ink md:text-base">
-                ${(item.unitPrice * item.quantity).toFixed(2)}
+                {formatMoney(item.unitPrice * item.quantity)}
               </p>
             </article>
           ))}

@@ -1,3 +1,5 @@
+import { formatPrice } from "@/lib/money";
+
 /**
  * TODO: STATIC DATA — none of this comes from `revibe-core`.
  *
@@ -34,7 +36,7 @@ export const LISTING_STATS = {
 
 /** TODO: needs a retail-price baseline per product to compare against. */
 export const PURCHASE_STATS = {
-  savedVsRetail: "$2,140",
+  savedVsRetail: formatPrice(2140),
   savedVsRetailDelta: "−54%",
   savedVsRetailNote: "On the same items new",
 };

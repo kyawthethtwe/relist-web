@@ -78,7 +78,9 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    if (status === 401) {
+    // A 401 from login means the password was wrong, not that a session
+    // expired. Reloading onto /auth/login would wipe the error the form shows.
+    if (status === 401 && !requestUrl?.includes("/auth/login")) {
       clearSessionAndRedirect();
     }
 

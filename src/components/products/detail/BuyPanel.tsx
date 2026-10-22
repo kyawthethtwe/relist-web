@@ -1,6 +1,7 @@
 "use client";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { CURRENCY_SYMBOL, formatPrice } from "@/lib/money";
 import { cn, initialsOf } from "@/lib/utils";
 import type { ProductWithImages } from "@/types/IProduct";
 import {
@@ -90,11 +91,11 @@ const BuyPanel = ({
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-baseline gap-[11px]">
               <span className="text-[46px] font-black leading-none tracking-[-0.045em]">
-                ${price.toLocaleString()}
+                {formatPrice(price)}
               </span>
               {originalPrice && (
                 <span className="text-[17px] text-ink-faint line-through">
-                  ${originalPrice.toLocaleString()}
+                  {formatPrice(originalPrice)}
                 </span>
               )}
               {discount ? (
@@ -107,7 +108,7 @@ const BuyPanel = ({
               <TrendingUp className="h-3.5 w-3.5 flex-none text-lime-dark" strokeWidth={2.2} />
               <span className="text-[13px] text-ink-muted">
                 {originalPrice
-                  ? `$${(originalPrice - price).toLocaleString()} below the seller's original price`
+                  ? `${formatPrice(originalPrice - price)} below the seller's original price`
                   : /* TODO: MOCK — no price history exists to compute a rolling
                        average from. Needs aggregate sold-price data per category. */
                     mock.priceInsight}
@@ -155,7 +156,7 @@ const BuyPanel = ({
               onClick={onBuyNow}
               type="button"
             >
-              {isOutOfStock ? "Sold out" : `Buy now · $${lineTotal.toLocaleString()}`}
+              {isOutOfStock ? "Sold out" : `Buy now · ${formatPrice(lineTotal)}`}
             </button>
 
             <div className="flex gap-[9px]">
@@ -335,7 +336,7 @@ const BuyPanel = ({
                 Your offer
               </span>
               <div className="flex items-center gap-1.5 rounded-[12px] border border-line bg-paper px-3.5 py-3">
-                <span className="text-[20px] font-extrabold">$</span>
+                <span className="text-[20px] font-extrabold">{CURRENCY_SYMBOL}</span>
                 <input
                   className="w-full bg-transparent text-[20px] font-extrabold outline-none"
                   inputMode="numeric"
@@ -347,7 +348,7 @@ const BuyPanel = ({
               </div>
             </label>
             <p className="m-0 text-[13px] leading-[1.45] text-ink-muted">
-              Asking price is ${price.toLocaleString()}. {sellerName} usually replies in{" "}
+              Asking price is {formatPrice(price)}. {sellerName} usually replies in{" "}
               {mock.seller.replyTime}.
             </p>
             <button

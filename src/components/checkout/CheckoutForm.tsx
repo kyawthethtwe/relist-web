@@ -10,7 +10,9 @@ interface CheckoutFormProps {
   /**
    * The submit button lives in the sticky summary rail, outside this subtree,
    * and reaches this form through the HTML `form=` attribute — so this
-   * component renders the fields only, never its own button.
+   * component renders the fields only, never its own button. Never render it
+   * inside another <form>: browsers stop a nested form's submit event at the
+   * outer form, so `handleSubmit` would never run.
    */
   formId: string;
   onSuccess: () => void;

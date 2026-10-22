@@ -1,6 +1,7 @@
 "use client";
 
 import { WISHLIST_STATS } from "@/components/dashboard/dashboard-mock";
+import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useGetUserFavorites, useToggleFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
@@ -114,7 +115,7 @@ export default function WishlistPage() {
               </Link>
               <div className="flex items-baseline gap-[7px]">
                 <span className="text-[20px] font-extrabold tracking-[-0.03em]">
-                  ${product.price.toLocaleString()}
+                  {formatPrice(product.price)}
                 </span>
                 <span
                   className={cn(
@@ -123,7 +124,7 @@ export default function WishlistPage() {
                   )}
                 >
                   {originalPrice
-                    ? `−$${(originalPrice - product.price).toLocaleString()}`
+                    ? `−${formatPrice(originalPrice - product.price)}`
                     : `${product.favoriteCount ?? 0} saved`}
                 </span>
               </div>

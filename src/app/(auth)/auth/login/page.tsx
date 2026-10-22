@@ -12,9 +12,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
+import { getApiErrorMessage } from "@/lib/api-error";
 import { loginSchema, type LoginFormData } from "@/lib/auth-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -30,6 +32,7 @@ export default function LoginPage() {
       rememberMe: false,
     },
   });
+  const serverError = form.formState.errors.root?.message;
 
   async function onSubmit(data: LoginFormData) {
     try {
@@ -37,8 +40,23 @@ export default function LoginPage() {
       // Redirect to dashboard or home page
       router.push("/");
     } catch (error) {
-      console.error("Login error:", error);
+      const message = getApiErrorMessage(error, "Something went wrong. Please try again.");
+      // The API's wording for a wrong email or password. It won't say which of
+      // the two is wrong, so both fields turn red and one message covers them.
+      if (message === "Invalid credentials") {
+        form.setError("email", { message: "" });
+        form.setError("password", { message: "" });
+        form.setError("root", { message: "Incorrect email or password" });
+      } else {
+        form.setError("root", { message });
+      }
     }
+  }
+
+  // The error was about the email and password just sent, so it goes once either
+  // changes. handleSubmit also clears it on the next attempt.
+  function clearServerError() {
+    if (form.formState.errors.root) form.clearErrors();
   }
 
   return (
@@ -64,6 +82,10 @@ export default function LoginPage() {
                     placeholder="your.email@example.com"
                     className="h-11 text-base"
                     {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      clearServerError();
+                    }}
                     disabled={isPending}
                   />
                 </FormControl>
@@ -87,11 +109,15 @@ export default function LoginPage() {
                   </Link>
                 </div>
                 <FormControl>
-                  <Input
-                    type="password"
+                  <PasswordInput
                     placeholder="••••••••"
+                    autoComplete="current-password"
                     className="h-11 text-base"
                     {...field}
+                    onChange={(e) => {
+                      field.onChange(e);
+                      clearServerError();
+                    }}
                     disabled={isPending}
                   />
                 </FormControl>
@@ -99,6 +125,19 @@ export default function LoginPage() {
               </FormItem>
             )}
           />
+
+          {serverError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-[13px] border border-danger-line bg-white px-4 py-3"
+            >
+              <AlertCircle
+                className="mt-0.5 h-[17px] w-[17px] flex-none text-danger"
+                strokeWidth={2.1}
+              />
+              <span className="text-[13.5px] font-medium text-danger">{serverError}</span>
+            </div>
+          )}
 
           <FormField
             control={form.control}

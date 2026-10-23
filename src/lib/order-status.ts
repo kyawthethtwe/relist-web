@@ -1,6 +1,7 @@
 import type {
   ItemStatus,
   Transaction,
+  TransactionItem,
   TransactionQueryParams,
 } from "@/services/api/purchase";
 
@@ -93,4 +94,64 @@ export function orderFilterToParams(value: string): TransactionQueryParams {
     default:
       return {};
   }
+}
+
+// What a buyer or admin may still do with an order. Mirrors revibe-core's own
+// checks so the UI offers only actions the API will accept; the API stays the
+// authority.
+
+/**
+ * A pending order can still be paid until `expiresAt`. The expiry sweep runs
+ * every few minutes, so an order can read "pending" for a while after that.
+ */
+export function isPaymentWindowOpen(transaction: Pick<Transaction, "paymentStatus" | "expiresAt">) {
+  if (transaction.paymentStatus !== "pending") return false;
+  return !transaction.expiresAt || new Date(transaction.expiresAt).getTime() > Date.now();
+}
+
+const hasShipped = (item: TransactionItem) =>
+  item.status === "shipped" || item.status === "delivered";
+
+/** Buyer cancel of the whole order: unpaid, or paid with nothing shipped (full refund). */
+export function canCancelOrder(transaction: Transaction): boolean {
+  if (transaction.paymentStatus === "pending") return isPaymentWindowOpen(transaction);
+  return transaction.paymentStatus === "paid" && !transaction.items.some(hasShipped);
+}
+
+/** Buyer cancel of one item: paid for, not shipped, on a paid order (partial refund). */
+export function canCancelItem(transaction: Transaction, item: TransactionItem): boolean {
+  return transaction.paymentStatus === "paid" && item.status === "paid" && !item.refundedAt;
+}
+
+/** Admin refund of one item, at any stage after payment. */
+export function canRefundItem(transaction: Transaction, item: TransactionItem): boolean {
+  return (
+    transaction.paymentStatus === "paid" &&
+    !item.refundedAt &&
+    (item.status === "paid" || hasShipped(item))
+  );
+}
+
+/** Money refunded so far on the order. Number(): tolerant of a backend that predates the field. */
+export const refundedAmountOf = (transaction: Pick<Transaction, "refundedAmount">) =>
+  Number(transaction.refundedAmount ?? 0);
+
+/** What the buyer has paid and not had back — what a whole-order cancel or refund returns. */
+export const remainingAmountOf = (
+  transaction: Pick<Transaction, "totalAmount" | "refundedAmount">
+) => Number(transaction.totalAmount) - refundedAmountOf(transaction);
+
+/** An item's refund: what the backend recorded, else the line total it would refund. */
+export const itemRefundAmountOf = (item: TransactionItem) =>
+  Number(item.refundAmount ?? item.totalPrice ?? item.unitPrice * item.quantity);
+
+/**
+ * When unshipped items of a paid order are cancelled automatically. The
+ * backend stamps the deadline at payment (SHIP_BY_DAYS, default 7); orders
+ * paid before the rule existed have none and are never auto-cancelled.
+ */
+export function autoCancelDateOf(transaction: Pick<Transaction, "shipByDeadline">): Date | null {
+  if (!transaction.shipByDeadline) return null;
+  const deadline = new Date(transaction.shipByDeadline);
+  return Number.isFinite(deadline.getTime()) ? deadline : null;
 }

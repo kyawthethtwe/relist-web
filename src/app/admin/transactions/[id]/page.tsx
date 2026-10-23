@@ -1,14 +1,27 @@
 "use client";
 
+import ReasonConfirmDialog from "@/components/orders/ReasonConfirmDialog";
 import { Button } from "@/components/ui/button";
 import StatusBadge from "@/components/theme/StatusBadge";
 import { formatMoney } from "@/lib/money";
-import { fulfillmentStatusLabel } from "@/lib/order-status";
+import {
+  canRefundItem,
+  fulfillmentStatusLabel,
+  itemRefundAmountOf,
+  refundedAmountOf,
+  remainingAmountOf,
+} from "@/lib/order-status";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
+import {
+  useGetTransactionDetails,
+  useRefundTransaction,
+  useRefundTransactionItem,
+} from "@/services/queries/usePurchasesQuery";
 import { ArrowLeft, CreditCard, MapPin, Package, User } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
+
+const formatDateTime = (iso: string) => new Date(iso).toLocaleString();
 
 export default function AdminTransactionDetailPage() {
   const params = useParams();
@@ -16,6 +29,8 @@ export default function AdminTransactionDetailPage() {
   const transactionId = params.id as string;
 
   const { data: transaction, isLoading, error } = useGetTransactionDetails(transactionId);
+  const refundOrder = useRefundTransaction();
+  const refundItem = useRefundTransactionItem();
 
   if (isLoading) {
     return (
@@ -39,6 +54,9 @@ export default function AdminTransactionDetailPage() {
     );
   }
 
+  const refunded = refundedAmountOf(transaction);
+  const remaining = remainingAmountOf(transaction);
+
   return (
     <div className="space-y-5">
       <section className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-5 md:p-6">
@@ -58,17 +76,34 @@ export default function AdminTransactionDetailPage() {
           <h1 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             Transaction #{transaction.id.slice(0, 10)}
           </h1>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={transaction.paymentStatus} />
             <StatusBadge
               label={fulfillmentStatusLabel(transaction.fulfillmentStatus)}
               status={transaction.fulfillmentStatus}
             />
+            {transaction.paymentStatus === "paid" && (
+              <ReasonConfirmDialog
+                cancelLabel="Don't refund"
+                confirmLabel={`Refund ${formatMoney(remaining)}`}
+                description={`Refunds the remaining ${formatMoney(remaining)} to the buyer's card and closes the order. Items that haven't shipped are cancelled and go back on sale. This can't be undone.`}
+                onConfirm={(reason) => refundOrder.mutateAsync({ transactionId, reason })}
+                pending={refundOrder.isPending}
+                reasonPlaceholder="Shown on the order, e.g. item never arrived"
+                title="Refund this order?"
+                triggerLabel="Refund order"
+              />
+            )}
           </div>
         </div>
         <p className="mt-2 text-sm text-ink-soft">
-          Created {new Date(transaction.createdAt).toLocaleString()}
+          Created {formatDateTime(transaction.createdAt)}
         </p>
+        {transaction.cancellationReason && (
+          <p className="mt-1 text-sm text-ink-soft">
+            Reason on file: {transaction.cancellationReason}
+          </p>
+        )}
       </section>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
@@ -103,7 +138,11 @@ export default function AdminTransactionDetailPage() {
                           Seller: {item.seller.name}
                         </p>
                       </div>
-                      <StatusBadge status={item.status} />
+                      {item.refundedAt ? (
+                        <StatusBadge label="Refunded" status="refunded" />
+                      ) : (
+                        <StatusBadge status={item.status} />
+                      )}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-3 text-sm">
                       <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
@@ -116,13 +155,51 @@ export default function AdminTransactionDetailPage() {
                     </div>
                   </div>
                 </div>
+
+                {item.refundedAt && (
+                  <p className="m-0 mt-3 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft">
+                    Refunded {formatMoney(itemRefundAmountOf(item))} ·{" "}
+                    {formatDateTime(item.refundedAt)}
+                  </p>
+                )}
+
+                {canRefundItem(transaction, item) && (
+                  <div className="mt-3 flex justify-end">
+                    <ReasonConfirmDialog
+                      cancelLabel="Don't refund"
+                      confirmLabel={`Refund ${formatMoney(itemRefundAmountOf(item))}`}
+                      description={`Refunds ${formatMoney(itemRefundAmountOf(item))} for ${item.product.title} to the buyer's card${item.status === "paid" ? "; the item is cancelled and goes back on sale" : ""}. The rest of the order is unchanged. This can't be undone.`}
+                      onConfirm={(reason) =>
+                        refundItem.mutateAsync({ itemId: item.id, transactionId, reason })
+                      }
+                      pending={refundItem.isPending && refundItem.variables?.itemId === item.id}
+                      reasonPlaceholder="Shown on the order, e.g. arrived damaged"
+                      title="Refund this item?"
+                      triggerLabel="Refund item"
+                    />
+                  </div>
+                )}
               </article>
             ))}
-            <div className="flex items-center justify-between border-t border-line pt-4">
-              <span className="text-sm font-semibold text-ink-soft">Total amount</span>
-              <span className="text-xl font-black text-ink">
-                {formatMoney(transaction.totalAmount)}
-              </span>
+            <div className="space-y-2 border-t border-line pt-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-ink-soft">Total amount</span>
+                <span className="text-xl font-black text-ink">
+                  {formatMoney(transaction.totalAmount)}
+                </span>
+              </div>
+              {refunded > 0 && (
+                <>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-ink-soft">Refunded</span>
+                    <span className="font-semibold text-ink">−{formatMoney(refunded)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-ink-soft">Kept after refunds</span>
+                    <span className="font-semibold text-ink">{formatMoney(remaining)}</span>
+                  </div>
+                </>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -181,6 +258,18 @@ export default function AdminTransactionDetailPage() {
                 <span className="text-ink-soft">Status</span>
                 <StatusBadge status={transaction.paymentStatus} />
               </div>
+              {transaction.paidAt && (
+                <div className="flex justify-between">
+                  <span className="text-ink-soft">Paid</span>
+                  <span className="font-medium text-ink">{formatDateTime(transaction.paidAt)}</span>
+                </div>
+              )}
+              {refunded > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-soft">Refunded</span>
+                  <span className="font-medium text-ink">{formatMoney(refunded)}</span>
+                </div>
+              )}
               {transaction.paymentIntentId && (
                 <div className="rounded-lg bg-paper p-2">
                   <p className="text-xs text-ink-soft">Payment intent</p>

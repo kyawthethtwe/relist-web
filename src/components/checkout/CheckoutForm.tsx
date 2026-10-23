@@ -15,7 +15,12 @@ interface CheckoutFormProps {
    * outer form, so `handleSubmit` would never run.
    */
   formId: string;
-  onSuccess: () => void;
+  /**
+   * Stripe accepted the payment. "processing" means it is accepted but not
+   * settled yet (some bank methods); the order stays pending until the webhook
+   * marks it paid, which the confirmation page waits for.
+   */
+  onSuccess: (status: "succeeded" | "processing") => void;
   onError?: (error: string) => void;
   onPendingChange?: (pending: boolean) => void;
 }
@@ -58,6 +63,8 @@ export default function CheckoutForm({
         return;
       }
 
+      // Only a method that needs no redirect resolves here; the rest return
+      // through return_url, where the confirmation page reads redirect_status.
       if (paymentIntent?.status === "succeeded") {
         // Confirm payment with backend (webhook is primary, this is backup)
         try {
@@ -70,10 +77,14 @@ export default function CheckoutForm({
           console.warn("Backend confirmation failed, webhook will handle it:", backendError);
         }
 
-        onSuccess();
+        onSuccess("succeeded");
+      } else if (paymentIntent?.status === "processing") {
+        // Not a failure: the money is on its way. The backend would reject a
+        // confirm for an unsettled intent, so leave the order to the webhook.
+        onSuccess("processing");
       } else {
-        setError("Payment was not successful. Please try again.");
-        onError?.("Payment was not successful");
+        setError("Payment was not completed. Please try again.");
+        onError?.("Payment was not completed. Please try again.");
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Payment failed";

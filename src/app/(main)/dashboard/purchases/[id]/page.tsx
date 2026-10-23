@@ -1,23 +1,51 @@
 "use client";
 
+import CompletePayment from "@/components/orders/CompletePayment";
+import ReasonConfirmDialog from "@/components/orders/ReasonConfirmDialog";
 import { Button } from "@/components/ui/button";
 import StatusBadge, { OrderStatusBadge } from "@/components/theme/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money";
-import { itemStatusLabel } from "@/lib/order-status";
+import {
+  autoCancelDateOf,
+  canCancelItem,
+  canCancelOrder,
+  isPaymentWindowOpen,
+  itemRefundAmountOf,
+  itemStatusLabel,
+  refundedAmountOf,
+  remainingAmountOf,
+} from "@/lib/order-status";
 import type { Transaction } from "@/services/api/purchase";
-import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
-import { ArrowLeft, Box, CreditCard, MapPin, Package, Truck, TruckIcon } from "lucide-react";
+import {
+  useCancelTransaction,
+  useCancelTransactionItem,
+  useGetTransactionDetails,
+} from "@/services/queries/usePurchasesQuery";
+import {
+  ArrowLeft,
+  Box,
+  Clock,
+  CreditCard,
+  MapPin,
+  Package,
+  RotateCcw,
+  Truck,
+  TruckIcon,
+} from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 
 interface TimelineEvent {
   label: string;
-  date?: string;
+  date?: string | null;
 }
 
+const formatDay = (date: Date | string) =>
+  new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
 // Chronology of the order from the data we actually store: creation time,
-// payment state, and the per-item shipping/delivery timestamps
+// payment state, and the per-item shipping/delivery/refund timestamps
 function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
   const events: TimelineEvent[] = [{ label: "Order placed", date: transaction.createdAt }];
 
@@ -26,7 +54,7 @@ function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
   } else if (transaction.paymentStatus === "expired") {
     events.push({ label: "Order expired" });
   } else if (transaction.paymentStatus !== "pending") {
-    events.push({ label: "Payment confirmed" });
+    events.push({ label: "Payment confirmed", date: transaction.paidAt });
   }
 
   const singleItem = transaction.items.length === 1;
@@ -34,9 +62,19 @@ function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
     const name = singleItem ? "Item" : item.product.title;
     if (item.shippedAt) events.push({ label: `${name} shipped`, date: item.shippedAt });
     if (item.deliveredAt) events.push({ label: `${name} delivered`, date: item.deliveredAt });
+    if (item.refundedAt) {
+      events.push({
+        label: `${name} refunded · ${formatMoney(itemRefundAmountOf(item))}`,
+        date: item.refundedAt,
+      });
+    }
   });
 
-  if (transaction.paymentStatus === "refunded") {
+  // Per-item refunds above already tell this story when the backend dated them
+  if (
+    transaction.paymentStatus === "refunded" &&
+    !transaction.items.some((item) => item.refundedAt)
+  ) {
     events.push({ label: "Payment refunded" });
   }
 
@@ -49,6 +87,8 @@ export default function TransactionDetailsPage() {
   const transactionId = params.id as string;
 
   const { data: transaction, isLoading, error } = useGetTransactionDetails(transactionId);
+  const cancelOrder = useCancelTransaction();
+  const cancelItem = useCancelTransactionItem();
 
   if (isLoading) {
     return (
@@ -72,6 +112,40 @@ export default function TransactionDetailsPage() {
       </div>
     );
   }
+
+  const isPending = transaction.paymentStatus === "pending";
+  const paymentOpen = isPaymentWindowOpen(transaction);
+  const orderCancellable = canCancelOrder(transaction);
+  const cancellableItems = transaction.items.filter((item) => canCancelItem(transaction, item));
+  // With one item left to cancel, "Cancel item" would do exactly what
+  // "Cancel order" does; offer only the order-level button then
+  const showItemCancel = !(orderCancellable && cancellableItems.length <= 1);
+  const refunded = refundedAmountOf(transaction);
+  const remaining = remainingAmountOf(transaction);
+  const autoCancelOn = autoCancelDateOf(transaction);
+  const reservedUntil = transaction.expiresAt
+    ? new Date(transaction.expiresAt).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : null;
+
+  const cancelOrderDialog = (
+    <ReasonConfirmDialog
+      cancelLabel="Keep order"
+      confirmLabel="Cancel order"
+      description={
+        isPending
+          ? "The items go back on sale. You haven't been charged, so there is nothing to refund."
+          : `Nothing has shipped yet, so the whole order is cancelled and ${formatMoney(remaining)} is refunded to your card. Refunds usually take 5–10 business days to appear.`
+      }
+      onConfirm={(reason) => cancelOrder.mutateAsync({ transactionId, reason })}
+      pending={cancelOrder.isPending}
+      reasonPlaceholder="Changed my mind, ordered by mistake…"
+      title="Cancel this order?"
+      triggerLabel="Cancel order"
+    />
+  );
 
   return (
     <div className="space-y-5">
@@ -100,6 +174,58 @@ export default function TransactionDetailsPage() {
           <OrderStatusBadge transaction={transaction} />
         </div>
       </section>
+
+      {isPending && paymentOpen && (
+        <section className="flex flex-col gap-4 rounded-xl border border-line bg-white p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 gap-3">
+              <Clock className="mt-0.5 h-5 w-5 flex-none text-amber-700" />
+              <div>
+                <h2 className="text-lg font-bold text-ink">Waiting for your payment</h2>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {reservedUntil
+                    ? `The items are reserved for you until ${reservedUntil}. `
+                    : "The items are reserved for you for now. "}
+                  Pay to complete the order, or cancel it to put them back on sale.
+                </p>
+              </div>
+            </div>
+            {cancelOrderDialog}
+          </div>
+          <CompletePayment transaction={transaction} />
+        </section>
+      )}
+
+      {isPending && !paymentOpen && (
+        <section className="flex gap-3 rounded-xl border border-line bg-white p-5 md:p-6">
+          <Clock className="mt-0.5 h-5 w-5 flex-none text-ink-soft" />
+          <div>
+            <h2 className="text-lg font-bold text-ink">Payment window closed</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              This order wasn&apos;t paid in time, so it will be cancelled automatically and the
+              items released. You haven&apos;t been charged.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {!isPending && orderCancellable && (
+        <section className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-line bg-white p-5 md:p-6">
+          <div className="flex min-w-0 gap-3">
+            <RotateCcw className="mt-0.5 h-5 w-5 flex-none text-ink-soft" />
+            <div>
+              <h2 className="text-lg font-bold text-ink">Changed your mind?</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Nothing has shipped yet, so you can cancel the order and get{" "}
+                {formatMoney(remaining)} back on your card.
+                {autoCancelOn &&
+                  ` Anything not shipped by ${formatDay(autoCancelOn)} is cancelled and refunded automatically.`}
+              </p>
+            </div>
+          </div>
+          {cancelOrderDialog}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-5">
@@ -134,10 +260,14 @@ export default function TransactionDetailsPage() {
                             Seller: {item.seller.name}
                           </p>
                         </div>
-                        <StatusBadge
-                          label={itemStatusLabel(item.status, "buyer")}
-                          status={item.status}
-                        />
+                        {item.refundedAt ? (
+                          <StatusBadge label="Refunded" status="refunded" />
+                        ) : (
+                          <StatusBadge
+                            label={itemStatusLabel(item.status, "buyer")}
+                            status={item.status}
+                          />
+                        )}
                       </div>
                       <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
                         <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
@@ -152,6 +282,31 @@ export default function TransactionDetailsPage() {
                       </div>
                     </div>
                   </div>
+
+                  {item.refundedAt && (
+                    <p className="m-0 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft">
+                      Refunded {formatMoney(itemRefundAmountOf(item))} on{" "}
+                      {formatDay(item.refundedAt)}
+                    </p>
+                  )}
+
+                  {showItemCancel && canCancelItem(transaction, item) && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
+                      <p className="m-0 text-sm text-ink-soft">Not shipped yet</p>
+                      <ReasonConfirmDialog
+                        cancelLabel="Keep item"
+                        confirmLabel="Cancel item"
+                        description={`${item.product.title} is cancelled and ${formatMoney(itemRefundAmountOf(item))} is refunded to your card. The rest of the order carries on as normal.`}
+                        onConfirm={(reason) =>
+                          cancelItem.mutateAsync({ itemId: item.id, transactionId, reason })
+                        }
+                        pending={cancelItem.isPending && cancelItem.variables?.itemId === item.id}
+                        reasonPlaceholder="Changed my mind, found it elsewhere…"
+                        title="Cancel this item?"
+                        triggerLabel="Cancel item"
+                      />
+                    </div>
+                  )}
 
                   {(item.status === "shipped" || item.status === "delivered") &&
                     item.trackingNumber && (
@@ -170,11 +325,25 @@ export default function TransactionDetailsPage() {
                 </article>
               ))}
 
-              <div className="flex items-center justify-between border-t border-line pt-4">
-                <span className="text-sm font-semibold text-ink-soft">Total amount</span>
-                <span className="text-xl font-black text-ink">
-                  {formatMoney(transaction.totalAmount)}
-                </span>
+              <div className="space-y-2 border-t border-line pt-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-ink-soft">Total amount</span>
+                  <span className="text-xl font-black text-ink">
+                    {formatMoney(transaction.totalAmount)}
+                  </span>
+                </div>
+                {refunded > 0 && (
+                  <>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-ink-soft">Refunded</span>
+                      <span className="font-semibold text-ink">−{formatMoney(refunded)}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-ink-soft">Paid after refunds</span>
+                      <span className="font-semibold text-ink">{formatMoney(remaining)}</span>
+                    </div>
+                  </>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -187,8 +356,8 @@ export default function TransactionDetailsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {buildOrderTimeline(transaction).map((event) => (
-                <div className="flex gap-3" key={event.label}>
+              {buildOrderTimeline(transaction).map((event, index) => (
+                <div className="flex gap-3" key={`${index}-${event.label}`}>
                   <div className="mt-1 h-3 w-3 shrink-0 rounded-full bg-primary" />
                   <div>
                     <p className="text-sm font-semibold text-ink">{event.label}</p>
@@ -250,6 +419,18 @@ export default function TransactionDetailsPage() {
                 <span className="text-ink-soft">Status</span>
                 <StatusBadge status={transaction.paymentStatus} />
               </div>
+              {transaction.paidAt && (
+                <div className="flex justify-between">
+                  <span className="text-ink-soft">Paid</span>
+                  <span className="font-medium text-ink">{formatDay(transaction.paidAt)}</span>
+                </div>
+              )}
+              {refunded > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-soft">Refunded</span>
+                  <span className="font-medium text-ink">{formatMoney(refunded)}</span>
+                </div>
+              )}
               {transaction.paymentIntentId && (
                 <div className="rounded-lg bg-paper p-2">
                   <p className="text-xs text-ink-soft">Payment intent</p>

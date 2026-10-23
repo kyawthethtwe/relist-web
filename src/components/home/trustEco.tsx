@@ -8,7 +8,8 @@ const GUARANTEES = [
   {
     icon: ShieldCheck,
     title: "Cancel before it ships",
-    description: "Changed your mind? Until the seller ships, you get a full refund to your card.",
+    description:
+      "Changed your mind? Cancel from Purchases until the seller ships for a full refund to your card.",
   },
   {
     icon: Lock,

@@ -47,7 +47,13 @@ export const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+export const changeEmailSchema = z.object({
+  newEmail: z.string().trim().email("Please enter a valid email address"),
+  currentPassword: z.string().min(1, "Enter your current password"),
+});
+
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type RegisterFormData = z.infer<typeof registerSchema>;
 export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
+export type ChangeEmailFormData = z.infer<typeof changeEmailSchema>;

@@ -37,7 +37,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "Can I cancel my order?",
         answer:
-          "Yes, until the seller marks your item as shipped. A cancelled order is refunded in full to your card. Once an item has shipped it can't be cancelled; contact our support team and we'll review your case.",
+          "Yes, until the seller marks your item as shipped. Open the order in Purchases and choose Cancel order, or Cancel item to cancel one item from a larger order; what you paid for it is refunded to your card. If a seller hasn't shipped within 7 days of your payment, the item is cancelled and refunded automatically. Once an item has shipped it can't be cancelled; contact our support team and we'll review your case.",
       },
     ],
   },

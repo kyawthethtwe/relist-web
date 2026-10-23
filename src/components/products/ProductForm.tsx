@@ -25,7 +25,7 @@ import { createProductSchema, type CreateProductFormData } from "@/lib/product-s
 import type { CreateProductPayload } from "@/services/api/product";
 import {
   useCreateProduct,
-  useGetSingleProduct,
+  useGetMyProduct,
   useUpdateProduct,
 } from "@/services/queries/productQueries";
 import { useGetCategories } from "@/services/queries/categoryQueries";
@@ -52,7 +52,9 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
   const { data: categories, isLoading: categoriesLoading } = useGetCategories();
   const { mutateAsync: createProduct, isPending } = useCreateProduct();
 
-  const { data: productData, isLoading: productLoading } = useGetSingleProduct(productId, {
+  // The owner route, not the public one: it loads hidden listings and
+  // refreshes an expired session instead of answering 404
+  const { data: productData, isLoading: productLoading } = useGetMyProduct(productId, {
     enabled: mode === "edit" && !!productId,
   });
 

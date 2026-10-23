@@ -23,6 +23,11 @@ const GUARANTEES = [
  * row states what is actually true and the total stays equal to the subtotal.
  * The buyer-protection row was removed: no protection scheme exists.
  *
+ * Once the order exists, `orderTotal` (the transaction's `totalAmount`, what
+ * Stripe will charge) replaces the cart's sum. Cart prices are captured at
+ * add-to-cart time and the server prices the order at today's listing price,
+ * so the two can differ.
+ *
  * TODO: when a delivery fee model exists on the backend, price that row from it.
  */
 const OrderSummaryRail = ({
@@ -33,6 +38,7 @@ const OrderSummaryRail = ({
   primaryFormId,
   primaryDisabled,
   primaryPending,
+  orderTotal,
 }: {
   items: CartItem[];
   fulfilment?: "ship" | "pickup";
@@ -42,8 +48,13 @@ const OrderSummaryRail = ({
   primaryFormId?: string;
   primaryDisabled?: boolean;
   primaryPending?: boolean;
+  orderTotal?: number;
 }) => {
-  const { itemCount, subtotal, saved } = summarise(items);
+  const { itemCount, subtotal: cartSubtotal, saved } = summarise(items);
+  const subtotal = orderTotal ?? cartSubtotal;
+  // Compared in satang: both are float sums of prices
+  const repriced =
+    orderTotal !== undefined && Math.round(orderTotal * 100) !== Math.round(cartSubtotal * 100);
   const [code, setCode] = React.useState("");
 
   return (
@@ -81,10 +92,16 @@ const OrderSummaryRail = ({
               <span className="text-[26px] font-black leading-none tracking-[-0.035em]">
                 {formatMoney(subtotal)}
               </span>
-              {saved > 0 && (
-                <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lime-dark">
-                  You saved {formatMoney(saved)}
+              {repriced ? (
+                <span className="text-right text-[12px] leading-[1.35] text-ink-meta">
+                  Updated to today&apos;s listing prices (was {formatMoney(cartSubtotal)})
                 </span>
+              ) : (
+                saved > 0 && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-lime-dark">
+                    You saved {formatMoney(saved)}
+                  </span>
+                )
               )}
             </div>
           </div>

@@ -33,6 +33,18 @@ export const getSingleProduct = async (id: string) => {
   } satisfies ProductWithImages;
 };
 
+// One of the signed-in seller's own listings, in any status, for the edit
+// page. Authenticated, so an expired token is refreshed; the public route
+// above treats it as anonymous and answers 404 for a hidden listing.
+export const getMyProduct = async (id: string) => {
+  const response = await axiosInstance.get<ProductWithImages>(`/products/my-products/${id}`);
+  const product = response.data;
+  return {
+    ...product,
+    images: product.images ?? [],
+  } satisfies ProductWithImages;
+};
+
 // Upload a 3D model file (.glb/.gltf); returns its hosted URL
 export const uploadProductModel = async (file: File): Promise<{ url: string }> => {
   const formData = new FormData();
@@ -210,8 +222,22 @@ export const deleteProduct = async (id: string) => {
   await axiosInstance.delete(`/products/${id}`);
 };
 
-export const toggleFavorite = async (id: string) => {
-  const response = await axiosInstance.patch(`/products/${id}/favorite`);
+export interface FavoriteResponse {
+  isFavorited: boolean;
+  favoriteCount: number;
+  message: string;
+}
+
+// Idempotent set/unset rather than the PATCH toggle: a double click or a
+// retried request lands on the state the user asked for instead of flipping
+// it back.
+export const addFavorite = async (id: string): Promise<FavoriteResponse> => {
+  const response = await axiosInstance.put<FavoriteResponse>(`/products/${id}/favorite`);
+  return response.data;
+};
+
+export const removeFavorite = async (id: string): Promise<FavoriteResponse> => {
+  const response = await axiosInstance.delete<FavoriteResponse>(`/products/${id}/favorite`);
   return response.data;
 };
 

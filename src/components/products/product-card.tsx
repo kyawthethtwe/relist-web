@@ -2,7 +2,7 @@
 import { formatPrice } from "@/lib/money";
 import { cn, initialsOf, timeAgo } from "@/lib/utils";
 import { conditionLabel } from "@/lib/product-search-state";
-import { useToggleFavorite } from "@/services/queries/productQueries";
+import { useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { ProductWithImages } from "@/types/IProduct";
 import { Heart, MapPin } from "lucide-react";
@@ -38,7 +38,7 @@ export default function ProductCard({
   const listedAt = timeAgo(product.createdAt);
   const seller = product.seller;
 
-  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite();
+  const { mutate: setFavorite, isPending } = useSetFavorite();
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -61,7 +61,7 @@ export default function ProductCard({
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleFavoriteMutation(product.id);
+    setFavorite({ productId: product.id, favorite: !product.isFavorited });
   };
 
   return (

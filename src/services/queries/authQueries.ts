@@ -1,17 +1,22 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import {
+  confirmEmailChange,
   getMyProfile,
   loginUser,
   logoutUser,
   registerUser,
+  requestEmailChange,
   requestPasswordReset,
+  resendVerificationEmail,
   resetPassword,
   type AuthResponse,
   type UpdateMyProfilePayload,
   updateMyProfile,
   type UserProfileResponse,
+  verifyEmail,
 } from "../api/auths";
 import { useUserStore } from "../stores/user";
 
@@ -24,7 +29,13 @@ const mapProfileToStoreUser = (profile: UserProfileResponse) => ({
   avatar: profile.avatarUrl ?? undefined,
   avatarUrl: profile.avatarUrl ?? undefined,
   address: profile.address ?? undefined,
+  // Kept undefined when the response leaves them out (login has no
+  // pendingEmail), so "unknown" never reads as "none"
+  emailVerifiedAt: profile.emailVerifiedAt,
+  pendingEmail: profile.pendingEmail,
 });
+
+const MY_PROFILE_KEY = ["myProfile"];
 
 const mapAuthResponseToStoreUser = (response: AuthResponse) => mapProfileToStoreUser(response.user);
 
@@ -98,12 +109,13 @@ export function useLogout() {
   });
 }
 
-export function useMyProfile() {
+export function useMyProfile({ enabled = true }: { enabled?: boolean } = {}) {
   const { setUser } = useUserStore();
 
   const query = useQuery({
-    queryKey: ["myProfile"],
+    queryKey: MY_PROFILE_KEY,
     queryFn: getMyProfile,
+    enabled,
   });
 
   useEffect(() => {
@@ -148,6 +160,63 @@ export function useResetPassword() {
     },
     onError: () => {
       toast.error("Password reset failed. Please request a new link.");
+    },
+  });
+}
+
+export function useRequestEmailChange() {
+  const queryClient = useQueryClient();
+  const { updateProfile } = useUserStore();
+
+  return useMutation({
+    mutationFn: (data: { newEmail: string; currentPassword: string }) => requestEmailChange(data),
+    onSuccess: ({ pendingEmail }) => {
+      updateProfile({ pendingEmail });
+      void queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
+      toast.success(`Check ${pendingEmail} for a link to confirm the change.`);
+    },
+    // No error toast: the form shows the reason next to the field it is about.
+  });
+}
+
+// The link pages may be open in a browser signed in to some other account, so
+// the stored user is only touched when the response names an address it holds.
+export function useConfirmEmailChange() {
+  return useMutation({
+    mutationFn: (token: string) => confirmEmailChange(token),
+    onSuccess: ({ email }) => {
+      const { user, updateProfile } = useUserStore.getState();
+      if (user?.pendingEmail === email) {
+        updateProfile({ email, pendingEmail: null, emailVerifiedAt: new Date().toISOString() });
+      }
+    },
+  });
+}
+
+export function useVerifyEmail() {
+  return useMutation({
+    mutationFn: (token: string) => verifyEmail(token),
+    onSuccess: ({ email }) => {
+      const { user, updateProfile } = useUserStore.getState();
+      if (user?.email === email) {
+        updateProfile({ emailVerifiedAt: new Date().toISOString() });
+      }
+    },
+  });
+}
+
+export function useResendVerificationEmail() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: resendVerificationEmail,
+    onSuccess: () => {
+      toast.success("Verification email sent. Check your inbox.");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Couldn't send the email. Please try again."));
+      // "Already verified" means the reminder was out of date
+      void queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
     },
   });
 }

@@ -29,6 +29,13 @@ interface CartStore {
   clearCart: () => void;
   getTotal: () => number;
   setInstantBuyItem: (item: CartItem | null) => void;
+  /**
+   * Drops the given products from the cart, and the Buy-now item if it is one
+   * of them, once they have been paid for. Narrower than clearCart on purpose:
+   * the confirmation page runs this on every load of a Stripe return URL, and
+   * a reload must not wipe things the buyer has added since.
+   */
+  clearPurchased: (productIds: string[]) => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -119,6 +126,17 @@ export const useCartStore = create<CartStore>()(
         return items.reduce((total, item) => total + item.price * item.quantity, 0);
       },
       setInstantBuyItem: (item) => set({ instantBuyItem: item }),
+      clearPurchased: (productIds) =>
+        set((state) => {
+          const purchased = new Set(productIds.map(String));
+          return {
+            items: state.items.filter((item) => !purchased.has(String(item.id))),
+            instantBuyItem:
+              state.instantBuyItem && purchased.has(String(state.instantBuyItem.id))
+                ? null
+                : state.instantBuyItem,
+          };
+        }),
     }),
     {
       name: "cart-storage", // name of the storage

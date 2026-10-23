@@ -219,11 +219,11 @@ export const policyData: PolicyData[] = [
         content: [
           {
             heading: "Before It Ships",
-            text: "You can cancel an order until the seller marks your item as shipped. The full amount you paid is refunded to your original payment method. To cancel, contact our support team with your order number.",
+            text: "You can cancel an order yourself until the seller marks your item as shipped: open it in Purchases and choose Cancel order, or Cancel item to drop just one item from a larger order. What you paid for the cancelled items is refunded to your original payment method. If a seller hasn't shipped an item within 7 days of your payment, it's cancelled and refunded automatically.",
           },
           {
             heading: "Unpaid Orders",
-            text: "If you don't complete payment within 30 minutes of placing an order, it's cancelled automatically and the items go back on sale. You are not charged.",
+            text: "An order is held for 30 minutes while you pay. If you left checkout before paying, you can finish from Purchases with Complete payment, or cancel it there. If it isn't paid within the 30 minutes, it's cancelled automatically and the items go back on sale. You are not charged.",
           },
           {
             heading: "After It Ships",
@@ -253,7 +253,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Refund Amount",
-            text: "A refund covers the full amount you paid for the order.",
+            text: "A refund covers the full amount you paid for what is cancelled: the whole order, or a single item.",
           },
           {
             heading: "Processing Time",
@@ -428,7 +428,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Shipping Timeframes",
-            text: "You must ship items within the timeframe specified in your listing, typically within 1-3 business days after receiving payment. Failure to ship items on time may result in order cancellations and negative feedback.",
+            text: "Ship items promptly once the buyer has paid. Until you mark an item as shipped, the buyer can cancel it for a refund, and any item not shipped within 7 days of payment is cancelled and refunded to the buyer automatically.",
           },
           {
             heading: "Tracking Information",
@@ -445,7 +445,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Returns and Refunds",
-            text: "If a buyer cancels before you ship, the order is refunded in full and the item goes back on sale. After shipping, refund decisions are made by Relist's support team, who may contact you about the order.",
+            text: "If a buyer cancels an item before you ship it, they are refunded in full and the item goes back on sale. After shipping, refund decisions are made by Relist's support team, who may contact you about the order.",
           },
           {
             heading: "Order Problems",

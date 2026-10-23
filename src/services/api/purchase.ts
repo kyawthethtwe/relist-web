@@ -1,5 +1,13 @@
 import axiosInstance from "../axios.config";
 
+/**
+ * For calls that create an order, start a payment or move money. Each waits on
+ * Stripe and the database, so the global 5 s timeout could abort a request the
+ * server still completes: the order (or refund) would exist while the UI said
+ * it failed.
+ */
+export const PAYMENT_REQUEST_TIMEOUT_MS = 30_000;
+
 export interface ShippingInstructions {
   recipientName: string;
   phone: string;
@@ -40,6 +48,13 @@ export interface Transaction {
   paymentIntentId?: string;
   shippingInstructions?: ShippingInstructions;
   expiresAt?: string;
+  // When the payment succeeded; null while unpaid
+  paidAt: string | null;
+  // Unshipped items are cancelled and refunded after this; null on orders
+  // paid before the ship-by rule existed
+  shipByDeadline: string | null;
+  // Sum of every refund so far: per-item cancellations and admin refunds
+  refundedAmount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -69,6 +84,10 @@ export interface TransactionItem {
   shippingMethod?: string;
   shippedAt?: string;
   deliveredAt?: string;
+  // Set when this item's money went back to the buyer, whether by a buyer
+  // cancellation, an admin refund or the unshipped-after-7-days sweep
+  refundedAt: string | null;
+  refundAmount: number | null;
   // Temporary aliases for backward compatibility if needed
   price?: number;
   commission?: number;
@@ -231,13 +250,47 @@ export async function updateTransactionItem(
   return response.data;
 }
 
-//cancel transaction
+// Buyer cancels the whole order: a pending one is released, a paid one with
+// nothing shipped is refunded in full
 export async function cancelTransaction(
   transactionId: string,
-  reason: string
+  reason?: string
 ): Promise<Transaction> {
   const response = await axiosInstance.delete(`/transaction/${transactionId}`, {
     data: { reason },
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
   });
+  return response.data;
+}
+
+// Buyer cancels one paid, unshipped item of a paid order (partial refund)
+export async function cancelTransactionItem(itemId: string, reason?: string): Promise<Transaction> {
+  const response = await axiosInstance.delete(`/transaction/item/${itemId}`, {
+    data: { reason },
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  });
+  return response.data;
+}
+
+// Admin refunds whatever is left of a paid order
+export async function refundTransaction(
+  transactionId: string,
+  reason?: string
+): Promise<Transaction> {
+  const response = await axiosInstance.patch(
+    `/transaction/${transactionId}`,
+    { paymentStatus: "refunded", cancellationReason: reason },
+    { timeout: PAYMENT_REQUEST_TIMEOUT_MS }
+  );
+  return response.data;
+}
+
+// Admin refunds one item, at any stage
+export async function refundTransactionItem(itemId: string, reason?: string): Promise<Transaction> {
+  const response = await axiosInstance.post(
+    `/transaction/item/${itemId}/refund`,
+    { reason },
+    { timeout: PAYMENT_REQUEST_TIMEOUT_MS }
+  );
   return response.data;
 }

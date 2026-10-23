@@ -16,6 +16,10 @@ interface UserProfile {
     zipCode?: string;
     country?: string;
   };
+  // undefined: not loaded yet (a store persisted before these existed);
+  // null: known to be unverified / no change pending
+  emailVerifiedAt?: string | null;
+  pendingEmail?: string | null;
 }
 
 interface UserStore {

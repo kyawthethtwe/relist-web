@@ -1,12 +1,5 @@
 "use client";
 
-import {
-  LISTING_STATS,
-  PROFILE_STATS,
-  PURCHASE_STATS,
-  SALES_STATS,
-  WISHLIST_STATS,
-} from "@/components/dashboard/dashboard-mock";
 import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
 import type { DashboardSection } from "@/components/dashboard/sections";
 import { formatPrice } from "@/lib/money";
@@ -101,24 +94,17 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
             // Lifetime, not "this week" — `viewCount` is not time-bucketed.
             label: "Total views",
             value: totalViews.toLocaleString(),
-            // TODO: STATIC delta — needs time-bucketed view counts.
-            delta: LISTING_STATS.viewsDelta,
-            deltaTone: "positive",
-            note: LISTING_STATS.viewsNote,
+            note: "All time, across your listings",
           },
           {
             label: "Saves",
             value: totalSaves.toLocaleString(),
-            // TODO: STATIC delta — favourites carry no timestamp.
-            delta: LISTING_STATS.savesDelta,
-            deltaTone: "positive",
-            note: LISTING_STATS.savesNote,
+            note: "All time, across your listings",
           },
           {
-            // TODO: STATIC — there is no offers/negotiation API.
-            label: "Open offers",
-            value: LISTING_STATS.openOffers,
-            note: LISTING_STATS.openOffersNote,
+            label: "Sold",
+            value: String(listingCounts.sold),
+            note: `${listingCounts.all} listings in total`,
           },
         ];
       }
@@ -137,12 +123,9 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
             note: `${buyer?.completedOrders ?? 0} completed`,
           },
           {
-            // TODO: STATIC — needs a retail-price baseline to compare against.
-            label: "Saved vs. retail",
-            value: PURCHASE_STATS.savedVsRetail,
-            delta: PURCHASE_STATS.savedVsRetailDelta,
-            deltaTone: "positive",
-            note: PURCHASE_STATS.savedVsRetailNote,
+            label: "Completed",
+            value: String(buyer?.completedOrders ?? 0),
+            note: "Every item delivered",
           },
           {
             label: "In transit",
@@ -167,14 +150,13 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
           },
           {
             label: "Awaiting payout",
-            value: money(payouts.escrow),
+            value: money(payouts.awaitingDelivery),
             note: "Released on delivery",
           },
           {
-            // TODO: STATIC — derivable once shippedAt is compared to the paid date.
-            label: "Ships on time",
-            value: SALES_STATS.shipsOnTime,
-            note: SALES_STATS.shipsOnTimeNote,
+            label: "Delivered",
+            value: String(seller?.completedOrders ?? 0),
+            note: "Payout arranged by Relist",
           },
         ];
       }
@@ -205,10 +187,9 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
             note: gone.length ? "No longer available" : "Nothing has sold out",
           },
           {
-            // TODO: STATIC — no buyer location is stored, so distance is unknowable.
-            label: "Nearby",
-            value: WISHLIST_STATS.nearby,
-            note: WISHLIST_STATS.nearbyNote,
+            label: "Negotiable",
+            value: String(saved.filter((p) => p.isNegotiable).length),
+            note: "Marked negotiable by the seller",
           },
         ];
       }
@@ -217,28 +198,24 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
       default:
         return [
           {
-            // TODO: STATIC — `UserProfileResponse` has no join date.
-            label: "Member since",
-            value: PROFILE_STATS.memberSince,
-            note: PROFILE_STATS.memberSinceNote,
-          },
-          {
-            // TODO: STATIC — no reviews/ratings table.
-            label: "Seller rating",
-            value: PROFILE_STATS.rating,
-            delta: PROFILE_STATS.reviews,
-            note: PROFILE_STATS.ratingNote,
-          },
-          {
-            // TODO: STATIC — no messaging service to measure against.
-            label: "Reply time",
-            value: PROFILE_STATS.replyTime,
-            note: PROFILE_STATS.replyTimeNote,
-          },
-          {
             label: "Listings live",
             value: String(listingCounts.active),
             note: `${listingCounts.all} total on your account`,
+          },
+          {
+            label: "Items sold",
+            value: String(stats.data?.seller.totalSales ?? 0),
+            note: `${stats.data?.seller.completedOrders ?? 0} delivered`,
+          },
+          {
+            label: "Orders placed",
+            value: String(stats.data?.buyer.totalPurchases ?? 0),
+            note: `${stats.data?.buyer.completedOrders ?? 0} completed`,
+          },
+          {
+            label: "Saved items",
+            value: String(favorites.data?.total ?? 0),
+            note: "On your wishlist",
           },
         ];
     }

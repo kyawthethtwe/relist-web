@@ -17,7 +17,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I purchase an item?",
         answer:
-          "To purchase an item, simply navigate to the product page, click the 'Add to Cart' button, and proceed to checkout. You can pay using various payment methods including credit/debit cards, PayPal, or store credit.",
+          "To purchase an item, open the product page, click 'Add to Cart', and proceed to checkout. You pay by card through Stripe; any other methods available to you are shown at checkout.",
       },
       {
         question: "Can I make an offer on an item?",
@@ -27,17 +27,17 @@ export const faqData: FaqCategory[] = [
       {
         question: "How can I be sure the item is as described?",
         answer:
-          "All sellers are required to provide accurate descriptions and photos of their items. Additionally, our platform has a buyer protection policy. If an item arrives significantly different from its description, you can initiate a return or request a refund.",
+          "Sellers must describe their items accurately and show real photos, including the item's condition grade. If an item arrives significantly different from its description, contact our support team with your order number and photos; we review each case and can issue a refund.",
       },
       {
         question: "What if the item I receive is damaged or not as described?",
         answer:
-          "If you receive an item that is damaged or significantly different from its description, you can report the issue within 48 hours of delivery. Go to your order history, select the problematic order, and click 'Report a Problem'.",
+          "Contact our support team as soon as you can, with your order number and photos of the problem. We review each case individually and, where it's justified, refund your payment to your card.",
       },
       {
         question: "Can I cancel my order?",
         answer:
-          "You can cancel an order before it has been shipped. Once the seller has marked the item as shipped, you'll need to contact the seller directly to arrange a return if you no longer want the item.",
+          "Yes, until the seller marks your item as shipped. A cancelled order is refunded in full to your card. Once an item has shipped it can't be cancelled; contact our support team and we'll review your case.",
       },
     ],
   },
@@ -53,7 +53,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "What fees are associated with selling?",
         answer:
-          "We charge a 10% commission on the final sale price of your item. There are no listing fees or monthly subscription fees. The commission is automatically deducted when the sale is completed.",
+          "Relist keeps a 5% commission on the sale price of each item you sell. There are no listing fees, no subscription fees and no separate card-processing fee for sellers.",
       },
       {
         question: "How do I price my items?",
@@ -68,7 +68,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "When do I get paid for my sales?",
         answer:
-          "Payments are processed 3 days after delivery confirmation or 7 days after shipping (if no delivery confirmation is available). This waiting period helps ensure buyer satisfaction. Funds are then transferred to your connected bank account or available as store credit.",
+          "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Your sales dashboard shows the amount you'll receive for each sale.",
       },
     ],
   },
@@ -79,27 +79,25 @@ export const faqData: FaqCategory[] = [
       {
         question: "What payment methods are accepted?",
         answer:
-          "We accept major credit and debit cards (Visa, Mastercard, American Express, Discover), PayPal, Apple Pay, Google Pay, and store credit. Payment options may vary by region.",
+          "Payments are processed by Stripe. You can pay by credit or debit card, and checkout shows any other methods Stripe offers for your account and region.",
       },
       {
         question: "Is it safe to use my credit card on your platform?",
         answer:
-          "Yes, all payment information is encrypted using industry-standard SSL technology. We never store your full credit card details on our servers. Our payment processing is PCI DSS compliant for maximum security.",
+          "Yes. Your card details are entered into Stripe's secure payment form and go straight to Stripe; they never reach or get stored on Relist's servers.",
       },
       {
         question: "Can I use multiple payment methods for a single purchase?",
-        answer:
-          "Currently, we only support using one payment method per transaction. However, you can use store credit in combination with another payment method.",
+        answer: "No, each order is paid with a single payment method.",
       },
       {
         question: "When am I charged for my purchase?",
         answer:
-          "Your payment method is authorized when you place an order but you're only charged when the seller confirms and ships your item. If a seller cannot fulfill your order, the authorization is released.",
+          "You're charged when you pay at checkout. If the order is cancelled before it ships, the full amount is refunded to your card; refunds usually take 5–10 business days to appear.",
       },
       {
         question: "Do you offer installment payment options?",
-        answer:
-          "Yes, we partner with services like Affirm, Klarna, and Afterpay to offer installment payment options on eligible purchases over $50. These options will be displayed at checkout if available.",
+        answer: "Not at the moment. Each order is paid in full at checkout.",
       },
     ],
   },

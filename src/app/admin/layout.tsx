@@ -1,71 +1,49 @@
-"use client";
-
-import MainPadding from "@/components/theme/MainPadding";
-import { Button } from "@/components/ui/button";
+import AdminShell from "@/components/admin/AdminShell";
 import Providers from "@/services/providers";
-import { ShieldCheck, TableProperties } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type React from "react";
+import type { Metadata, Viewport } from "next";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Toaster } from "sonner";
+import "../globals.css";
 
-const adminLinks = [
-  {
-    href: "/admin/transactions",
-    label: "Transactions",
-    icon: TableProperties,
-  },
-];
+// There is no src/app/layout.tsx, so this is a root layout like (main) and
+// (auth): it has to render <html>/<body> and load the stylesheet and fonts
+// itself, or /admin renders unstyled.
+const archivo = Archivo({
+  subsets: ["latin"],
+  variable: "--font-archivo",
+  display: "swap",
+});
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+const plexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
 
+export const metadata: Metadata = {
+  title: "Relist Admin",
+  description: "Manage Relist transactions.",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1B1C21",
+};
+
+export default function AdminLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <Providers>
-      <div className="min-h-screen bg-paper">
-        <header className="border-b border-line bg-white/90 backdrop-blur">
-          <MainPadding className="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ink text-lime">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="relist-meta">Admin</p>
-                <h1 className="text-2xl font-black tracking-[-0.04em] text-ink">
-                  Relist Control Center
-                </h1>
-              </div>
-            </div>
-
-            <Button asChild className="h-10" variant="outline">
-              <Link href="/">Exit admin</Link>
-            </Button>
-          </MainPadding>
-        </header>
-
-        <MainPadding className="pb-12 pt-6">
-          <div className="mb-5 flex flex-wrap gap-2">
-            {adminLinks.map((link) => {
-              const isActive = pathname === link.href || pathname.startsWith(`${link.href}/`);
-              return (
-                <Link
-                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors ${
-                    isActive
-                      ? "border-ink bg-ink text-paper"
-                      : "border-line bg-white text-ink-soft hover:bg-accent"
-                  }`}
-                  href={link.href}
-                  key={link.href}
-                >
-                  <link.icon className="h-4 w-4" />
-                  {link.label}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="page-card p-4 md:p-6">{children}</div>
-        </MainPadding>
-      </div>
-    </Providers>
+    <html lang="en">
+      <body className={`${archivo.variable} ${plexMono.variable} antialiased`}>
+        <Providers>
+          <AdminShell>{children}</AdminShell>
+          <Toaster position="top-right" richColors />
+        </Providers>
+      </body>
+    </html>
   );
 }

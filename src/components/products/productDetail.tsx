@@ -1,13 +1,10 @@
 "use client";
 
 import BuyPanel from "@/components/products/detail/BuyPanel";
-import ConditionReport from "@/components/products/detail/ConditionReport";
-import DeliveryOptions from "@/components/products/detail/DeliveryOptions";
+import ConditionReport, { type ConditionNote } from "@/components/products/detail/ConditionReport";
 import ListingBreadcrumb from "@/components/products/detail/ListingBreadcrumb";
 import ListingGallery from "@/components/products/detail/ListingGallery";
-import ListingQuestions from "@/components/products/detail/ListingQuestions";
 import ListingSpecs from "@/components/products/detail/ListingSpecs";
-import { buildListingMock, type ConditionNote } from "@/components/products/detail/listing-mock";
 import { formatDate } from "@/lib/utils";
 import { useGetSingleProduct, useToggleFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
@@ -40,12 +37,10 @@ const ProductDetail = ({ productId }: { productId: string }) => {
     return fallbackImages;
   }, [product]);
 
-  // Everything the API cannot answer for, in one place. See listing-mock.ts.
-  const mock = React.useMemo(() => (product ? buildListingMock(product) : null), [product]);
-
-  // Real facts first, mock filler after — the design's report is a 2×2 grid.
+  // Only facts the listing actually states. The design filled the grid with
+  // invented notes ("no scratches", "smoke-free home"); those were removed.
   const conditionNotes = React.useMemo<ConditionNote[]>(() => {
-    if (!product || !mock) return [];
+    if (!product) return [];
 
     const real: ConditionNote[] = [];
     if (product.hasWarranty) {
@@ -60,8 +55,8 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       real.push({ tone: "good", text: "3D scan available — inspect it before you buy" });
     }
 
-    return [...real, ...mock.conditionNotes].slice(0, 4);
-  }, [product, mock]);
+    return real;
+  }, [product]);
 
   const productPrice = Number(product?.price ?? 0);
   const primaryImage = product?.images?.[0]?.url ?? fallbackImages[0];
@@ -118,7 +113,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
     return <Loading />;
   }
 
-  if (!product || !mock) {
+  if (!product) {
     return (
       <section className="my-16 rounded-[16px] border border-line bg-white p-10 text-center">
         <h1 className="text-2xl font-black tracking-tight text-ink">Listing not found</h1>
@@ -158,7 +153,6 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       <div className="grid gap-8 pt-5 lg:grid-cols-[minmax(0,1fr)_428px] lg:gap-x-11 lg:gap-y-10">
         <div className="lg:col-start-1 lg:row-start-1">
           <ListingGallery
-            conditionNote={mock.conditionNote}
             favoritePending={isPending}
             images={productImages}
             isFavorited={Boolean(product.isFavorited)}
@@ -170,7 +164,6 @@ const ProductDetail = ({ productId }: { productId: string }) => {
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <BuyPanel
             favoritePending={isPending}
-            mock={mock}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}
             onQuantityChange={updateQuantity}
@@ -183,11 +176,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
         <div className="flex flex-col gap-10 lg:col-start-1 lg:row-start-2">
           <ConditionReport condition={product.condition} notes={conditionNotes} />
 
-          <ListingSpecs mock={mock} product={product} />
-
-          <DeliveryOptions location={product.location} mock={mock} />
-
-          <ListingQuestions mock={mock} sellerName={product.seller?.name ?? "the seller"} />
+          <ListingSpecs product={product} />
         </div>
       </div>
     </>

@@ -1,14 +1,6 @@
-import {
-  ABOUT_HERO_IMAGES,
-  ABOUT_MILESTONES,
-  ABOUT_PULL_QUOTE,
-  ABOUT_STATS,
-  ABOUT_TEAM,
-  ABOUT_VALUES,
-  type AboutValueIcon,
-} from "@/data/AboutData";
-import { cn, initialsOf } from "@/lib/utils";
-import { ArrowRight, MapPin, Recycle, ShieldCheck } from "lucide-react";
+import { ABOUT_HERO_IMAGES, ABOUT_VALUES, type AboutValueIcon } from "@/data/AboutData";
+import { cn } from "@/lib/utils";
+import { ArrowRight, ClipboardCheck, Lock, RotateCcw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -17,13 +9,13 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "About Relist",
   description:
-    "Why Relist exists: safer resale with escrow, honest condition grades and local pickup, so nothing good sits in a cupboard.",
+    "Why Relist exists: a simpler way to buy and sell pre-loved things, with honest condition grades and secure card payments.",
 };
 
 const VALUE_ICONS: Record<AboutValueIcon, LucideIcon> = {
-  escrow: Recycle,
-  condition: ShieldCheck,
-  local: MapPin,
+  payments: Lock,
+  condition: ClipboardCheck,
+  refund: RotateCcw,
 };
 
 const KICKER = "font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint";
@@ -41,8 +33,8 @@ export default function AboutPage() {
             Nothing good should sit in a cupboard.
           </h1>
           <p className="m-0 max-w-[480px] text-pretty text-[18px] leading-[1.55] text-ink-muted">
-            The average home holds $2,300 of things nobody uses. Relist exists to move them —
-            safely, at a fair price, to someone a few miles away who wants them.
+            Most homes hold things nobody uses any more. Relist exists to move them — at a fair
+            price, to someone who wants them.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
@@ -83,34 +75,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Stats band — full-bleed lime */}
-      <section className="bg-lime">
-        <div className="shell-wide grid grid-cols-2 gap-x-10 gap-y-8 py-11 lg:grid-cols-4">
-          {ABOUT_STATS.map((stat, index) => (
-            <div
-              className={cn(
-                "flex flex-col gap-[7px]",
-                // The design divides the four with hairlines, but only between
-                // columns that actually sit side by side at this breakpoint.
-                index % 2 === 1 && "border-l border-ink/[0.18] pl-10",
-                index % 4 !== 0 && "lg:border-l lg:border-ink/[0.18] lg:pl-10"
-              )}
-              key={stat.label}
-            >
-              <span className="text-[34px] font-black leading-none tracking-[-0.045em] md:text-[46px]">
-                {stat.value}
-                {stat.unit && (
-                  <span className="text-[20px] md:text-[26px]">&thinsp;{stat.unit}</span>
-                )}
-              </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-olive">
-                {stat.label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Why we built it */}
       <section className="shell-wide grid items-start gap-10 pt-[76px] lg:grid-cols-[1fr_1.15fr] lg:gap-16">
         <div className="flex flex-col gap-4">
@@ -124,44 +88,10 @@ export default function AboutPage() {
             honest.
           </p>
           <p className="m-0 text-pretty text-[18px] leading-[1.6] text-ink-soft">
-            So we built the boring parts properly: verified identities, payments held in escrow
-            until both sides confirm, staffed pickup points, and a condition grade the seller has to
-            commit to. When the transaction is safe, reuse stops being a compromise.
+            So we started with the essentials: card payments through Stripe, a condition grade every
+            seller has to choose, and a full refund if a buyer cancels before the item ships. When
+            buying second-hand feels safe, reuse stops being a compromise.
           </p>
-          {/* TODO: PLACEHOLDER FIGURE — see AboutData.ts. */}
-          <div className="flex items-center gap-3.5 rounded-[4px_12px_12px_4px] border-l-[3px] border-lime bg-white px-5 py-[18px]">
-            <span className="text-[16.5px] font-bold leading-[1.4] tracking-[-0.02em]">
-              {ABOUT_PULL_QUOTE}
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Timeline */}
-      <section className="shell-wide flex flex-col gap-[26px] pt-[72px]">
-        <span className={KICKER}>How we got here</span>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {ABOUT_MILESTONES.map((milestone, index) => (
-            <div className="flex flex-col gap-4" key={milestone.year}>
-              <span
-                className={cn(
-                  "h-1 rounded-full",
-                  index === ABOUT_MILESTONES.length - 1 ? "bg-lime" : "bg-ink"
-                )}
-              />
-              <div className="flex flex-col gap-2">
-                <span className="font-mono text-[12px] tracking-[0.1em] text-lime-dark">
-                  {milestone.year}
-                </span>
-                <span className="text-[18px] font-extrabold leading-[1.25] tracking-[-0.025em]">
-                  {milestone.title}
-                </span>
-                <span className="text-[14.5px] leading-[1.5] text-ink-muted">
-                  {milestone.detail}
-                </span>
-              </div>
-            </div>
-          ))}
         </div>
       </section>
 
@@ -196,50 +126,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team */}
-      <section className="shell-wide flex flex-col gap-[26px] pt-[76px]">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex flex-col gap-2.5">
-            <span className={KICKER}>Who&rsquo;s behind it</span>
-            <h2 className={SECTION_H2}>Fourteen people in Bangkok.</h2>
-          </div>
-          {/* No careers route exists, so this goes where a prospective hire
-              would actually write to. */}
-          <Link
-            className="flex h-[42px] flex-none items-center gap-2 rounded-full border-[1.5px] border-ink px-5 text-[14.5px] font-bold transition-colors hover:bg-line-soft"
-            href="/contact"
-          >
-            We&rsquo;re hiring
-            <ArrowRight className="h-[15px] w-[15px]" strokeWidth={2.4} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 gap-[18px] lg:grid-cols-4">
-          {ABOUT_TEAM.map((member) => (
-            <div className="flex flex-col gap-3.5" key={member.name}>
-              {/*
-               * The design has portrait photographs. There are none, and a stock
-               * face would put a real person's likeness behind an invented name —
-               * so these are initials tiles in the brand's own idiom instead.
-               */}
-              <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[16px] bg-ink">
-                <span className="text-[44px] font-black tracking-[-0.04em] text-lime">
-                  {initialsOf(member.name)}
-                </span>
-              </div>
-              <div className="flex flex-col gap-1">
-                <span className="text-[17px] font-extrabold tracking-[-0.025em]">
-                  {member.name}
-                </span>
-                <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink-faint">
-                  {member.role}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Closing CTA */}
       <section className="shell-wide pb-[90px] pt-20">
         <div className="flex flex-col items-start justify-between gap-10 rounded-[24px] border border-line bg-white px-7 py-12 md:px-14 md:py-16 lg:flex-row lg:items-center">
@@ -248,7 +134,7 @@ export default function AboutPage() {
               So &mdash; what are you not using?
             </h2>
             <p className="m-0 text-[17px] text-ink-muted">
-              Ten seconds to list it. Someone nearby is already looking.
+              List it in a few minutes and let someone else put it to use.
             </p>
           </div>
           <div className="flex flex-none flex-wrap items-center gap-3">

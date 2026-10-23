@@ -10,25 +10,20 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { policyData } from "@/data/PolicyData";
 import { motion } from "framer-motion";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import MainPadding from "../theme/MainPadding";
 
 function PolicyTabs() {
-  const [activeTab, setActiveTab] = useState(policyData[0].id);
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
-
-  useEffect(() => {
-    if (tabParam && policyData.some((policy) => policy.id === tabParam)) {
-      setActiveTab(tabParam);
-    }
-  }, [tabParam]);
+  // The URL is the source of truth, so links like /policy?tab=refunds open
+  // the right tab. Copying it into state from an effect never took effect.
+  const activeTab =
+    tabParam && policyData.some((policy) => policy.id === tabParam) ? tabParam : policyData[0].id;
 
   const onTabChange = (nextTab: string) => {
-    setActiveTab(nextTab);
-
     const nextSearchParams = new URLSearchParams(searchParams.toString());
     nextSearchParams.set("tab", nextTab);
     router.replace(`${pathname}?${nextSearchParams.toString()}`, { scroll: false });

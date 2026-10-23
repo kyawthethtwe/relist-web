@@ -10,7 +10,7 @@ const FinalCta = () => {
             What are you not using?
           </h2>
           <p className="text-[17px] text-paper-dim">
-            The average home has $2,300 of it sitting in a cupboard.
+            List it in a few minutes and let someone else put it to use.
           </p>
         </div>
         <div className="flex flex-none flex-wrap items-center gap-3">

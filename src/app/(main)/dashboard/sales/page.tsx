@@ -77,9 +77,9 @@ export default function SellerSalesPage() {
             <DollarSign className="h-[21px] w-[21px] text-ink" strokeWidth={2} />
           </span>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[13px] text-paper-dim">Available to withdraw</span>
+            <span className="text-[13px] text-paper-dim">Delivered · payout due</span>
             <span className="text-[26px] font-black leading-none tracking-[-0.035em] text-paper">
-              {formatMoney(payouts.available)}
+              {formatMoney(payouts.payoutDue)}
             </span>
           </div>
         </div>
@@ -87,23 +87,17 @@ export default function SellerSalesPage() {
         <div className="flex items-center gap-5">
           <div className="flex flex-col gap-0.5 text-right">
             <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-paper-faint">
-              In escrow
+              Awaiting delivery
             </span>
             <span className="text-[17px] font-extrabold text-paper">
-              {formatMoney(payouts.escrow)}
+              {formatMoney(payouts.awaitingDelivery)}
             </span>
           </div>
-          <button
-            className="h-11 rounded-full bg-lime px-[22px] text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-50"
-            disabled={payouts.available <= 0}
-            /* TODO: STATIC — there is no payouts/withdrawal endpoint. The two
-               balances above are real (summed from TransactionItem.sellerPayout),
-               but nothing can actually move the money yet. */
-            onClick={() => toast.info("Withdrawals aren't live yet.")}
-            type="button"
-          >
-            Withdraw
-          </button>
+          {/* No Withdraw button: there is no payout endpoint, and Relist
+              arranges payouts itself after delivery. */}
+          <span className="max-w-[180px] text-[12.5px] leading-[1.4] text-paper-dim">
+            Relist arranges your payout after delivery.
+          </span>
         </div>
       </div>
 

@@ -79,15 +79,20 @@ export const useUpdateProduct = () => {
       id,
       data,
       imageFiles,
+      removeImageIds,
     }: {
       id: string;
       data: Partial<CreateProductPayload>;
       imageFiles: File[];
-    }) => updateProduct(id, data, imageFiles),
-    onSuccess: () => {
+      removeImageIds?: string[];
+    }) => updateProduct(id, data, imageFiles, removeImageIds),
+    onSuccess: (_product, { id }) => {
       toast.success("Product updated successfully!");
       queryClient.invalidateQueries({ queryKey: ["products"] });
       queryClient.invalidateQueries({ queryKey: ["userProducts"] });
+      // The edit form and product page read this; without it they keep
+      // showing photos that were just removed
+      queryClient.invalidateQueries({ queryKey: ["product", id] });
     },
     onError: (error) => {
       console.error("Error updating product:", error);

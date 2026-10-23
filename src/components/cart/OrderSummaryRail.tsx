@@ -8,22 +8,22 @@ import { Check, ShieldCheck } from "lucide-react";
 import React from "react";
 import { toast } from "sonner";
 
+// Only what the platform does today: no escrow, return postage or identity
+// checks exist
 const GUARANTEES = [
-  "Full refund if it isn't as described",
-  "Return postage paid by the seller",
-  "Verified seller identity",
+  "Full refund if you cancel before it ships",
+  "Card payment processed securely by Stripe",
+  "Support reviews any problem with your order",
 ];
 
 /**
  * The design prices a delivery line and a buyer-protection fee into the total.
  * `revibe-core` charges neither: the payment intent is created from the
- * transaction, whose `totalAmount` is the sum of the item prices. Printing a
- * larger total on a payment screen than the card will actually be charged is
- * not a mock I'm willing to ship, so both rows state what is actually true and
- * the total stays equal to the subtotal.
+ * transaction, whose `totalAmount` is the sum of the item prices. The delivery
+ * row states what is actually true and the total stays equal to the subtotal.
+ * The buyer-protection row was removed: no protection scheme exists.
  *
- * TODO: when a fee model exists on the backend, price these two rows from it —
- * the layout already has the slots.
+ * TODO: when a delivery fee model exists on the backend, price that row from it.
  */
 const OrderSummaryRail = ({
   items,
@@ -75,11 +75,6 @@ const OrderSummaryRail = ({
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[14.5px] text-ink-muted">Buyer protection</span>
-            <span className="text-[14.5px] font-semibold text-lime-dark">Included</span>
-          </div>
-
           <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-[13px]">
             <span className="text-[16px] font-extrabold tracking-[-0.02em]">Total</span>
             <div className="flex flex-col items-end gap-0.5">
@@ -108,7 +103,7 @@ const OrderSummaryRail = ({
           <div className="flex items-center gap-2 rounded-[10px] bg-paper px-3.5 py-[11px]">
             <ShieldCheck className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
             <span className="text-[12.5px] leading-[1.4] text-ink-soft">
-              Money only moves once you confirm the handover.
+              You&apos;re charged when you pay. Cancel before it ships for a full refund.
             </span>
           </div>
         </div>

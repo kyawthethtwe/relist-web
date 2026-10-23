@@ -1,43 +1,26 @@
 import { timeAgo } from "@/lib/utils";
 import type { ProductWithImages } from "@/types/IProduct";
 import ListingSection from "./ListingSection";
-import type { ListingMock } from "./listing-mock";
 
 /**
- * `Product.attributes` is a free-form JSON bag, so the design's per-category
- * rows (size, colourway, …) are read out of it by key when the seller filled
- * one in, and fall back to the mock otherwise.
+ * Real fields only. The design had fixed Size / Colourway / Style code / Box
+ * rows that fell back to invented values; instead every attribute the seller
+ * entered is shown as they typed it, and fields they left empty are skipped.
  */
-const readAttribute = (product: ProductWithImages, ...keys: string[]) => {
-  const bag = product.attributes;
-  if (!bag) return null;
+const ListingSpecs = ({ product }: { product: ProductWithImages }) => {
+  const attributes = Object.entries(product.attributes ?? {})
+    .map(([label, value]) => ({
+      label: label.trim(),
+      value:
+        typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : "",
+    }))
+    .filter((spec) => spec.label && spec.value);
 
-  for (const key of keys) {
-    const value = bag[key];
-    if (typeof value === "string" && value.trim()) return value.trim();
-    if (typeof value === "number") return String(value);
-  }
-  return null;
-};
-
-const ListingSpecs = ({ product, mock }: { product: ProductWithImages; mock: ListingMock }) => {
   const specs: Array<{ label: string; value: string }> = [
-    { label: "Brand", value: product.brand?.trim() || "Not stated" },
-    // TODO: MOCK fallback — sizing lives in `attributes` only if the seller typed it.
-    { label: "Size", value: readAttribute(product, "size") ?? mock.specs.size },
-    // TODO: MOCK fallback — same story for colour.
-    {
-      label: "Colourway",
-      value: readAttribute(product, "colourway", "colour", "color") ?? mock.specs.colourway,
-    },
-    {
-      label: "Year",
-      value: product.yearOfPurchase ? String(product.yearOfPurchase) : "Not stated",
-    },
-    // TODO: MOCK fallback — `model` is the closest real field to a style code.
-    { label: "Style code", value: product.model?.trim() || mock.specs.styleCode },
-    // TODO: MOCK fallback — no "original packaging" flag on the entity.
-    { label: "Box", value: readAttribute(product, "box", "packaging") ?? mock.specs.box },
+    ...(product.brand?.trim() ? [{ label: "Brand", value: product.brand.trim() }] : []),
+    ...(product.model?.trim() ? [{ label: "Model", value: product.model.trim() }] : []),
+    ...(product.yearOfPurchase ? [{ label: "Year", value: String(product.yearOfPurchase) }] : []),
+    ...attributes,
     { label: "Listed", value: timeAgo(product.createdAt) ?? "Recently" },
     {
       label: "Listing ID",

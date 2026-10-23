@@ -10,11 +10,10 @@ import { cn } from "@/lib/utils";
 import { useSubmitContactForm } from "@/services/queries/emailQueries";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Clock, Upload } from "lucide-react";
+import { Info } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 const ContactFormSchema = z.object({
@@ -148,10 +147,10 @@ export default function ContactForm() {
               </button>
             ))}
           </div>
-          {/* TODO: the routing half of this line is real (topic → subject), the
-              response-time half is aspirational — no support SLA is measured. */}
+          {/* The topic becomes the message subject; no reply times are promised
+              because none are measured. */}
           <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
-            <Clock className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
+            <Info className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
             <span className="text-[13px] text-ink-soft">{topic.note}</span>
           </div>
         </div>
@@ -220,27 +219,6 @@ export default function ContactForm() {
             }}
           />
           {errors.message && <span className={ERROR}>{errors.message.message}</span>}
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <span className={FIELD_LABEL}>Attachments</span>
-          {/* TODO: STATIC — the contact DTO takes no files, and there is no
-              upload endpoint for support tickets. */}
-          <button
-            className="flex items-center gap-3.5 rounded-[12px] border-[1.5px] border-dashed border-line-strong px-5 py-[18px] text-left transition-colors hover:border-ink hover:bg-rowwash"
-            onClick={() => toast.info("Attachments aren't supported yet — describe it instead.")}
-            type="button"
-          >
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-wash">
-              <Upload className="h-[17px] w-[17px] text-ink" strokeWidth={2} />
-            </span>
-            <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[14.5px] font-bold">Add photos or a screenshot</span>
-              <span className="text-[12.5px] text-ink-meta">
-                Up to 5 files, 10MB each. Photos of the item settle disputes fastest.
-              </span>
-            </span>
-          </button>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-line-soft pt-[22px]">

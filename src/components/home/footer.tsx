@@ -13,7 +13,7 @@ const SOCIALS = [
 
 const SUPPORT = [
   { label: "Help center", href: "/faq" },
-  { label: "Buyer protection", href: "/policy" },
+  { label: "Cancellations & refunds", href: "/policy?tab=refunds" },
   { label: "Shipping", href: "/shipping" },
   { label: "Contact us", href: "/contact" },
 ];

@@ -6,7 +6,7 @@ import ListingBreadcrumb from "@/components/products/detail/ListingBreadcrumb";
 import ListingGallery from "@/components/products/detail/ListingGallery";
 import ListingSpecs from "@/components/products/detail/ListingSpecs";
 import { formatDate } from "@/lib/utils";
-import { useGetSingleProduct, useToggleFavorite } from "@/services/queries/productQueries";
+import { useGetSingleProduct, useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -27,7 +27,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
   const [quantity, setQuantity] = React.useState(1);
   const addItem = useCartStore((state) => state.addItem);
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
-  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite();
+  const { mutate: setFavorite, isPending } = useSetFavorite();
   const { data: product, isLoading } = useGetSingleProduct(productId);
 
   const productImages = React.useMemo(() => {
@@ -106,7 +106,9 @@ const ProductDetail = ({ productId }: { productId: string }) => {
 
   const handleToggleWishlist = () => {
     if (!product) return;
-    toggleFavoriteMutation(product.id);
+    // isFavorited is absent for signed-out viewers, so their click is a save
+    // (which sends them to sign in)
+    setFavorite({ productId: product.id, favorite: !product.isFavorited });
   };
 
   if (isLoading) {

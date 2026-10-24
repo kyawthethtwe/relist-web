@@ -2,7 +2,7 @@
 
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { useGetUserFavorites, useToggleFavorite } from "@/services/queries/productQueries";
+import { useGetUserFavorites, useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { ProductStatus, type ProductWithImages } from "@/types/IProduct";
 import { Heart } from "lucide-react";
@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 export default function WishlistPage() {
   const router = useRouter();
   const { data, isLoading, isError } = useGetUserFavorites();
-  const { mutate: toggleFavorite, isPending } = useToggleFavorite();
+  const { mutate: setFavorite, isPending } = useSetFavorite();
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
 
   const saved = (data?.products ?? []) as ProductWithImages[];
@@ -98,7 +98,7 @@ export default function WishlistPage() {
                 aria-label="Remove from wishlist"
                 className="absolute right-2 top-2 flex h-[30px] w-[30px] items-center justify-center rounded-full bg-white/[0.94] transition-transform hover:scale-105 disabled:opacity-60"
                 disabled={isPending}
-                onClick={() => toggleFavorite(product.id)}
+                onClick={() => setFavorite({ productId: product.id, favorite: false })}
                 type="button"
               >
                 <Heart className="h-[15px] w-[15px] fill-lime text-ink" strokeWidth={1.9} />

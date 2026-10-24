@@ -15,13 +15,16 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { registerSchema, type RegisterFormData } from "@/lib/auth-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
+import { Loader2, MailCheck } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRegister } from "@/services/queries/authQueries";
 export default function RegisterPage() {
-  const router = useRouter();
+  // Set once the account exists: the page then asks the user to check their
+  // inbox instead of navigating away (a toast wouldn't survive the jump to the
+  // storefront, which is a different root layout)
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const { mutateAsync, isPending } = useRegister();
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -36,12 +39,40 @@ export default function RegisterPage() {
 
   async function onSubmit(data: RegisterFormData) {
     try {
-      await mutateAsync({ name: data.name, email: data.email, password: data.password });
-      router.push("/");
+      const { user } = await mutateAsync({
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
+      setRegisteredEmail(user?.email ?? data.email);
     } catch (error) {
       // Error toast handled within the mutation hook
       console.error("Registration error:", error);
     }
+  }
+
+  if (registeredEmail) {
+    return (
+      <AuthLayout
+        title="Check your inbox"
+        subtitle="Your account is ready. One more step: confirm your email address."
+      >
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
+          <MailCheck className="mx-auto mb-5 h-16 w-16 text-emerald-600" />
+          <p className="mb-6 text-base leading-relaxed text-ink-soft">
+            We&apos;ve sent a verification link to{" "}
+            <span className="font-semibold text-ink">{registeredEmail}</span>. It expires in 24
+            hours. You&apos;re already signed in, so you can start browsing meanwhile.
+          </p>
+          <Button asChild className="h-11 w-full">
+            <Link href="/">Continue to Relist</Link>
+          </Button>
+          <p className="mt-5 text-sm text-ink-soft">
+            Nothing arrived? Check your spam folder, or resend it from your dashboard.
+          </p>
+        </div>
+      </AuthLayout>
+    );
   }
 
   return (

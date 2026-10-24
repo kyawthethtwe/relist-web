@@ -12,11 +12,15 @@ interface StatusBadgeProps {
 const statusClassMap: Record<string, string> = {
   delivered: "bg-emerald-100 text-emerald-700",
   pending: "bg-amber-100 text-amber-700",
+  // Payment status "paid" and item status "processing" are the same stage
   paid: "bg-sky-100 text-sky-700",
+  processing: "bg-sky-100 text-sky-700",
   unfulfilled: "bg-sky-100 text-sky-700",
   in_transit: "bg-violet-100 text-violet-700",
   shipped: "bg-violet-100 text-violet-700",
   cancelled: "bg-rose-100 text-rose-700",
+  return_requested: "bg-amber-100 text-amber-700",
+  returned: "bg-line text-ink-soft",
   refunded: "bg-line text-ink-soft",
   expired: "bg-orange-100 text-orange-700",
 };

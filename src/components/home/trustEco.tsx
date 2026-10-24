@@ -7,8 +7,9 @@ import { RelistMark } from "@/components/brand/RelistLogo";
 const GUARANTEES = [
   {
     icon: ShieldCheck,
-    title: "Cancel before it ships",
-    description: "Changed your mind? Until the seller ships, you get a full refund to your card.",
+    title: "Cancel or return",
+    description:
+      "Cancel from Purchases until your order is dispatched, or return it within 7 days of delivery, for a full refund to your card.",
   },
   {
     icon: Lock,

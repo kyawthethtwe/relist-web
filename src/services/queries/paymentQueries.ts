@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createTransaction,
   createPaymentIntent,
@@ -38,8 +38,24 @@ export function useReleaseTransaction() {
   });
 }
 
+// Checkout's "Edit details": the order already holds the items, so it has to
+// go before the buyer can place a new one. It is re-read first because DELETE
+// also refunds a *paid* order, and a payment that settled since the page last
+// looked must never be undone by editing an address. Resolves with the order
+// as it now stands: cancelled, or paid if the payment beat the edit.
+export function useDiscardPendingOrder() {
+  return useMutation({
+    mutationFn: async (transactionId: string) => {
+      const current = await getTransaction(transactionId);
+      if (current.paymentStatus !== "pending") return current;
+      return cancelTransaction(transactionId, "Buyer changed checkout details");
+    },
+  });
+}
+
 // Confirm payment mutation
 export function useConfirmPayment() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({
       transactionId,
@@ -51,16 +67,42 @@ export function useConfirmPayment() {
     onError: (error) => {
       console.error("Failed to confirm payment:", error);
     },
+    onSettled: (_data, _error, { transactionId }) => {
+      // Paid now, or about to be by the webhook: either way any cached copy
+      // of this order (purchase detail, confirmation page) is out of date
+      queryClient.invalidateQueries({ queryKey: ["transaction", transactionId] });
+      queryClient.invalidateQueries({ queryKey: ["transactionDetails", transactionId] });
+      queryClient.invalidateQueries({ queryKey: ["purchases"] });
+      queryClient.invalidateQueries({ queryKey: ["myTransactionStats"] });
+    },
   });
 }
 
-// Get transaction query
-export function useGetTransaction(transactionId: string | null, enabled = true) {
+const PENDING_POLL_INTERVAL_MS = 5000;
+// Two minutes of polling. A card payment settles in seconds; anything slower
+// (a bank method still processing, a delayed webhook) is better checked from
+// Purchases than by a tab that polls forever.
+const MAX_PENDING_POLLS = 24;
+
+// Get transaction query. `pollWhilePending` re-fetches every 5 s while the
+// order is unpaid, stopping once it leaves pending or after MAX_PENDING_POLLS.
+export function useGetTransaction(
+  transactionId: string | null,
+  options: { enabled?: boolean; pollWhilePending?: boolean } = {}
+) {
+  const { enabled = true, pollWhilePending = false } = options;
   return useQuery({
     queryKey: ["transaction", transactionId],
     queryFn: () => getTransaction(transactionId!),
     enabled: !!transactionId && enabled,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    // A settled order rarely changes; a pending one is about to
+    staleTime: (query) => (query.state.data?.paymentStatus === "pending" ? 0 : 5 * 60 * 1000),
+    refetchInterval: (query) =>
+      pollWhilePending &&
+      query.state.data?.paymentStatus === "pending" &&
+      query.state.dataUpdateCount <= MAX_PENDING_POLLS
+        ? PENDING_POLL_INTERVAL_MS
+        : false,
     retry: 3,
   });
 }

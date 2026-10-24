@@ -3,6 +3,7 @@
 import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
 import type { DashboardSection } from "@/components/dashboard/sections";
 import { formatPrice } from "@/lib/money";
+import { RETURN_WINDOW_DAYS } from "@/lib/order-status";
 import { ProductStatus, type ProductWithImages } from "@/types/IProduct";
 import { useGetUserFavorites, useGetUserProducts } from "@/services/queries/productQueries";
 import {
@@ -24,10 +25,10 @@ export interface StatCard {
 
 const money = (value: number) => formatPrice(Math.round(value));
 
-/** The design's four chips; `expired` and anything unmapped shows under All only. */
+/** The design's four chips; anything unmapped shows under All only. */
 export function bucketOf(status: ProductStatus): "active" | "draft" | "sold" | "other" {
   if (status === ProductStatus.ACTIVE || status === ProductStatus.RESERVED) return "active";
-  if (status === ProductStatus.HIDDEN || status === ProductStatus.PENDING_REVIEW) return "draft";
+  if (status === ProductStatus.HIDDEN) return "draft";
   if (status === ProductStatus.SOLD) return "sold";
   return "other";
 }
@@ -149,14 +150,14 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
             note: `after ${money(seller?.totalCommission ?? 0)} commission`,
           },
           {
-            label: "Awaiting payout",
-            value: money(payouts.awaitingDelivery),
-            note: "Released on delivery",
+            label: "Pending payout",
+            value: money(payouts.pending),
+            note: `Released ${RETURN_WINDOW_DAYS} days after delivery`,
           },
           {
             label: "Delivered",
             value: String(seller?.completedOrders ?? 0),
-            note: "Payout arranged by Relist",
+            note: `${money(payouts.paidOut)} paid out (simulated)`,
           },
         ];
       }

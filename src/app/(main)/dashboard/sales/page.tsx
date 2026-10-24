@@ -4,6 +4,7 @@ import FilterChips from "@/components/dashboard/FilterChips";
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
 import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
 import { formatMoney } from "@/lib/money";
+import { DELIVERY_RUN_TIME, RETURN_WINDOW_DAYS } from "@/lib/order-status";
 import type { ItemStatus } from "@/services/api/purchase";
 import { useGetMySales } from "@/services/queries/usePurchasesQuery";
 import { useUserStore } from "@/services/stores/user";
@@ -14,22 +15,42 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-/** Item lifecycle → the design's status pill and its "next step" button. */
+/**
+ * Item lifecycle → the design's status pill and its "next step" button.
+ * Relist's simulated delivery ships every paid item itself, so no stage asks
+ * the seller to act and no button is the primary one any more.
+ */
 const ITEM_PRESENTATION: Record<
   ItemStatus,
   { label: string; tone: PillTone; cta: string; ctaPrimary: boolean }
 > = {
   pending: { label: "Awaiting payment", tone: "neutral", cta: "View", ctaPrimary: false },
-  paid: { label: "Ship it", tone: "attention", cta: "Mark shipped", ctaPrimary: true },
+  processing: { label: "Processing", tone: "attention", cta: "View", ctaPrimary: false },
   shipped: { label: "In transit", tone: "positive", cta: "Track", ctaPrimary: false },
   delivered: { label: "Complete", tone: "ink", cta: "Receipt", ctaPrimary: false },
   cancelled: { label: "Cancelled", tone: "neutral", cta: "View", ctaPrimary: false },
   expired: { label: "Expired", tone: "neutral", cta: "View", ctaPrimary: false },
+  return_requested: {
+    label: "Return requested",
+    tone: "attention",
+    cta: "View",
+    ctaPrimary: false,
+  },
+  returned: { label: "Returned", tone: "neutral", cta: "View", ctaPrimary: false },
+};
+
+// An admin refund leaves a shipped or delivered item's status as it was; the
+// pill should still say the sale was reversed
+const REFUNDED_PRESENTATION = {
+  label: "Refunded",
+  tone: "neutral" as PillTone,
+  cta: "View",
+  ctaPrimary: false,
 };
 
 const FILTERS = [
   { value: "all", label: "All" },
-  { value: "paid", label: "To ship" },
+  { value: "processing", label: "Processing" },
   { value: "shipped", label: "In transit" },
   { value: "delivered", label: "Complete" },
 ];
@@ -77,26 +98,32 @@ export default function SellerSalesPage() {
             <DollarSign className="h-[21px] w-[21px] text-ink" strokeWidth={2} />
           </span>
           <div className="flex flex-col gap-0.5">
-            <span className="text-[13px] text-paper-dim">Delivered · payout due</span>
+            <span className="text-[13px] text-paper-dim">Paid out · simulated</span>
             <span className="text-[26px] font-black leading-none tracking-[-0.035em] text-paper">
-              {formatMoney(payouts.payoutDue)}
+              {formatMoney(payouts.paidOut)}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-5">
-          <div className="flex flex-col gap-0.5 text-right">
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-paper-faint">
-              Awaiting delivery
-            </span>
-            <span className="text-[17px] font-extrabold text-paper">
-              {formatMoney(payouts.awaitingDelivery)}
-            </span>
-          </div>
-          {/* No Withdraw button: there is no payout endpoint, and Relist
-              arranges payouts itself after delivery. */}
-          <span className="max-w-[180px] text-[12.5px] leading-[1.4] text-paper-dim">
-            Relist arranges your payout after delivery.
+        <div className="flex flex-wrap items-center gap-5">
+          {(
+            [
+              ["Pending payout", payouts.pending],
+              ["Awaiting delivery", payouts.awaitingDelivery],
+            ] as const
+          ).map(([label, amount]) => (
+            <div className="flex flex-col gap-0.5 text-right" key={label}>
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-paper-faint">
+                {label}
+              </span>
+              <span className="text-[17px] font-extrabold text-paper">{formatMoney(amount)}</span>
+            </div>
+          ))}
+          {/* No Withdraw button: payouts are simulated, so there is nothing
+              to withdraw. */}
+          <span className="max-w-[220px] text-[12.5px] leading-[1.4] text-paper-dim">
+            Released at the {DELIVERY_RUN_TIME} run once the {RETURN_WINDOW_DAYS}-day return window
+            closes. No money is actually transferred.
           </span>
         </div>
       </div>
@@ -146,7 +173,10 @@ export default function SellerSalesPage() {
 
           {rows.length ? (
             rows.map(({ item, transactionId, buyerName }) => {
-              const presentation = ITEM_PRESENTATION[item.status];
+              const presentation =
+                item.refundedAt && item.status !== "cancelled" && item.status !== "returned"
+                  ? REFUNDED_PRESENTATION
+                  : ITEM_PRESENTATION[item.status];
               const image =
                 item.product?.images?.find((img) => img.isMain)?.url ??
                 item.product?.images?.[0]?.url;

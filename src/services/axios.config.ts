@@ -20,6 +20,7 @@ const shouldSkipRefresh = (url?: string) => {
   if (!url) return false;
   return (
     url.includes("/auth/login") ||
+    url.includes("/auth/demo-login") ||
     url.includes("/auth/register") ||
     url.includes("/auth/logout") ||
     url.includes(AUTH_REFRESH_PATH)

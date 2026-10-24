@@ -4,38 +4,92 @@ import MainPadding from "@/components/theme/MainPadding";
 import PageIntro from "@/components/theme/PageIntro";
 import { Button } from "@/components/ui/button";
 import { formatMoney } from "@/lib/money";
-import { getOrderStatus } from "@/lib/order-status";
-import { useGetTransaction } from "@/services/queries/paymentQueries";
+import { getOrderStatus, isPaymentWindowOpen } from "@/lib/order-status";
+import { useConfirmPayment, useGetTransaction } from "@/services/queries/paymentQueries";
+import { useCartStore } from "@/services/stores/cart";
 import { AlertCircle, CheckCircle2, Clock3, Loader2, Package } from "lucide-react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 
+const LoadingState = () => (
+  <MainPadding className="pb-16">
+    <div className="flex items-center justify-center py-20">
+      <div className="text-center">
+        <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-lime-deep" />
+        <p className="text-sm text-ink-soft">Loading order details...</p>
+      </div>
+    </div>
+  </MainPadding>
+);
+
+// useSearchParams needs a Suspense boundary above it
 export default function OrderConfirmationPage() {
+  return (
+    <Suspense fallback={<LoadingState />}>
+      <OrderConfirmation />
+    </Suspense>
+  );
+}
+
+function OrderConfirmation() {
   const params = useParams();
   const router = useRouter();
-  const { data: transaction, isLoading, error, refetch } = useGetTransaction(params.id as string);
+  const searchParams = useSearchParams();
+  const clearPurchased = useCartStore((state) => state.clearPurchased);
+  const { mutate: confirmPayment } = useConfirmPayment();
+  const confirmedIntent = useRef<string | null>(null);
+  const [checking, setChecking] = useState(false);
 
+  // Stripe appends redirect_status (and payment_intent) when a payment method
+  // sent the buyer away — 3-D Secure, a bank page — and back to return_url.
+  // The in-page flow arrives without them.
+  const redirectStatus = searchParams.get("redirect_status");
+  const redirectIntentId = searchParams.get("payment_intent");
+  const redirectFailed = redirectStatus === "failed";
+  const redirectAccepted = redirectStatus === "succeeded" || redirectStatus === "processing";
+
+  // Polls while pending (capped in the hook), except after a failed redirect:
+  // nothing is on its way, so there is nothing to wait for.
+  const {
+    data: transaction,
+    isLoading,
+    error,
+    refetch,
+  } = useGetTransaction(params.id as string, { pollWhilePending: !redirectFailed });
+
+  // The in-page flow clears the cart before navigating here; a redirect lands
+  // here straight from the bank, so this page has to. Only this order's
+  // products go, so a reload of the return URL can't empty a basket the buyer
+  // has filled since.
+  const purchasedIds = transaction?.items.map((item) => item.productId).join(",");
   useEffect(() => {
-    if (!transaction || transaction.paymentStatus !== "pending") return;
-    const timer = setInterval(() => {
-      void refetch();
-    }, 5000);
+    if (redirectAccepted && purchasedIds) clearPurchased(purchasedIds.split(","));
+  }, [redirectAccepted, purchasedIds, clearPurchased]);
 
-    return () => clearInterval(timer);
-  }, [refetch, transaction]);
+  // The same backup the in-page flow runs after a succeeded payment: if the
+  // webhook is slow or misconfigured, this still moves the order to paid. The
+  // backend checks the intent with Stripe, so a stale or edited URL can't
+  // mark anything paid. Once per intent, however often the effect re-runs.
+  const awaitingPayment = transaction?.paymentStatus === "pending";
+  const transactionId = transaction?.id;
+  useEffect(() => {
+    if (redirectStatus !== "succeeded" || !redirectIntentId || !transactionId) return;
+    if (!awaitingPayment || confirmedIntent.current === redirectIntentId) return;
+    confirmedIntent.current = redirectIntentId;
+    confirmPayment({ transactionId, paymentIntentId: redirectIntentId });
+  }, [redirectStatus, redirectIntentId, transactionId, awaitingPayment, confirmPayment]);
+
+  // A manual check, separate from isFetching so the button doesn't flicker
+  // with every background poll
+  const checkAgain = async () => {
+    setChecking(true);
+    await refetch();
+    setChecking(false);
+  };
 
   if (isLoading) {
-    return (
-      <MainPadding className="pb-16">
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center">
-            <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-lime-deep" />
-            <p className="text-sm text-ink-soft">Loading order details...</p>
-          </div>
-        </div>
-      </MainPadding>
-    );
+    return <LoadingState />;
   }
 
   if (error || !transaction) {
@@ -64,7 +118,13 @@ export default function OrderConfirmationPage() {
     month: "long",
     day: "numeric",
   });
-  const status = transaction.paymentStatus;
+  // A failed redirect only matters while the order is still unpaid; a later
+  // retry from Purchases may have paid it since.
+  const status =
+    transaction.paymentStatus === "pending" && redirectFailed
+      ? "payment_failed"
+      : transaction.paymentStatus;
+  const canRetry = status === "payment_failed" && isPaymentWindowOpen(transaction);
 
   const statusUiMap: Record<
     string,
@@ -78,12 +138,23 @@ export default function OrderConfirmationPage() {
     }
   > = {
     pending: {
-      kicker: "Order Received",
-      description: "Your payment is being confirmed. This can take a moment while we verify it.",
-      bannerLabel: "Payment pending confirmation",
+      kicker: "Payment processing",
+      description:
+        "Your payment is being confirmed. Card payments take a few seconds; some bank methods take longer. This page keeps checking for a couple of minutes.",
+      bannerLabel: "Payment processing",
       bannerClass: "text-amber-700",
       iconBgClass: "bg-ink",
       iconType: "pending",
+    },
+    payment_failed: {
+      kicker: "Payment failed",
+      description: canRetry
+        ? "Your payment didn't go through and you haven't been charged. The items are still reserved for you — try again from Purchases."
+        : "Your payment didn't go through and you haven't been charged. The reservation has run out, so the items are going back on sale.",
+      bannerLabel: "Payment didn't go through",
+      bannerClass: "text-rose-700",
+      iconBgClass: "bg-rose-600",
+      iconType: "alert",
     },
     paid: {
       kicker: "Order Confirmed",
@@ -165,7 +236,9 @@ export default function OrderConfirmationPage() {
             <p className="mt-1 text-sm font-semibold text-ink">{transaction.items.length}</p>
           </article>
           <article className="rounded-xl border border-line bg-white p-4">
-            <p className="text-xs uppercase tracking-wide text-ink-soft">Total paid</p>
+            <p className="text-xs uppercase tracking-wide text-ink-soft">
+              {transaction.paymentStatus === "pending" ? "Total" : "Total paid"}
+            </p>
             <p className="mt-1 text-sm font-semibold text-ink">
               {formatMoney(transaction.totalAmount)}
             </p>
@@ -228,7 +301,32 @@ export default function OrderConfirmationPage() {
         </section>
       )}
 
+      {status === "pending" && (
+        <div className="page-card mb-6 flex flex-wrap items-center justify-between gap-3 p-5 md:px-8">
+          <p className="m-0 max-w-xl text-sm text-ink-soft">
+            Still processing after a few minutes? It can take longer for some banks. Purchases
+            always shows the latest status.
+          </p>
+          <Button
+            className="h-10 rounded-xl"
+            disabled={checking}
+            onClick={() => void checkAgain()}
+            variant="outline"
+          >
+            {checking ? "Checking…" : "Check again"}
+          </Button>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3 sm:flex-row">
+        {canRetry && (
+          <Button
+            className="h-11 rounded-xl"
+            onClick={() => router.push(`/dashboard/purchases/${transaction.id}`)}
+          >
+            Try payment again
+          </Button>
+        )}
         <Button
           className="h-11 rounded-xl border-line bg-white text-ink-soft hover:bg-accent"
           onClick={() => router.push("/dashboard/purchases")}

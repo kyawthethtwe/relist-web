@@ -1,5 +1,5 @@
 import axiosInstance from "../axios.config";
-import { ShippingInstructions, Transaction } from "./purchase";
+import { PAYMENT_REQUEST_TIMEOUT_MS, ShippingInstructions, Transaction } from "./purchase";
 
 export interface CreateTransactionItem {
   productId: string;
@@ -22,7 +22,9 @@ export interface PaymentIntentResponse {
 
 // Create new transaction (reserves stock)
 export const createTransaction = async (data: CreateTransactionDto): Promise<Transaction> => {
-  const response = await axiosInstance.post("/transaction", data);
+  const response = await axiosInstance.post("/transaction", data, {
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  });
   return response.data;
 };
 
@@ -30,7 +32,9 @@ export const createTransaction = async (data: CreateTransactionDto): Promise<Tra
 export const createPaymentIntent = async (
   data: CreatePaymentIntentDto
 ): Promise<PaymentIntentResponse> => {
-  const response = await axiosInstance.post("/transaction/payment-intent", data);
+  const response = await axiosInstance.post("/transaction/payment-intent", data, {
+    timeout: PAYMENT_REQUEST_TIMEOUT_MS,
+  });
   return response.data;
 };
 

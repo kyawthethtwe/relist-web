@@ -1,33 +1,36 @@
 import MainPadding from "@/components/theme/MainPadding";
 import PageIntro from "@/components/theme/PageIntro";
-import { Box, Clock3, Leaf, MapPin } from "lucide-react";
+import { Box, Clock3, MapPin, Truck } from "lucide-react";
 
+// Relist is a portfolio project: delivery is a daily job in revibe-core
+// (11:00 Asia/Bangkok), not a carrier, so this page describes that schedule
+// instead of rates and services that don't exist.
 const sections = [
   {
-    title: "Shipping Options",
+    title: "Delivery Schedule",
     icon: Clock3,
     items: [
-      "Standard shipping: 5-7 business days with recyclable packaging.",
-      "Express shipping: 2-3 business days with optimized route carriers.",
-      "Local pickup: meet-up or pickup hub options to reduce delivery emissions.",
+      "Paid orders are dispatched at the next 11:00 (Bangkok time) after payment.",
+      "Dispatched items are delivered at 11:00 the next day.",
+      "Paid on Monday afternoon → dispatched Tuesday 11:00 → delivered Wednesday 11:00.",
     ],
   },
   {
-    title: "Rates & Thresholds",
+    title: "Cost",
     icon: Box,
     items: [
-      "Rates are calculated from package size, weight, and travel distance.",
-      "Free standard shipping is available for eligible orders over $50.",
-      "Final shipping cost is shown before payment confirmation.",
+      "Delivery is free: your order total is just the item prices.",
+      "No rate tiers, and no size or weight charges.",
+      "No international shipping, so no customs or import duties.",
     ],
   },
   {
-    title: "Tracking & Delivery",
+    title: "Tracking & Returns",
     icon: MapPin,
     items: [
-      "A tracking number is sent by email once the parcel is dispatched.",
-      "Buyers can track status directly from their purchases page.",
-      "If delivery is delayed, contact support from the order detail page.",
+      "Each item gets a Relist Delivery tracking number when it's dispatched.",
+      "Your tracking number and every stage, with dates, are shown in Purchases.",
+      "Cancel until dispatch, or return within 7 days of delivery; returns are refunded at the next 11:00 run.",
     ],
   },
 ];
@@ -39,7 +42,7 @@ export default function Shipping() {
         <PageIntro
           kicker="Shipping"
           title="Shipping Information"
-          description="Fast, transparent, and eco-aware delivery for every marketplace order."
+          description="Relist Delivery is simulated — this is a portfolio project — but every order still moves through dated stages with a tracking number."
         />
       </MainPadding>
 
@@ -69,13 +72,15 @@ export default function Shipping() {
         <div className="mt-8 rounded-xl border border-l-4 border-line border-l-lime bg-white p-6">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 rounded-full bg-white p-2 text-emerald-700 shadow-sm">
-              <Leaf size={18} />
+              <Truck size={18} />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-ink">Sustainability First</h3>
+              <h3 className="text-lg font-bold text-ink">Why it&apos;s simulated</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Relist prioritizes lower-impact logistics through recyclable materials, smart
-                batching, and local transaction encouragement.
+                Relist is a portfolio project with no courier behind it. A daily job stands in for
+                the carrier: it dispatches paid orders, delivers the previous day&apos;s parcels and
+                completes returns, so the whole order flow can be tried end to end. Sellers never
+                ship anything themselves.
               </p>
             </div>
           </div>

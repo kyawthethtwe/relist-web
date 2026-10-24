@@ -2,7 +2,12 @@
 
 import FilterChips from "@/components/dashboard/FilterChips";
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
-import { flattenSaleRows, summarisePayouts } from "@/components/dashboard/sales-rows";
+import {
+  flattenSaleRows,
+  localDate,
+  payoutStatementCsv,
+  summarisePayouts,
+} from "@/components/dashboard/sales-rows";
 import { formatMoney } from "@/lib/money";
 import { DELIVERY_RUN_TIME, RETURN_WINDOW_DAYS } from "@/lib/order-status";
 import type { ItemStatus } from "@/services/api/purchase";
@@ -13,7 +18,17 @@ import { DollarSign, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+
+// Built in the browser from the sales already on the page: there is no
+// statement endpoint, and this page loads the seller's latest 100 orders
+function downloadPayoutStatement(csv: string) {
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `relist-payout-statement-${localDate(new Date())}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 /**
  * Item lifecycle → the design's status pill and its "next step" button.
@@ -254,12 +269,12 @@ export default function SellerSalesPage() {
               {rows.length} of {allRows.length} sale{allRows.length === 1 ? "" : "s"}
             </span>
             <button
-              className="text-[13.5px] font-bold text-lime-dark hover:underline"
-              /* TODO: STATIC — no payout-statement export exists. */
-              onClick={() => toast.info("Payout statements aren't available yet.")}
+              className="text-[13.5px] font-bold text-lime-dark hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline"
+              disabled={!allRows.length}
+              onClick={() => downloadPayoutStatement(payoutStatementCsv(allRows))}
               type="button"
             >
-              Download payout statement
+              Download payout statement (CSV)
             </button>
           </div>
         </div>

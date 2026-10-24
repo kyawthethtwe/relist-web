@@ -5,6 +5,7 @@ import { cn, initialsOf } from "@/lib/utils";
 import type { ProductWithImages } from "@/types/IProduct";
 import { Clock, Heart, Minus, Plus, ShieldCheck, ShoppingCart, TrendingUp } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const chip =
   "rounded-full bg-wash px-2.5 py-[5px] font-mono text-[9.5px] uppercase tracking-[0.13em] text-ink-muted";
@@ -23,6 +24,7 @@ const BuyPanel = ({
   onAddToCart,
   onToggleFavorite,
   favoritePending,
+  isOwnListing = false,
 }: {
   product: ProductWithImages;
   quantity: number;
@@ -31,6 +33,8 @@ const BuyPanel = ({
   onAddToCart: () => void;
   onToggleFavorite: () => void;
   favoritePending: boolean;
+  /** The signed-in user's own listing: the API refuses the order, so no buy controls. */
+  isOwnListing?: boolean;
 }) => {
   const price = Number(product.price ?? 0);
   const originalPrice =
@@ -97,7 +101,7 @@ const BuyPanel = ({
 
           {/* The design assumes a one-of-a-kind item. The backend allows stock > 1,
               so the stepper appears only when there is genuinely a choice. */}
-          {stock > 1 && (
+          {stock > 1 && !isOwnListing && (
             <div className="flex items-center justify-between gap-3">
               <span className="font-mono text-[10.5px] uppercase tracking-[0.13em] text-ink-faint">
                 Quantity
@@ -128,47 +132,58 @@ const BuyPanel = ({
             </div>
           )}
 
-          <div className="flex flex-col gap-[9px]">
-            <button
-              className="h-[52px] w-full rounded-full bg-lime text-[16.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={isOutOfStock}
-              onClick={onBuyNow}
-              type="button"
+          {isOwnListing ? (
+            <Link
+              className="flex h-[52px] w-full items-center justify-center rounded-full border-[1.5px] border-ink text-[16px] font-bold text-ink transition-colors hover:bg-line-soft"
+              href={`/dashboard/listings/${product.id}/edit`}
             >
-              {isOutOfStock ? "Sold out" : `Buy now · ${formatPrice(lineTotal)}`}
-            </button>
-
-            <div className="flex gap-[9px]">
+              Edit listing
+            </Link>
+          ) : (
+            <div className="flex flex-col gap-[9px]">
               <button
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-bold text-ink transition-colors hover:bg-line-soft disabled:opacity-50"
+                className="h-[52px] w-full rounded-full bg-lime text-[16.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={isOutOfStock}
-                onClick={onAddToCart}
+                onClick={onBuyNow}
                 type="button"
               >
-                <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.8} />
-                Add to cart
+                {isOutOfStock ? "Sold out" : `Buy now · ${formatPrice(lineTotal)}`}
               </button>
 
-              <button
-                aria-label={product.isFavorited ? "Remove from wishlist" : "Save to wishlist"}
-                className={iconButton}
-                disabled={favoritePending}
-                onClick={onToggleFavorite}
-                title="Save to wishlist"
-                type="button"
-              >
-                <Heart
-                  className={cn("h-[18px] w-[18px] text-ink", product.isFavorited && "fill-lime")}
-                  strokeWidth={1.9}
-                />
-              </button>
+              <div className="flex gap-[9px]">
+                <button
+                  className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] border-ink text-[15px] font-bold text-ink transition-colors hover:bg-line-soft disabled:opacity-50"
+                  disabled={isOutOfStock}
+                  onClick={onAddToCart}
+                  type="button"
+                >
+                  <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                  Add to cart
+                </button>
+
+                <button
+                  aria-label={product.isFavorited ? "Remove from wishlist" : "Save to wishlist"}
+                  className={iconButton}
+                  disabled={favoritePending}
+                  onClick={onToggleFavorite}
+                  title="Save to wishlist"
+                  type="button"
+                >
+                  <Heart
+                    className={cn("h-[18px] w-[18px] text-ink", product.isFavorited && "fill-lime")}
+                    strokeWidth={1.9}
+                  />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex items-center gap-2 rounded-[11px] bg-paper px-3.5 py-[11px]">
             <ShieldCheck className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
             <span className="text-[13px] leading-[1.4] text-ink-soft">
-              You&apos;re charged at checkout. Cancel before it ships for a full refund.
+              {isOwnListing
+                ? "This is your listing, so it can't be bought from this account."
+                : "You're charged at checkout. Cancel before it ships for a full refund."}
             </span>
           </div>
         </div>

@@ -13,10 +13,13 @@ export const checkoutFormSchema = z.object({
   address: z.string().trim().min(5, "Address is too short"),
   city: z.string().trim().min(2, "City is too short"),
   state: z.string().trim().min(2, "State is too short"),
+  // Postcodes worldwide: 3–10 letters, digits, spaces or hyphens (Thai ones
+  // are five digits; UK ones look like "SW1A 1AA"). The US-only pattern
+  // rejected most countries.
   zipCode: z
     .string()
     .trim()
-    .regex(/^\d{5}(-\d{4})?$/, "Invalid ZIP code"),
+    .regex(/^[A-Za-z0-9][A-Za-z0-9 -]{1,8}[A-Za-z0-9]$/, "Invalid postcode"),
   country: z.string().trim().min(2, "Country is too short"),
 });
 

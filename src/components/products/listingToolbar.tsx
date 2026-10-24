@@ -13,6 +13,9 @@ import {
 import { ProductCondition } from "@/types/IProduct";
 import { ArrowDownUp, LayoutGrid, Rows3, SlidersHorizontal, X } from "lucide-react";
 
+// The "budget" quick filter, in baht: under ฿100 matched almost nothing
+const BUDGET_PRICE = 1000;
+
 export type ListingView = "grid" | "list";
 
 interface Chip {
@@ -83,9 +86,10 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
   // Each quick filter maps onto a query the API actually supports.
   const quickFilters: Array<{ label: string; active: boolean; apply: () => void }> = [
     {
-      label: `Under ${formatPrice(100)}`,
-      active: state.maxPrice === 100,
-      apply: () => onUpdate({ maxPrice: state.maxPrice === 100 ? undefined : 100 }),
+      label: `Under ${formatPrice(BUDGET_PRICE)}`,
+      active: state.maxPrice === BUDGET_PRICE,
+      apply: () =>
+        onUpdate({ maxPrice: state.maxPrice === BUDGET_PRICE ? undefined : BUDGET_PRICE }),
     },
     {
       label: "Like new",

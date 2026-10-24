@@ -1,16 +1,5 @@
 "use client";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import StatusPill from "@/components/dashboard/StatusPill";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -28,7 +17,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 const profileSchema = z.object({
@@ -305,34 +293,6 @@ export default function SettingsPage() {
             >
               {editingPhoto ? "Hide photo field" : "Change photo"}
             </button>
-          </section>
-
-          <section className="flex flex-col gap-3 rounded-[16px] border border-danger-line bg-white px-6 py-[22px]">
-            <span className="text-[15.5px] font-extrabold tracking-[-0.02em]">Close account</span>
-            <p className="m-0 text-[13.5px] leading-[1.5] text-ink-meta">
-              Your listings come down and open orders must be settled first. This can&rsquo;t be
-              undone.
-            </p>
-            {/* TODO: STATIC — there is no account-deletion endpoint. */}
-            <AlertDialog>
-              <AlertDialogTrigger className="self-start text-[13.5px] font-bold text-danger hover:underline">
-                Close my account
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Close your Relist account?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Account closure isn&rsquo;t available yet — nothing will be deleted.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Keep my account</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => toast.info("Account closure isn't live yet.")}>
-                    I understand
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
           </section>
         </div>
       </div>

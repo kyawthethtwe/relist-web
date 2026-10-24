@@ -9,7 +9,10 @@ import {
   DELIVERY_RUN_ZONE,
   itemBadgeOf,
   itemRefundAmountOf,
+  payoutStateOf,
 } from "@/lib/order-status";
+import { summariseSale } from "@/components/dashboard/sales-rows";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TransactionItem } from "@/services/api/purchase";
 import { useGetTransactionDetails } from "@/services/queries/usePurchasesQuery";
@@ -83,9 +86,7 @@ export default function SaleDetailsPage() {
   }
 
   const myItems = transaction.items.filter((item) => item.seller.id === user?.id);
-  const myTotalRevenue = myItems.reduce((acc, item) => acc + item.unitPrice * item.quantity, 0);
-  const myTotalCommission = myItems.reduce((acc, item) => acc + (item.commissionAmount || 0), 0);
-  const myTotalEarnings = myItems.reduce((acc, item) => acc + (item.sellerPayout || 0), 0);
+  const totals = summariseSale(myItems);
 
   return (
     <div className="space-y-5">
@@ -121,6 +122,8 @@ export default function SaleDetailsPage() {
           {myItems.map((item) => {
             const badge = itemBadgeOf(item);
             const note = sellerNoteOf(item);
+            // Returned, refunded and cancelled lines earn nothing
+            const earns = payoutStateOf(item) !== "none";
             return (
               <Card className="rounded-2xl border-line" key={item.id}>
                 <CardContent className="space-y-4 p-5">
@@ -138,8 +141,15 @@ export default function SaleDetailsPage() {
                           {item.product.title}
                         </h4>
                         <div className="text-right">
-                          <p className="text-xs text-ink-soft">Net payout</p>
-                          <p className="text-lg font-black text-emerald-700">
+                          <p className="text-xs text-ink-soft">
+                            {earns ? "Net payout" : "No payout"}
+                          </p>
+                          <p
+                            className={cn(
+                              "text-lg font-black",
+                              earns ? "text-emerald-700" : "text-ink-faint line-through"
+                            )}
+                          >
                             {formatMoney(item.sellerPayout)}
                           </p>
                         </div>
@@ -198,15 +208,21 @@ export default function SaleDetailsPage() {
             <CardContent className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-ink-soft">Sale subtotal</span>
-                <span className="font-medium text-ink">{formatMoney(myTotalRevenue)}</span>
+                <span className="font-medium text-ink">{formatMoney(totals.subtotal)}</span>
               </div>
+              {totals.refunded > 0 && (
+                <div className="flex justify-between">
+                  <span className="text-ink-soft">Refunded / returned</span>
+                  <span className="font-medium text-rose-600">−{formatMoney(totals.refunded)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-ink-soft">Platform fee</span>
-                <span className="font-medium text-rose-600">−{formatMoney(myTotalCommission)}</span>
+                <span className="font-medium text-rose-600">−{formatMoney(totals.fee)}</span>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-base">
                 <span className="font-semibold text-ink-soft">Net earning</span>
-                <span className="font-black text-emerald-700">{formatMoney(myTotalEarnings)}</span>
+                <span className="font-black text-emerald-700">{formatMoney(totals.net)}</span>
               </div>
             </CardContent>
           </Card>

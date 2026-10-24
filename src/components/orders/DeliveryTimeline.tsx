@@ -1,5 +1,12 @@
 import { formatMoney } from "@/lib/money";
-import { DELIVERY_RUN_TIME, DELIVERY_RUN_ZONE, itemRefundAmountOf } from "@/lib/order-status";
+import {
+  DELIVERY_RUN_TIME,
+  DELIVERY_RUN_ZONE,
+  itemRefundAmountOf,
+  payoutReleaseOf,
+  payoutStateOf,
+  RETURN_WINDOW_DAYS,
+} from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import type { TransactionItem } from "@/services/api/purchase";
 import type React from "react";
@@ -13,8 +20,8 @@ interface Step {
   detail?: React.ReactNode;
 }
 
-const formatDateTime = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+const formatDateTime = (value: string | Date) =>
+  new Date(value).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
 
 const nextRun = `the next ${DELIVERY_RUN_TIME} run`;
 
@@ -37,10 +44,16 @@ const stateAt = (index: number, stage: number, finished: boolean): StepState =>
 /**
  * The stages of one item, from the timestamps revibe-core's simulated delivery
  * run stamps: processing (paid) → shipped with a generated tracking number →
- * delivered, then optionally return requested → returned. Null for items that
- * never entered delivery (unpaid, expired, cancelled).
+ * delivered, then optionally return requested → returned. With `showPayout`,
+ * an item that earns its seller a payout ends on the (simulated) payout
+ * instead. Null for items that never entered delivery (unpaid, expired,
+ * cancelled).
  */
-function buildSteps(item: TransactionItem, paidAt: string | null): Step[] | null {
+function buildSteps(
+  item: TransactionItem,
+  paidAt: string | null,
+  showPayout: boolean
+): Step[] | null {
   const stage = STAGE[item.status];
   if (stage === undefined) return null;
 
@@ -111,20 +124,47 @@ function buildSteps(item: TransactionItem, paidAt: string | null): Step[] | null
     );
   }
 
+  if (showPayout && payoutStateOf(item) !== "none") {
+    const amount = formatMoney(item.sellerPayout);
+    const release = payoutReleaseOf(item);
+    steps.push(
+      item.paidOutAt
+        ? {
+            label: `Paid out ${amount}`,
+            state: "done",
+            date: item.paidOutAt,
+            detail: "Simulated: no money is actually transferred.",
+          }
+        : {
+            label: `Payout of ${amount}`,
+            state: "upcoming",
+            detail: release
+              ? `Released at the ${DELIVERY_RUN_TIME} run after ${formatDateTime(release)}.`
+              : `Released at the first ${DELIVERY_RUN_TIME} run ${RETURN_WINDOW_DAYS} days after delivery.`,
+          }
+    );
+  }
+
   return steps;
 }
 
-/** Vertical progress rail for one item, read-only. Used by the buyer's and the seller's order pages. */
+/**
+ * Vertical progress rail for one item, read-only. Used by the buyer's, the
+ * seller's and the admin's order pages; only the last two pass `showPayout`,
+ * since the seller's payout is none of the buyer's business.
+ */
 export default function DeliveryTimeline({
   item,
   paidAt,
+  showPayout = false,
   className,
 }: {
   item: TransactionItem;
   paidAt: string | null;
+  showPayout?: boolean;
   className?: string;
 }) {
-  const steps = buildSteps(item, paidAt);
+  const steps = buildSteps(item, paidAt, showPayout);
   if (!steps) return null;
 
   return (

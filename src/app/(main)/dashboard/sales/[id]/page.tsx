@@ -22,8 +22,8 @@ const dispatchAt = `${DELIVERY_RUN_TIME} (${DELIVERY_RUN_ZONE})`;
 
 /**
  * Delivery is simulated and run by Relist, so the seller has nothing to do at
- * any stage: one line on where the item stands. Null where the timeline says
- * it all (shipped, delivered).
+ * any stage: one line on where the item stands. Null where the timeline,
+ * which ends on the payout, says it all (shipped, delivered).
  */
 function sellerNoteOf(item: TransactionItem): string | null {
   const refund = formatMoney(itemRefundAmountOf(item));
@@ -33,18 +33,23 @@ function sellerNoteOf(item: TransactionItem): string | null {
     case "processing":
       return `Nothing to ship yourself: Relist dispatches it at the next ${dispatchAt} run.`;
     case "return_requested":
-      return `The buyer is returning this item. At the next ${DELIVERY_RUN_TIME} run they're refunded ${refund} and your listing goes back on sale.`;
+      return `The buyer is returning this item. At the next ${DELIVERY_RUN_TIME} run they're refunded ${refund} and your listing goes back on sale, so there's no payout.`;
     case "returned":
-      return "Returned: the buyer was refunded and your listing is back on sale.";
+      return "Returned: the buyer was refunded and your listing is back on sale. No payout.";
     case "cancelled":
       return item.refundedAt
-        ? `Cancelled before dispatch: the buyer was refunded ${refund} and your listing is back on sale.`
+        ? `Cancelled before dispatch: the buyer was refunded ${refund} and your listing is back on sale. No payout.`
         : "Cancelled before payment.";
     case "expired":
       return "The buyer didn't pay in time, so the order expired.";
     default:
-      // An admin refund leaves a shipped or delivered item's status as it was
-      return item.refundedAt ? `Relist refunded the buyer ${refund} for this item.` : null;
+      // An admin refund leaves a shipped or delivered item's status as it
+      // was. A payout already released stands: it's simulated, so there is
+      // nothing to claw back.
+      if (!item.refundedAt) return null;
+      return item.paidOutAt
+        ? `Relist refunded the buyer ${refund} for this item after your payout.`
+        : `Relist refunded the buyer ${refund} for this item, so there's no payout.`;
   }
 }
 
@@ -153,7 +158,7 @@ export default function SaleDetailsPage() {
                       <Truck className="h-4 w-4" />
                       Relist Delivery
                     </h5>
-                    <DeliveryTimeline item={item} paidAt={transaction.paidAt} />
+                    <DeliveryTimeline item={item} paidAt={transaction.paidAt} showPayout />
                     {note && <p className="m-0 text-xs leading-[1.45] text-ink-soft">{note}</p>}
                   </div>
                 </CardContent>

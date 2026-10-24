@@ -12,7 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { DELIVERY_RUN_TIME, DELIVERY_RUN_ZONE } from "@/lib/order-status";
+import { DELIVERY_RUN_TIME, DELIVERY_RUN_ZONE, RETURN_WINDOW_DAYS } from "@/lib/order-status";
 import { useRunDelivery } from "@/services/queries/usePurchasesQuery";
 import { Truck } from "lucide-react";
 import type React from "react";
@@ -60,9 +60,10 @@ export default function RunDeliveryButton() {
           </AlertDialogTitle>
           <AlertDialogDescription className="text-[14px] leading-[1.5] text-ink-muted">
             Runs the simulated {DELIVERY_RUN_TIME} delivery job straight away: items in transit are
-            delivered, paid items still processing are dispatched with a tracking number, and
-            requested returns are refunded and restocked. Disputed orders are skipped. The scheduled
-            run still happens at {DELIVERY_RUN_TIME} ({DELIVERY_RUN_ZONE}).
+            delivered, paid items still processing are dispatched with a tracking number, requested
+            returns are refunded and restocked, and sellers are paid out (simulated, no money moves)
+            for items delivered at least {RETURN_WINDOW_DAYS} days ago. Disputed orders are skipped.
+            The scheduled run still happens at {DELIVERY_RUN_TIME} ({DELIVERY_RUN_ZONE}).
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

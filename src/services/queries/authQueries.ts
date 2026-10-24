@@ -1,9 +1,11 @@
-import { getApiErrorMessage } from "@/lib/api-error";
+import { getApiErrorMessage, getApiErrorStatus } from "@/lib/api-error";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import {
   confirmEmailChange,
+  demoLoginUser,
+  type DemoRole,
   getMyProfile,
   loginUser,
   logoutUser,
@@ -55,17 +57,44 @@ export function useRegister() {
   });
 }
 
-export function useLogin() {
+// What every sign-in does once the cookies are set. There is no query cache
+// to invalidate: the pages a sign-in leads to sit under another root layout,
+// so reaching them is a full page load with a fresh QueryClient.
+function useOnSignedIn() {
   const { setUser } = useUserStore();
+  return (response: AuthResponse) => {
+    if (response.user) {
+      setUser(mapAuthResponseToStoreUser(response));
+    }
+    toast.success("Login successful!");
+  };
+}
+
+export function useLogin() {
+  const onSignedIn = useOnSignedIn();
   return useMutation({
     mutationFn: (data: { email: string; password: string }) => loginUser(data),
-    onSuccess: (response) => {
-      if (response.user) {
-        setUser(mapAuthResponseToStoreUser(response));
-      }
-      toast.success("Login successful!");
-    },
+    onSuccess: onSignedIn,
     // No error toast: the login form shows the reason inline.
+  });
+}
+
+export function useDemoLogin() {
+  const onSignedIn = useOnSignedIn();
+  return useMutation({
+    mutationFn: (role: DemoRole) => demoLoginUser(role),
+    onSuccess: onSignedIn,
+    onError: (error) => {
+      // 404: the server has DEMO_LOGIN_ENABLED off, or the account isn't seeded
+      const status = getApiErrorStatus(error);
+      toast.error(
+        status === 404
+          ? "Demo sign-in isn't enabled on this server"
+          : status === 429
+            ? "Too many attempts, try again in a minute"
+            : getApiErrorMessage(error, "Couldn't sign in. Please try again.")
+      );
+    },
   });
 }
 

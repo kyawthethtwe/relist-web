@@ -70,6 +70,20 @@ export async function loginUser(data: { email: string; password: string }): Prom
   }
 }
 
+export type DemoRole = "buyer" | "seller" | "admin";
+
+// One-click sign-in as a seeded demo account; sets the same cookies as
+// loginUser. 404 when the server has demo sign-in turned off.
+export async function demoLoginUser(role: DemoRole): Promise<AuthResponse> {
+  try {
+    const response = await axiosInstance.post<AuthResponse>("/auth/demo-login", { role });
+    return response.data;
+  } catch (error) {
+    console.error("Demo login error:", error);
+    throw error;
+  }
+}
+
 export async function logoutUser() {
   try {
     const response = await axiosInstance.post("/auth/logout");

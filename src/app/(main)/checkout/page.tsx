@@ -8,7 +8,6 @@ import { getApiErrorMessage, isNoResponseError } from "@/lib/api-error";
 import { formatMoney } from "@/lib/money";
 import { checkoutFormSchema, type CheckoutFormData } from "@/lib/schema";
 import { stripePromise } from "@/lib/stripe";
-import { cn } from "@/lib/utils";
 import type { Transaction } from "@/services/api/purchase";
 import {
   useCreatePaymentIntent,
@@ -19,7 +18,7 @@ import {
 import { useCartStore } from "@/services/stores/cart";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Elements } from "@stripe/react-stripe-js";
-import { AlertCircle, Clock, Lock } from "lucide-react";
+import { AlertCircle, Clock, Lock, Truck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -68,7 +67,6 @@ export default function Checkout() {
 
   const form = useForm<CheckoutFormData>({
     defaultValues: {
-      fulfilment: "ship",
       email: "",
       firstName: "",
       lastName: "",
@@ -82,18 +80,8 @@ export default function Checkout() {
     resolver: zodResolver(checkoutFormSchema),
   });
 
-  const { register, handleSubmit, setValue, formState } = form;
-  // Not `form.watch()`: the React Compiler cannot memoize it, which would
-  // de-optimise this whole page. Local state drives the render; setValue keeps
-  // the schema's superRefine in sync.
-  const [fulfilment, setFulfilment] = useState<"ship" | "pickup">("ship");
-  const isShipping = fulfilment === "ship";
+  const { register, handleSubmit, formState } = form;
   const errors = formState.errors;
-
-  const chooseFulfilment = (next: "ship" | "pickup") => {
-    setFulfilment(next);
-    setValue("fulfilment", next, { shouldValidate: formState.isSubmitted });
-  };
 
   // The banner sits above the form, while the button that got us here is in
   // the summary rail — usually scrolled well below it.
@@ -105,9 +93,7 @@ export default function Checkout() {
   const onSubmitDetails = async (data: CheckoutFormData) => {
     setNotice(null);
 
-    const address = isShipping
-      ? `${data.address}, ${data.city}, ${data.state} ${data.zipCode}, ${data.country}`
-      : "Collect from a Relist pickup point";
+    const address = `${data.address}, ${data.city}, ${data.state} ${data.zipCode}, ${data.country}`;
 
     let transaction: Transaction;
     try {
@@ -117,9 +103,9 @@ export default function Checkout() {
           recipientName: `${data.firstName} ${data.lastName}`,
           phone: data.phone,
           address,
-          // The backend has no fulfilment field, so the choice rides along in
-          // the free-text note beside the contact email.
-          notes: isShipping ? data.email : `${data.email} · Pickup`,
+          // The backend has no contact-email field, so it rides along in the
+          // free-text note
+          notes: data.email,
         },
       });
     } catch (err) {
@@ -305,70 +291,33 @@ export default function Checkout() {
               id={DETAILS_FORM}
               onSubmit={(event) => void handleSubmit(onSubmitDetails)(event)}
             >
-              {/* A disabled fieldset disables every control inside it — the
-                  inputs and the fulfilment buttons alike. Locked from the
-                  moment the order is being placed: later edits would never
-                  reach it. */}
+              {/* A disabled fieldset disables every input inside it. Locked
+                  from the moment the order is being placed: later edits would
+                  never reach it. */}
               <fieldset
                 className="m-0 flex min-w-0 flex-col gap-[22px] border-0 p-0"
                 disabled={Boolean(order) || creating}
               >
+                {/* Every order ships with Relist Delivery: there is nothing to
+                    choose, so this card only states what happens. */}
                 <section className={CARD}>
                   <h2 className={CARD_HEAD}>
                     <span className={STEP_DOT}>1</span>
-                    How do you want it?
+                    Delivery
                   </h2>
                   <div className="flex flex-col gap-3 px-[22px] py-5">
-                    {[
-                      {
-                        value: "ship" as const,
-                        title: "Ship to me",
-                        note: "Relist Delivery, tracked (simulated on this demo)",
-                        price: "Free",
-                        priceTone: "text-lime-dark",
-                      },
-                      {
-                        value: "pickup" as const,
-                        title: "Collect from a pickup point",
-                        note: "Meet at a staffed collection point near the seller",
-                        price: "Free",
-                        priceTone: "text-lime-dark",
-                      },
-                    ].map((option) => {
-                      const active = fulfilment === option.value;
-                      return (
-                        <button
-                          aria-pressed={active}
-                          className={cn(
-                            "flex items-center gap-3.5 rounded-[13px] border-[1.5px] px-5 py-[18px] text-left transition-colors disabled:cursor-not-allowed",
-                            active
-                              ? "border-ink bg-rowwash"
-                              : "border-line hover:border-line-hover disabled:opacity-50 disabled:hover:border-line"
-                          )}
-                          key={option.value}
-                          onClick={() => chooseFulfilment(option.value)}
-                          type="button"
-                        >
-                          <span
-                            className={cn(
-                              "flex h-5 w-5 flex-none items-center justify-center rounded-full border-2",
-                              active ? "border-ink" : "border-line-control"
-                            )}
-                          >
-                            {active && <span className="h-[9px] w-[9px] rounded-full bg-lime" />}
-                          </span>
-                          <span className="flex flex-1 flex-col gap-0.5">
-                            <span className="text-[15.5px] font-bold tracking-[-0.015em]">
-                              {option.title}
-                            </span>
-                            <span className="text-[13px] text-ink-meta">{option.note}</span>
-                          </span>
-                          <span className={cn("text-[15px] font-extrabold", option.priceTone)}>
-                            {option.price}
-                          </span>
-                        </button>
-                      );
-                    })}
+                    <div className="flex items-center gap-3.5 rounded-[13px] border-[1.5px] border-ink bg-rowwash px-5 py-[18px]">
+                      <Truck className="h-5 w-5 flex-none text-ink" strokeWidth={2.1} />
+                      <span className="flex flex-1 flex-col gap-0.5">
+                        <span className="text-[15.5px] font-bold tracking-[-0.015em]">
+                          Relist Delivery
+                        </span>
+                        <span className="text-[13px] text-ink-meta">
+                          Tracked, to your door (simulated on this demo)
+                        </span>
+                      </span>
+                      <span className="text-[15px] font-extrabold text-lime-dark">Free</span>
+                    </div>
 
                     <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
                       <Clock
@@ -376,28 +325,18 @@ export default function Checkout() {
                         strokeWidth={2.1}
                       />
                       <span className="text-[13px] text-ink-soft">
-                        {isShipping
-                          ? sellerCount > 1
-                            ? `${sellerCount} sellers, one schedule: every item is dispatched at the next 11:00 (Bangkok time) after payment and delivered a day later.`
-                            : "Dispatched at the next 11:00 (Bangkok time) after payment, delivered a day later."
-                          : "Bring photo ID. The seller confirms a collection point after payment is held."}
+                        {sellerCount > 1
+                          ? `${sellerCount} sellers, one schedule: every item is dispatched at the next 11:00 (Bangkok time) after payment and delivered a day later.`
+                          : "Dispatched at the next 11:00 (Bangkok time) after payment, delivered a day later."}
                       </span>
                     </div>
                   </div>
                 </section>
 
-                {/*
-                 * The design drops this whole card for pickup, but the backend's
-                 * shippingInstructions still needs a name and phone for the
-                 * handover — and hiding required fields left the form failing
-                 * validation with nowhere to show the errors. So the card always
-                 * renders the contact block; only the postal address is
-                 * conditional.
-                 */}
                 <section className={CARD}>
                   <h2 className={CARD_HEAD}>
                     <span className={STEP_DOT}>2</span>
-                    {isShipping ? "Delivery address" : "Who's collecting?"}
+                    Delivery address
                   </h2>
                   <div className="flex flex-col gap-4 px-[22px] py-5">
                     <div className="grid gap-3.5 sm:grid-cols-2">
@@ -439,44 +378,32 @@ export default function Checkout() {
                       </div>
                     </div>
 
-                    {isShipping && (
-                      <>
-                        <div className="flex flex-col gap-2">
-                          <span className={FIELD_LABEL}>Street address</span>
-                          <input
-                            className={FIELD}
-                            placeholder="128 Sathorn Soi 12"
-                            {...register("address")}
-                          />
-                          {errors.address && (
-                            <span className={ERROR}>{errors.address.message}</span>
-                          )}
-                        </div>
+                    <div className="flex flex-col gap-2">
+                      <span className={FIELD_LABEL}>Street address</span>
+                      <input
+                        className={FIELD}
+                        placeholder="128 Sathorn Soi 12"
+                        {...register("address")}
+                      />
+                      {errors.address && <span className={ERROR}>{errors.address.message}</span>}
+                    </div>
 
-                        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-                          {(
-                            [
-                              ["city", "City", "Bangkok"],
-                              ["state", "State", "Sathorn"],
-                              ["zipCode", "Postcode", "10120"],
-                              ["country", "Country", "Thailand"],
-                            ] as const
-                          ).map(([name, label, placeholder]) => (
-                            <div className="flex flex-col gap-2" key={name}>
-                              <span className={FIELD_LABEL}>{label}</span>
-                              <input
-                                className={FIELD}
-                                placeholder={placeholder}
-                                {...register(name)}
-                              />
-                              {errors[name] && (
-                                <span className={ERROR}>{errors[name]?.message}</span>
-                              )}
-                            </div>
-                          ))}
+                    <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                      {(
+                        [
+                          ["city", "City", "Bangkok"],
+                          ["state", "State", "Sathorn"],
+                          ["zipCode", "Postcode", "10120"],
+                          ["country", "Country", "Thailand"],
+                        ] as const
+                      ).map(([name, label, placeholder]) => (
+                        <div className="flex flex-col gap-2" key={name}>
+                          <span className={FIELD_LABEL}>{label}</span>
+                          <input className={FIELD} placeholder={placeholder} {...register(name)} />
+                          {errors[name] && <span className={ERROR}>{errors[name]?.message}</span>}
                         </div>
-                      </>
-                    )}
+                      ))}
+                    </div>
                   </div>
                 </section>
               </fieldset>
@@ -491,7 +418,6 @@ export default function Checkout() {
              */}
             <section className={CARD}>
               <h2 className={CARD_HEAD}>
-                {/* Card 2 now always renders, so payment is always step 3. */}
                 <span className={STEP_DOT}>3</span>
                 Payment
                 <span className="ml-auto flex items-center gap-1.5">
@@ -527,7 +453,6 @@ export default function Checkout() {
           </div>
 
           <OrderSummaryRail
-            fulfilment={fulfilment}
             items={items}
             // What Stripe will charge: the server prices the order at today's
             // listing prices, which can differ from the cart's snapshot.

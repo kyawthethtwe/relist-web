@@ -28,12 +28,15 @@ const formatDateTime = (iso: string) => new Date(iso).toLocaleString();
 
 // What else a single-item refund does, by stage: before dispatch it cancels
 // the item, and on a requested return it completes the return now instead of
-// at the next delivery run. Both put the listing back on sale.
+// at the next delivery run. Both put the listing back on sale. A payout
+// already released stays with the seller: it's simulated, so nothing is
+// clawed back.
 function refundItemEffect(item: TransactionItem): string {
   if (item.status === "processing") return "; the item is cancelled and goes back on sale";
   if (item.status === "return_requested") {
     return "; the return is completed now and the item goes back on sale";
   }
+  if (item.paidOutAt) return "; the seller keeps the payout already released";
   return "";
 }
 
@@ -166,11 +169,13 @@ export default function AdminTransactionDetailPage() {
                   </div>
                 </div>
 
-                {/* Tracking number and any return reason, for support questions */}
+                {/* Tracking number, any return reason and the seller's
+                    simulated payout, for support questions */}
                 <DeliveryTimeline
                   className="mt-3 rounded-lg border border-line bg-white px-3 py-3"
                   item={item}
                   paidAt={transaction.paidAt}
+                  showPayout
                 />
 
                 {/* A completed return already says this on its timeline */}

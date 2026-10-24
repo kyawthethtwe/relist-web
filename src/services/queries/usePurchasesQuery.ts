@@ -216,9 +216,9 @@ export function useRunDelivery() {
   return useMutation({
     mutationFn: runDelivery,
 
-    onSuccess: ({ delivered, shipped, returned, skipped }) => {
+    onSuccess: ({ delivered, shipped, returned, paidOut, skipped }) => {
       toast.success("Delivery run complete", {
-        description: `${shipped} shipped · ${delivered} delivered · ${returned} returned · ${skipped} skipped`,
+        description: `${shipped} shipped · ${delivered} delivered · ${returned} returned · ${paidOut} paid out · ${skipped} skipped`,
       });
     },
 

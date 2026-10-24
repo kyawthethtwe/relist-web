@@ -2,8 +2,12 @@
 
 import { useConfirmPayment } from "@/services/queries/paymentQueries";
 import { PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, CreditCard } from "lucide-react";
 import { useState } from "react";
+
+// Only a test key can take Stripe's test cards; a live key would decline them
+const STRIPE_TEST_MODE =
+  process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY?.startsWith("pk_test_") ?? false;
 
 interface CheckoutFormProps {
   transactionId: string;
@@ -101,6 +105,15 @@ export default function CheckoutForm({
           the design's hand-drawn Card / PromptPay / Apple Pay row would be a
           lie, and hand-built card inputs would take this app out of PCI scope. */}
       <PaymentElement options={{ layout: "tabs" }} />
+
+      {STRIPE_TEST_MODE && (
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
+          <CreditCard className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
+          <span className="text-[13px] text-ink-soft">
+            Test mode: use card 4242 4242 4242 4242, any future expiry date and any CVC.
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-2 rounded-[11px] border border-danger-line bg-white px-4 py-3">

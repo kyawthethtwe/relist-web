@@ -25,7 +25,8 @@ export type FulfillmentStatus = "unfulfilled" | "in_transit" | "delivered" | "ca
  * One item's fulfilment lifecycle. Delivery is simulated by revibe-core: a
  * daily 11:00 (Asia/Bangkok) run moves `processing` (paid, waiting for
  * dispatch) to `shipped`, `shipped` to `delivered`, and completes a
- * `return_requested` item as `returned` (refunded and restocked).
+ * `return_requested` item as `returned` (refunded and restocked). The same run
+ * records the seller's payout (`paidOutAt`) once the return window closes.
  */
 export type ItemStatus =
   | "pending"
@@ -105,6 +106,9 @@ export interface TransactionItem {
   // cancellation, a completed return or an admin refund
   refundedAt: string | null;
   refundAmount: number | null;
+  // Set by the delivery run once the return window has closed: the seller's
+  // payout (sellerPayout) is released. Simulated, no money moves
+  paidOutAt: string | null;
   // Temporary aliases for backward compatibility if needed
   price?: number;
   commission?: number;
@@ -166,6 +170,8 @@ export interface DeliveryRunResult {
   delivered: number;
   shipped: number;
   returned: number;
+  // Delivered items whose return window closed, so their payout was released
+  paidOut: number;
   // Items left alone, e.g. on an order with an open payment dispute
   skipped: number;
 }

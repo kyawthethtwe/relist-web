@@ -1,3 +1,4 @@
+import { payoutStateOf } from "@/lib/order-status";
 import type { Transaction, TransactionItem } from "@/services/api/purchase";
 
 /**
@@ -32,24 +33,30 @@ export function flattenSaleRows(
 }
 
 /**
- * Relist arranges a seller's payout after the item is delivered; there is no
- * escrow and no self-serve withdrawal. So delivered items are payout due, and
- * processing-or-shipped ones are still awaiting delivery. Refunded items and
- * returns (requested or done) earn nothing, so they count in neither — the
- * same as the backend's seller stats. Both figures are real.
+ * Payouts are simulated: the daily delivery run releases a delivered item's
+ * payout once its 7-day return window has closed, and no money moves. So the
+ * three figures are what has been paid out, what is delivered and waiting for
+ * the window to close, and what is still processing or in transit. Returns
+ * (requested or done), cancellations and refunded items earn nothing and count
+ * in none of them, except that a payout already released stays paid out.
  */
 export function summarisePayouts(rows: SaleRow[]) {
-  let payoutDue = 0;
-  let awaitingDelivery = 0;
+  const totals = { paidOut: 0, pending: 0, awaitingDelivery: 0 };
 
   for (const { item } of rows) {
-    if (item.refundedAt) continue;
     const payout = Number(item.sellerPayout ?? 0);
-    if (item.status === "delivered") payoutDue += payout;
-    else if (item.status === "processing" || item.status === "shipped") {
-      awaitingDelivery += payout;
+    switch (payoutStateOf(item)) {
+      case "paid_out":
+        totals.paidOut += payout;
+        break;
+      case "pending":
+        totals.pending += payout;
+        break;
+      case "awaiting_delivery":
+        totals.awaitingDelivery += payout;
+        break;
     }
   }
 
-  return { payoutDue, awaitingDelivery };
+  return totals;
 }

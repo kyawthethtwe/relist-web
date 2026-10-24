@@ -7,8 +7,9 @@ import type {
 
 /**
  * Delivery is simulated: once a day at this time revibe-core ships every paid
- * item still processing, delivers what shipped the run before, and completes
- * requested returns. Copy only — the backend owns the schedule.
+ * item still processing, delivers what shipped the run before, completes
+ * requested returns and records seller payouts. Copy only — the backend owns
+ * the schedule.
  */
 export const DELIVERY_RUN_TIME = "11:00";
 export const DELIVERY_RUN_ZONE = "Bangkok time";
@@ -191,17 +192,51 @@ export function returnDeadlineOf(item: Pick<TransactionItem, "deliveredAt">): Da
   return Number.isFinite(delivered) ? new Date(delivered + RETURN_WINDOW_DAYS * DAY_MS) : null;
 }
 
-/** Buyer return request: delivered, not refunded, on a paid order, inside the return window. */
+/**
+ * Buyer return request: delivered, not refunded or paid out, on a paid order,
+ * inside the return window.
+ */
 export function canRequestReturn(
   transaction: Transaction,
   item: TransactionItem,
   now: number = Date.now()
 ): boolean {
-  if (transaction.paymentStatus !== "paid" || item.status !== "delivered" || item.refundedAt) {
+  if (
+    transaction.paymentStatus !== "paid" ||
+    item.status !== "delivered" ||
+    item.refundedAt ||
+    item.paidOutAt
+  ) {
     return false;
   }
   const deadline = returnDeadlineOf(item);
   return deadline !== null && now < deadline.getTime();
+}
+
+/**
+ * Where an item's seller payout stands. Payouts are simulated: the delivery run
+ * sets `paidOutAt` on a delivered, unrefunded item once its return window has
+ * closed, and no money moves. An admin refund after that doesn't claw it back,
+ * so a paid-out item stays paid out.
+ */
+export type PayoutState = "paid_out" | "pending" | "awaiting_delivery" | "none";
+
+export function payoutStateOf(
+  item: Pick<TransactionItem, "status" | "refundedAt" | "paidOutAt">
+): PayoutState {
+  if (item.paidOutAt) return "paid_out";
+  if (item.refundedAt) return "none";
+  if (item.status === "delivered") return "pending";
+  if (item.status === "processing" || item.status === "shipped") return "awaiting_delivery";
+  return "none";
+}
+
+/**
+ * When a delivered item's payout is due: the first delivery run after this
+ * moment, which is when its return window closes. Null if not delivered yet.
+ */
+export function payoutReleaseOf(item: Pick<TransactionItem, "deliveredAt">): Date | null {
+  return returnDeadlineOf(item);
 }
 
 /** Money refunded so far on the order. Number(): tolerant of a backend that predates the field. */

@@ -20,11 +20,6 @@ export const faqData: FaqCategory[] = [
           "To purchase an item, open the product page, click 'Add to Cart', and proceed to checkout. You pay by card through Stripe; any other methods available to you are shown at checkout.",
       },
       {
-        question: "Can I make an offer on an item?",
-        answer:
-          "Yes, on many items you can make an offer to the seller. Look for the 'Make an Offer' button on the product page. The seller can then accept, decline, or counter your offer.",
-      },
-      {
         question: "How can I be sure the item is as described?",
         answer:
           "Sellers must describe their items accurately and show real photos, including the item's condition grade. If an item arrives different from its description, you can return it within 7 days of delivery for a full refund.",
@@ -53,7 +48,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I list an item for sale?",
         answer:
-          "To list an item, click on the 'Sell' button in the navigation bar, then fill out the listing form with details about your item including title, description, condition, price, and photos. Once submitted, your listing will be reviewed and published.",
+          "To list an item, click on the 'Sell' button in the navigation bar, then fill out the listing form with details about your item including title, description, condition, price, and photos. Once you submit it, the listing goes live straight away.",
       },
       {
         question: "What fees are associated with selling?",
@@ -63,7 +58,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I price my items?",
         answer:
-          "We recommend researching similar items on our platform to get an idea of market value. Consider factors like the item's condition, original retail price, age, and demand. You can also use our 'Price Suggestion' tool for guidance.",
+          "We recommend researching similar items on our platform to get an idea of market value. Consider factors like the item's condition, original retail price, age, and demand.",
       },
       {
         question: "How do I ship items to buyers?",
@@ -73,7 +68,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "When do I get paid for my sales?",
         answer:
-          "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Your sales dashboard shows the amount you'll receive for each sale; returned or refunded items earn nothing.",
+          "Payouts are simulated on this portfolio site, so no money is actually transferred. Your payout (the sale price minus the 5% commission) is released at the daily 11:00 (Bangkok time) run once the item's 7-day return window has closed. Returned or refunded items earn nothing. Your sales dashboard shows what's paid out and what's pending.",
       },
     ],
   },
@@ -143,12 +138,12 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I create an account?",
         answer:
-          "Click the 'Sign Up' button in the top right corner of the homepage. You can register using your email address, or through Google, Facebook, or Apple accounts. Follow the prompts to complete your profile setup.",
+          "Click the 'Sign Up' button in the top right corner of the homepage. You can register using your email address, or through Google or Facebook. Follow the prompts to complete your profile setup.",
       },
       {
         question: "How can I reset my password?",
         answer:
-          "Click on 'Login', then select 'Forgot Password'. Enter the email address associated with your account, and we'll send you a password reset link. For security reasons, this link expires after 24 hours.",
+          "Click on 'Login', then select 'Forgot Password'. Enter the email address associated with your account, and we'll send you a password reset link. For security reasons, this link expires after 1 hour.",
       },
       {
         question: "How is my personal information protected?",
@@ -159,11 +154,6 @@ export const faqData: FaqCategory[] = [
         question: "Can I have multiple accounts?",
         answer:
           "Our terms of service allow one account per person. Multiple accounts may be flagged and suspended. If you need to manage both personal and business sales, please contact our support team for assistance.",
-      },
-      {
-        question: "How do I delete my account?",
-        answer:
-          "To delete your account, go to Account Settings, scroll to the bottom, and click 'Delete Account'. Note that this action is permanent and will remove all your data, including listing history and reviews.",
       },
     ],
   },

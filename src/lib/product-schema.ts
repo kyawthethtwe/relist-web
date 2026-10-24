@@ -1,14 +1,7 @@
 import { z } from "zod";
 
 export const productConditionEnum = z.enum(["new", "like_new", "good", "fair", "poor"]);
-export const productStatusEnum = z.enum([
-  "active",
-  "sold",
-  "hidden",
-  "pending_review",
-  "reserved",
-  "expired",
-]);
+export const productStatusEnum = z.enum(["active", "sold", "hidden", "reserved"]);
 
 export const createProductSchema = z
   .object({

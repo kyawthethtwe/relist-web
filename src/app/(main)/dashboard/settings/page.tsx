@@ -175,9 +175,11 @@ export default function SettingsPage() {
 
               <div className="flex flex-col gap-3 border-t border-line-soft pt-[18px]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className={FIELD_LABEL}>Pickup area</span>
+                  <span className={FIELD_LABEL}>Address</span>
+                  {/* Only stored on the profile: checkout doesn't prefill
+                      from it, and listings never show it */}
                   <span className="text-[12.5px] text-ink-meta">
-                    Exact address shared only after a sale
+                    Saved to your profile. Checkout asks for the delivery address each time.
                   </span>
                 </div>
 

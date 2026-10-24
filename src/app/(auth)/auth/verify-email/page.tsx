@@ -77,9 +77,7 @@ function VerifyEmailPage() {
             all set; otherwise send yourself a new link from your dashboard.
           </p>
           <Button asChild className="h-11 w-full">
-            <Link href={user ? "/dashboard" : "/auth/login"}>
-              {user ? "Go to your dashboard" : "Sign in"}
-            </Link>
+            <Link href={continueHref}>{continueLabel}</Link>
           </Button>
         </div>
       </AuthLayout>

@@ -450,7 +450,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Payouts",
-            text: "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Items that are returned or refunded earn no payout.",
+            text: "Payouts are simulated (Relist is a portfolio project), so no money is actually transferred. Your payout, the sale price minus the 5% commission, is released at the daily 11:00 (Bangkok time) run once the item's 7-day return window has closed. Items that are returned or refunded earn no payout.",
           },
         ],
       },

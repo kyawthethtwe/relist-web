@@ -1,6 +1,5 @@
 "use client";
 
-import EmailVerificationBanner from "@/components/auth/EmailVerificationBanner";
 import DashboardSidebar from "@/components/dashboard/DashboardSidebar";
 import DashboardStats from "@/components/dashboard/DashboardStats";
 import { SECTION_META, resolveSection } from "@/components/dashboard/sections";
@@ -32,8 +31,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         />
 
         <div className="flex min-w-0 flex-col gap-[22px]">
-          <EmailVerificationBanner />
-
           {/* Sub-routes (create, edit, order detail) own their own heading. */}
           {isRoot && (
             <>

@@ -8,12 +8,15 @@ import { useUserStore } from "@/services/stores/user";
 import { CheckCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+
+type Outcome = { status: "pending" } | { status: "success" } | { status: "error"; error: unknown };
 
 function VerifyEmailPage() {
   const token = useSearchParams().get("token");
   const { user } = useUserStore();
-  const { mutate, isPending, isSuccess, isError, error } = useVerifyEmail();
+  const { mutateAsync } = useVerifyEmail();
+  const [outcome, setOutcome] = useState<Outcome>({ status: "pending" });
   // Links are single-use, and StrictMode runs effects twice in development: a
   // second request would fail and replace the success with "already used"
   const sentFor = useRef<string | null>(null);
@@ -23,8 +26,15 @@ function VerifyEmailPage() {
   useEffect(() => {
     if (!token || sentFor.current === token) return;
     sentFor.current = token;
-    mutate(token);
-  }, [token, mutate]);
+    // The outcome is read from the request's own promise, not the hook's
+    // isSuccess/isError: StrictMode's re-run unsubscribes the hook while the
+    // request is in flight, TanStack Query then detaches it from that
+    // mutation, and the page sat on the spinner though the email was verified
+    mutateAsync(token).then(
+      () => setOutcome({ status: "success" }),
+      (error: unknown) => setOutcome({ status: "error", error })
+    );
+  }, [token, mutateAsync]);
 
   const continueHref = user ? "/dashboard/settings" : "/auth/login";
   const continueLabel = user ? "Go to your account" : "Sign in";
@@ -37,24 +47,23 @@ function VerifyEmailPage() {
         backTo={{ label: "Back to sign in", href: "/auth/login" }}
       >
         <p className="text-center text-sm text-ink-soft">
-          Open the link from the email again, or request a new one from the banner in your
-          dashboard.
+          Open the link from the email again, or sign up again with the same email to get a new one.
         </p>
       </AuthLayout>
     );
   }
 
-  if (isSuccess) {
+  if (outcome.status === "success") {
     return (
       <AuthLayout
-        title="Email verified"
+        title="Your account is ready"
         subtitle="Thanks for confirming your email address."
         backTo={{ label: "Back to Relist", href: "/" }}
       >
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
           <CheckCircle className="mx-auto mb-5 h-16 w-16 text-emerald-600" />
           <p className="mb-6 text-base leading-relaxed text-ink-soft">
-            Your address is confirmed. There&apos;s nothing else you need to do.
+            Your email is confirmed and your Relist account is created.
           </p>
           <Button asChild className="h-11 w-full">
             <Link href={continueHref}>{continueLabel}</Link>
@@ -64,21 +73,26 @@ function VerifyEmailPage() {
     );
   }
 
-  if (isError) {
+  if (outcome.status === "error") {
     return (
       <AuthLayout
         title="Couldn't verify"
-        subtitle={getApiErrorMessage(error, "Something went wrong. Please try again.")}
+        subtitle={getApiErrorMessage(outcome.error, "Something went wrong. Please try again.")}
         backTo={{ label: "Back to Relist", href: "/" }}
       >
         <div className="rounded-xl border border-l-4 border-line border-l-lime bg-white p-6 text-center">
           <p className="mb-5 text-sm text-ink-soft">
-            Links work once and expire after 24 hours. If you&apos;ve already verified, you&apos;re
-            all set; otherwise send yourself a new link from your dashboard.
+            Links work once and expire after 24 hours. If you&apos;ve already finished signing up,
+            just sign in; otherwise sign up again with the same email to get a new link.
           </p>
           <Button asChild className="h-11 w-full">
             <Link href={continueHref}>{continueLabel}</Link>
           </Button>
+          {!user && (
+            <Button asChild className="mt-3 h-11 w-full" variant="outline">
+              <Link href="/auth/register">Sign up again</Link>
+            </Button>
+          )}
         </div>
       </AuthLayout>
     );
@@ -88,7 +102,7 @@ function VerifyEmailPage() {
     <AuthLayout title="Verifying your email" subtitle="This only takes a moment.">
       <div className="flex justify-center py-6" aria-live="polite">
         <Loader2 className="h-8 w-8 animate-spin text-ink-soft" />
-        <span className="sr-only">{isPending ? "Verifying…" : "Starting…"}</span>
+        <span className="sr-only">Verifying…</span>
       </div>
     </AuthLayout>
   );

@@ -12,7 +12,6 @@ import {
   registerUser,
   requestEmailChange,
   requestPasswordReset,
-  resendVerificationEmail,
   resetPassword,
   type AuthResponse,
   type UpdateMyProfilePayload,
@@ -41,18 +40,13 @@ const MY_PROFILE_KEY = ["myProfile"];
 
 const mapAuthResponseToStoreUser = (response: AuthResponse) => mapProfileToStoreUser(response.user);
 
+// No sign-in here: the page asks the person to open the emailed link, which
+// is what completes the account
 export function useRegister() {
-  const { setUser } = useUserStore();
   return useMutation({
     mutationFn: (data: { name: string; email: string; password: string }) => registerUser(data),
-    onSuccess: (response) => {
-      if (response.user) {
-        setUser(mapAuthResponseToStoreUser(response));
-      }
-      toast.success("Registration successful!");
-    },
-    onError: () => {
-      toast.error("Registration failed.");
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Registration failed."));
     },
   });
 }
@@ -230,22 +224,6 @@ export function useVerifyEmail() {
       if (user?.email === email) {
         updateProfile({ emailVerifiedAt: new Date().toISOString() });
       }
-    },
-  });
-}
-
-export function useResendVerificationEmail() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: resendVerificationEmail,
-    onSuccess: () => {
-      toast.success("Verification email sent. Check your inbox.");
-    },
-    onError: (error) => {
-      toast.error(getApiErrorMessage(error, "Couldn't send the email. Please try again."));
-      // "Already verified" means the reminder was out of date
-      void queryClient.invalidateQueries({ queryKey: MY_PROFILE_KEY });
     },
   });
 }

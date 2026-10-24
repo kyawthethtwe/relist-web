@@ -21,9 +21,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRegister } from "@/services/queries/authQueries";
 export default function RegisterPage() {
-  // Set once the account exists: the page then asks the user to check their
-  // inbox instead of navigating away (a toast wouldn't survive the jump to the
-  // storefront, which is a different root layout)
+  // Set once the link is sent. Signup ends here: the account is pending, and
+  // nobody is signed in, until the emailed link is opened.
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const { mutateAsync, isPending } = useRegister();
   const form = useForm<RegisterFormData>({
@@ -39,12 +38,12 @@ export default function RegisterPage() {
 
   async function onSubmit(data: RegisterFormData) {
     try {
-      const { user } = await mutateAsync({
+      const { email } = await mutateAsync({
         name: data.name,
         email: data.email,
         password: data.password,
       });
-      setRegisteredEmail(user?.email ?? data.email);
+      setRegisteredEmail(email);
     } catch (error) {
       // Error toast handled within the mutation hook
       console.error("Registration error:", error);
@@ -55,20 +54,28 @@ export default function RegisterPage() {
     return (
       <AuthLayout
         title="Check your inbox"
-        subtitle="Your account is ready. One more step: confirm your email address."
+        subtitle="One more step to finish creating your account."
       >
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 text-center">
           <MailCheck className="mx-auto mb-5 h-16 w-16 text-emerald-600" />
           <p className="mb-6 text-base leading-relaxed text-ink-soft">
-            We&apos;ve sent a verification link to{" "}
-            <span className="font-semibold text-ink">{registeredEmail}</span>. It expires in 24
-            hours. You&apos;re already signed in, so you can start browsing meanwhile.
+            We&apos;ve sent a link to{" "}
+            <span className="font-semibold text-ink">{registeredEmail}</span>. Open it within 24
+            hours to finish signing up; your account isn&apos;t created until you do.
           </p>
-          <Button asChild className="h-11 w-full">
-            <Link href="/">Continue to Relist</Link>
+          <Button asChild className="h-11 w-full" variant="outline">
+            <Link href="/auth/login">Back to sign in</Link>
           </Button>
           <p className="mt-5 text-sm text-ink-soft">
-            Nothing arrived? Check your spam folder, or resend it from your dashboard.
+            Nothing arrived? Check your spam folder, or{" "}
+            <button
+              className="font-semibold text-ink underline underline-offset-2"
+              onClick={() => setRegisteredEmail(null)}
+              type="button"
+            >
+              sign up again
+            </button>{" "}
+            with the same email to get a new link.
           </p>
         </div>
       </AuthLayout>

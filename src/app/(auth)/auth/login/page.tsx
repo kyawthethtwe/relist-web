@@ -183,6 +183,21 @@ export default function LoginPage() {
               <span className="text-[13.5px] font-medium text-danger">{serverError}</span>
             </div>
           )}
+          {/* A signup never confirmed isn't an account, so it fails like a
+              wrong password; this is the way back, and it shows for every
+              failure so it reveals nothing about any one address */}
+          {serverError && (
+            <p className="mt-2.5 text-[13px] leading-[1.5] text-ink-soft">
+              Signed up but never opened the link we emailed?{" "}
+              <Link
+                className="font-semibold text-ink underline underline-offset-2"
+                href="/auth/register"
+              >
+                Sign up again
+              </Link>{" "}
+              with the same email to get a new one.
+            </p>
+          )}
 
           <Button
             type="submit"

@@ -46,13 +46,19 @@ export async function getUserProfile(): Promise<UserProfileResponse> {
   }
 }
 
+// Starts a signup. Nobody is signed in: the account is pending until the
+// emailed link is opened, and signing up again with the same email replaces
+// it and sends a new link.
 export async function registerUser(data: {
   name: string;
   email: string;
   password: string;
-}): Promise<AuthResponse> {
+}): Promise<{ message: string; email: string }> {
   try {
-    const response = await axiosInstance.post<AuthResponse>("/auth/register", data);
+    const response = await axiosInstance.post<{ message: string; email: string }>(
+      "/auth/register",
+      data
+    );
     return response.data;
   } catch (error) {
     console.error("Registration error:", error);
@@ -181,16 +187,6 @@ export async function verifyEmail(token: string): Promise<{ message: string; ema
     return response.data;
   } catch (error) {
     console.error("Verify email error:", error);
-    throw error;
-  }
-}
-
-export async function resendVerificationEmail(): Promise<{ message: string }> {
-  try {
-    const response = await axiosInstance.post<{ message: string }>("/auth/resend-verification");
-    return response.data;
-  } catch (error) {
-    console.error("Resend verification email error:", error);
     throw error;
   }
 }

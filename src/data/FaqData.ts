@@ -138,7 +138,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I create an account?",
         answer:
-          "Click the 'Sign Up' button in the top right corner of the homepage. You can register using your email address, or through Google or Facebook. Follow the prompts to complete your profile setup.",
+          "Click the 'Sign Up' button in the top right corner of the homepage and register with your email address. We'll email you a link: your account is created when you open it, within 24 hours. If the link gets lost, sign up again with the same email to get a new one.",
       },
       {
         question: "How can I reset my password?",

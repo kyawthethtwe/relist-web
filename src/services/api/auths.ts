@@ -16,11 +16,17 @@ export interface UserProfileResponse {
   phone?: string | null;
   avatarUrl?: string | null;
   address?: UserAddress | null;
+  // ISO timestamp, null until the address is verified
+  emailVerifiedAt?: string | null;
+  // Set while an email change waits for its confirmation link; only the
+  // profile endpoints return it
+  pendingEmail?: string | null;
 }
 
+// No email: changing it goes through requestEmailChange, which needs the
+// current password and a link opened in the new inbox
 export interface UpdateMyProfilePayload {
   name?: string;
-  email?: string;
   phone?: string;
   avatarUrl?: string;
   address?: UserAddress;
@@ -40,13 +46,19 @@ export async function getUserProfile(): Promise<UserProfileResponse> {
   }
 }
 
+// Starts a signup. Nobody is signed in: the account is pending until the
+// emailed link is opened, and signing up again with the same email replaces
+// it and sends a new link.
 export async function registerUser(data: {
   name: string;
   email: string;
   password: string;
-}): Promise<AuthResponse> {
+}): Promise<{ message: string; email: string }> {
   try {
-    const response = await axiosInstance.post<AuthResponse>("/auth/register", data);
+    const response = await axiosInstance.post<{ message: string; email: string }>(
+      "/auth/register",
+      data
+    );
     return response.data;
   } catch (error) {
     console.error("Registration error:", error);
@@ -60,6 +72,20 @@ export async function loginUser(data: { email: string; password: string }): Prom
     return response.data;
   } catch (error) {
     console.error("Login error:", error);
+    throw error;
+  }
+}
+
+export type DemoRole = "buyer" | "seller" | "admin";
+
+// One-click sign-in as a seeded demo account; sets the same cookies as
+// loginUser. 404 when the server has demo sign-in turned off.
+export async function demoLoginUser(role: DemoRole): Promise<AuthResponse> {
+  try {
+    const response = await axiosInstance.post<AuthResponse>("/auth/demo-login", { role });
+    return response.data;
+  } catch (error) {
+    console.error("Demo login error:", error);
     throw error;
   }
 }
@@ -110,6 +136,57 @@ export async function updateMyProfile(data: UpdateMyProfilePayload): Promise<Use
     return response.data;
   } catch (error) {
     console.error("Update profile error:", error);
+    throw error;
+  }
+}
+
+export interface RequestEmailChangeResponse {
+  message: string;
+  pendingEmail: string;
+}
+
+export async function requestEmailChange(data: {
+  newEmail: string;
+  currentPassword: string;
+}): Promise<RequestEmailChangeResponse> {
+  try {
+    const response = await axiosInstance.post<RequestEmailChangeResponse>(
+      "/auth/change-email",
+      data
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Request email change error:", error);
+    throw error;
+  }
+}
+
+export async function confirmEmailChange(
+  token: string
+): Promise<{ message: string; email: string }> {
+  try {
+    const response = await axiosInstance.post<{ message: string; email: string }>(
+      "/auth/confirm-email-change",
+      { token }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Confirm email change error:", error);
+    throw error;
+  }
+}
+
+// email is the address that was verified, so the page can tell whether it
+// belongs to the account signed in on this browser
+export async function verifyEmail(token: string): Promise<{ message: string; email: string }> {
+  try {
+    const response = await axiosInstance.post<{ message: string; email: string }>(
+      "/auth/verify-email",
+      { token }
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Verify email error:", error);
     throw error;
   }
 }

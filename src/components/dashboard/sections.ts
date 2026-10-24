@@ -22,8 +22,12 @@ interface SectionMeta {
   icon: LucideIcon;
   eyebrow: string;
   title: string;
-  /** Design's outline button beside "Create listing". */
-  secondaryAction: string;
+  /**
+   * The design's outline button beside "Create listing". Only kept where it
+   * leads somewhere real; the design's others (Bulk edit, Tax summary, Price
+   * alerts, Security log) had nothing behind them and were dropped.
+   */
+  secondaryAction?: { label: string; href: string };
 }
 
 export const SECTION_META: Record<DashboardSection, SectionMeta> = {
@@ -33,7 +37,6 @@ export const SECTION_META: Record<DashboardSection, SectionMeta> = {
     icon: Boxes,
     eyebrow: "Selling",
     title: "Your listings",
-    secondaryAction: "Bulk edit",
   },
   purchases: {
     label: "Purchases",
@@ -41,7 +44,7 @@ export const SECTION_META: Record<DashboardSection, SectionMeta> = {
     icon: ShoppingCart,
     eyebrow: "Buying",
     title: "Your purchases",
-    secondaryAction: "Get help",
+    secondaryAction: { label: "Get help", href: "/contact" },
   },
   sales: {
     label: "Sales",
@@ -49,7 +52,6 @@ export const SECTION_META: Record<DashboardSection, SectionMeta> = {
     icon: Wallet,
     eyebrow: "Selling",
     title: "Sales & payouts",
-    secondaryAction: "Tax summary",
   },
   wishlist: {
     label: "Wishlist",
@@ -57,7 +59,6 @@ export const SECTION_META: Record<DashboardSection, SectionMeta> = {
     icon: Heart,
     eyebrow: "Saved",
     title: "Your wishlist",
-    secondaryAction: "Price alerts",
   },
   settings: {
     label: "Profile",
@@ -65,7 +66,6 @@ export const SECTION_META: Record<DashboardSection, SectionMeta> = {
     icon: UserRound,
     eyebrow: "Account",
     title: "Profile & settings",
-    secondaryAction: "Security log",
   },
 };
 

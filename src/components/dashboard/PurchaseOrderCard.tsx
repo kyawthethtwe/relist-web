@@ -2,7 +2,7 @@
 
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
 import { formatMoney } from "@/lib/money";
-import { getOrderStatus } from "@/lib/order-status";
+import { DELIVERY_RUN_TIME, getOrderStatus, isPaymentWindowOpen } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/services/api/purchase";
 import { ImageIcon } from "lucide-react";
@@ -56,7 +56,10 @@ function buildSteps(transaction: Transaction): Step[] {
     { label: "Paid", when: isPaid ? "Confirmed" : "Awaiting payment", done: isPaid },
     {
       label: "In transit",
-      when: shortDate(shippedAt) ?? (moving > 0 ? "On the way" : "Not yet"),
+      // Paid and waiting: the simulated delivery run dispatches it next
+      when:
+        shortDate(shippedAt) ??
+        (moving > 0 ? "On the way" : isPaid ? `Ships at ${DELIVERY_RUN_TIME}` : "Not yet"),
       done: moving > 0,
     },
     {
@@ -124,7 +127,12 @@ const PurchaseOrderCard = ({ transaction }: { transaction: Transaction }) => {
             className="flex h-8 items-center rounded-full border-[1.5px] border-ink px-3.5 text-[12.5px] font-bold text-ink transition-colors hover:bg-line-soft"
             href={`/dashboard/purchases/${transaction.id}`}
           >
-            {status.key === "delivered" ? "View receipt" : "Track order"}
+            {/* The detail page is where an unpaid order is paid or cancelled */}
+            {isPaymentWindowOpen(transaction)
+              ? "Complete payment"
+              : status.key === "delivered"
+                ? "View receipt"
+                : "Track order"}
           </Link>
         </div>
       </div>

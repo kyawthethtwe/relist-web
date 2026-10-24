@@ -1,9 +1,12 @@
 "use client";
 
+import RunDeliveryButton from "@/components/admin/RunDeliveryButton";
 import RenderPagination from "@/components/pagination";
 import StatusBadge from "@/components/theme/StatusBadge";
 import { formatMoney } from "@/lib/money";
 import {
+  DELIVERY_RUN_TIME,
+  DELIVERY_RUN_ZONE,
   fulfillmentStatusLabel,
   ORDER_FILTER_OPTIONS,
   orderFilterToParams,
@@ -95,11 +98,19 @@ export default function AdminTransactionsPage() {
           <h2 className="text-2xl font-black tracking-tight text-ink md:text-3xl">
             All transactions
           </h2>
-          <p className="text-sm text-ink-soft">
-            Total: {transactions?.total || 0} transaction
-            {transactions?.total !== 1 ? "s" : ""}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-ink-soft">
+              Total: {transactions?.total || 0} transaction
+              {transactions?.total !== 1 ? "s" : ""}
+            </p>
+            <RunDeliveryButton />
+          </div>
         </div>
+        <p className="mt-2 text-sm text-ink-soft">
+          Delivery is simulated: every day at {DELIVERY_RUN_TIME} ({DELIVERY_RUN_ZONE}) paid orders
+          are dispatched, the previous run&apos;s parcels are delivered and requested returns are
+          refunded.
+        </p>
       </section>
 
       <section className="rounded-2xl border border-line bg-white p-4 md:p-5">

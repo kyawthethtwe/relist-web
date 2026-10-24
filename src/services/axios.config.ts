@@ -1,6 +1,8 @@
 import axios from "axios";
 
-export const BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3000";
+// Same-origin: next.config.ts rewrites /api/* to the backend, so the auth
+// cookies belong to this app's host rather than the API's.
+export const BASE_URL = "/api";
 
 const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -18,6 +20,7 @@ const shouldSkipRefresh = (url?: string) => {
   if (!url) return false;
   return (
     url.includes("/auth/login") ||
+    url.includes("/auth/demo-login") ||
     url.includes("/auth/register") ||
     url.includes("/auth/logout") ||
     url.includes(AUTH_REFRESH_PATH)

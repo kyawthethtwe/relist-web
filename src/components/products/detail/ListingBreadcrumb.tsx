@@ -9,10 +9,12 @@ import { toast } from "sonner";
  * pinned to the right.
  */
 const ListingBreadcrumb = ({
+  productId,
   categoryName,
   categoryHref,
   title,
 }: {
+  productId: string;
   categoryName?: string | null;
   categoryHref?: string;
   title: string;
@@ -73,16 +75,15 @@ const ListingBreadcrumb = ({
           <Share2 className="h-3.5 w-3.5 text-ink-faint" strokeWidth={2.1} />
           Share
         </button>
-        <button
+        {/* There is no moderation queue: a report is a contact-form message
+            to the admin inbox, with the listing link filled in */}
+        <Link
           className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
-          // TODO: MOCK — there is no moderation/report endpoint. This only
-          // acknowledges the click so the control isn't a dead pixel.
-          onClick={() => toast.info("Reporting isn't live yet — thanks for flagging it.")}
-          type="button"
+          href={`/contact?topic=report&listing=${encodeURIComponent(productId)}`}
         >
           <AlertCircle className="h-3.5 w-3.5 text-ink-faint" strokeWidth={2.1} />
           Report listing
-        </button>
+        </Link>
       </div>
     </div>
   );

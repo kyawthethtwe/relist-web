@@ -10,11 +10,11 @@ import { cn } from "@/lib/utils";
 import { useSubmitContactForm } from "@/services/queries/emailQueries";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Clock, Upload } from "lucide-react";
+import { Info } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 import { z } from "zod";
 
 const ContactFormSchema = z.object({
@@ -31,6 +31,20 @@ type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
 const REQUIRED = <span className="font-bold text-danger">*</span>;
 
+const EMPTY_FORM: ContactFormValues = { name: "", email: "", orderNumber: "", message: "" };
+
+// "Report listing" on a product page links here as
+// /contact?topic=report&listing=<id>: start on that topic, with the listing
+// already named in the message
+function presetFrom(params: Pick<URLSearchParams, "get">) {
+  const topic =
+    CONTACT_TOPICS.find((option) => option.key === params.get("topic")) ?? CONTACT_TOPICS[0];
+  const listing = params.get("listing");
+  const message =
+    listing && /^[0-9a-f-]{36}$/i.test(listing) ? `Listing: /products/${listing}\n\n` : "";
+  return { topic, message };
+}
+
 const FIELD_LABEL = "text-[15px] font-bold tracking-[-0.015em]";
 const INPUT =
   "h-12 w-full rounded-[11px] border border-line bg-white px-4 text-[15px] outline-none transition-colors placeholder:text-[hsl(var(--relist-ink-faint))] focus:border-ink";
@@ -38,10 +52,13 @@ const ERROR = "text-[12.5px] font-semibold text-danger";
 
 export default function ContactForm() {
   const { mutateAsync, isPending } = useSubmitContactForm();
+  const searchParams = useSearchParams();
+  // Read once: the preset only seeds the form, it doesn't follow the URL
+  const [preset] = useState(() => presetFrom(searchParams));
   const captchaRef = useRef<HCaptcha>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string | null>(null);
-  const [topic, setTopic] = useState<ContactTopic>(CONTACT_TOPICS[0]);
+  const [topic, setTopic] = useState<ContactTopic>(preset.topic);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
 
@@ -52,12 +69,12 @@ export default function ContactForm() {
     reset,
   } = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
-    defaultValues: { name: "", email: "", orderNumber: "", message: "" },
+    defaultValues: { ...EMPTY_FORM, message: preset.message },
   });
 
   // Counted locally rather than with `watch()`, which the React Compiler
   // cannot memoize and which would de-optimise this whole component.
-  const [messageLength, setMessageLength] = useState(0);
+  const [messageLength, setMessageLength] = useState(preset.message.length);
   const { onChange: onMessageChange, ...messageField } = register("message");
 
   const onCaptchaVerify = (token: string) => {
@@ -100,7 +117,7 @@ export default function ContactForm() {
         captchaToken,
       });
 
-      reset();
+      reset(EMPTY_FORM);
       setMessageLength(0);
       setTopic(CONTACT_TOPICS[0]);
       setConsent(false);
@@ -148,10 +165,10 @@ export default function ContactForm() {
               </button>
             ))}
           </div>
-          {/* TODO: the routing half of this line is real (topic → subject), the
-              response-time half is aspirational — no support SLA is measured. */}
+          {/* The topic becomes the message subject; no reply times are promised
+              because none are measured. */}
           <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-3.5 py-[11px]">
-            <Clock className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
+            <Info className="h-[15px] w-[15px] flex-none text-lime-dark" strokeWidth={2.1} />
             <span className="text-[13px] text-ink-soft">{topic.note}</span>
           </div>
         </div>
@@ -220,27 +237,6 @@ export default function ContactForm() {
             }}
           />
           {errors.message && <span className={ERROR}>{errors.message.message}</span>}
-        </div>
-
-        <div className="flex flex-col gap-2.5">
-          <span className={FIELD_LABEL}>Attachments</span>
-          {/* TODO: STATIC — the contact DTO takes no files, and there is no
-              upload endpoint for support tickets. */}
-          <button
-            className="flex items-center gap-3.5 rounded-[12px] border-[1.5px] border-dashed border-line-strong px-5 py-[18px] text-left transition-colors hover:border-ink hover:bg-rowwash"
-            onClick={() => toast.info("Attachments aren't supported yet — describe it instead.")}
-            type="button"
-          >
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-wash">
-              <Upload className="h-[17px] w-[17px] text-ink" strokeWidth={2} />
-            </span>
-            <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[14.5px] font-bold">Add photos or a screenshot</span>
-              <span className="text-[12.5px] text-ink-meta">
-                Up to 5 files, 10MB each. Photos of the item settle disputes fastest.
-              </span>
-            </span>
-          </button>
         </div>
 
         <div className="flex flex-col gap-4 border-t border-line-soft pt-[22px]">

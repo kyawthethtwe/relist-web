@@ -1,29 +1,26 @@
 import Image from "next/image";
-import { Lock, ShieldCheck, UserRound } from "lucide-react";
+import { LifeBuoy, Lock, ShieldCheck } from "lucide-react";
 import { RelistMark } from "@/components/brand/RelistLogo";
 
+// Only what the platform actually does: there is no ID verification, escrow
+// or dispute system, and no measured impact figures to show.
 const GUARANTEES = [
   {
     icon: ShieldCheck,
-    title: "Buyer protection guarantee",
-    description: "Not as described? Full refund, shipping included, no argument.",
-  },
-  {
-    icon: UserRound,
-    title: "Verified identity",
-    description: "Government ID and phone checks, so you know who you're meeting.",
+    title: "Cancel or return",
+    description:
+      "Cancel from Purchases until your order is dispatched, or return it within 7 days of delivery, for a full refund to your card.",
   },
   {
     icon: Lock,
-    title: "Escrow payments",
-    description: "Money only moves when both sides confirm the handover.",
+    title: "Secure card payments",
+    description: "Payments run through Stripe. Relist never sees or stores your card number.",
   },
-];
-
-const STATS = [
-  { value: "50k", unit: "kg", label: "CO₂ prevented" },
-  { value: "2.4M", unit: "L", label: "Water saved" },
-  { value: "$8.1M", unit: null, label: "Paid to sellers" },
+  {
+    icon: LifeBuoy,
+    title: "A real team behind it",
+    description: "Problem with an order? Our support team reviews it and can refund you.",
+  },
 ];
 
 export const TrustEco = () => {
@@ -78,20 +75,6 @@ export const TrustEco = () => {
                 className="object-cover"
               />
             </div>
-            <div className="absolute -bottom-[22px] left-2 w-[288px] rounded-[16px] bg-white p-5 px-[22px] shadow-[0_14px_38px_rgba(27,28,33,0.16)] lg:-left-7">
-              <div className="text-[15px] font-medium leading-[1.5]">
-                &ldquo;I was nervous buying online. The verified badge and escrow made it a
-                non-event.&rdquo;
-              </div>
-              <div className="flex items-center gap-[9px] pt-3.5">
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-[11px] font-extrabold text-lime">
-                  JM
-                </div>
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
-                  Jamie M. · bought a camera
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -102,31 +85,14 @@ export const TrustEco = () => {
           <div className="flex items-center gap-[18px]">
             <RelistMark size={42} tone="on-lime" />
             <div className="flex flex-col gap-[3px]">
+              {/* No impact figures until the platform actually measures them */}
               <div className="text-2xl font-black leading-none tracking-[-0.035em] text-ink lg:text-[30px]">
-                1.4M items given a second life
+                Give things a second life
               </div>
               <div className="text-[15px] text-olive">
                 Every relisted thing is one that didn&apos;t get made twice.
               </div>
             </div>
-          </div>
-
-          {/* Three abreast on the design's desktop; wraps rather than overflowing on small screens. */}
-          <div className="flex flex-wrap gap-x-6 gap-y-5 lg:flex-none lg:flex-nowrap lg:gap-[46px]">
-            {STATS.map((stat, i) => (
-              <div key={stat.label} className="flex gap-x-6 lg:gap-[46px]">
-                {i > 0 && <div className="hidden w-px bg-ink/20 lg:block" />}
-                <div className="flex flex-col gap-1">
-                  <div className="text-[28px] font-black leading-none tracking-[-0.035em] text-ink lg:text-[34px]">
-                    {stat.value}
-                    {stat.unit && <span className="text-xl">&thinsp;{stat.unit}</span>}
-                  </div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-olive">
-                    {stat.label}
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

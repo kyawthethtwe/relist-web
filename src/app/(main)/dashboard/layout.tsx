@@ -9,7 +9,6 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type React from "react";
-import { toast } from "sonner";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,16 +45,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </div>
 
                 <div className="flex items-center gap-2.5">
-                  <button
-                    className="h-[42px] rounded-full border-[1.5px] border-line-strong px-[18px] text-[14.5px] font-bold text-ink transition-colors hover:border-ink"
-                    /* TODO: STATIC — none of the five secondary actions (Bulk edit,
-                       Get help, Tax summary, Price alerts, Security log) has a
-                       backend or a route behind it yet. */
-                    onClick={() => toast.info(`${meta.secondaryAction} isn't live yet.`)}
-                    type="button"
-                  >
-                    {meta.secondaryAction}
-                  </button>
+                  {meta.secondaryAction && (
+                    <Link
+                      className="flex h-[42px] items-center rounded-full border-[1.5px] border-line-strong px-[18px] text-[14.5px] font-bold text-ink transition-colors hover:border-ink"
+                      href={meta.secondaryAction.href}
+                    >
+                      {meta.secondaryAction.label}
+                    </Link>
+                  )}
                   <Link
                     className="flex h-[42px] items-center gap-2 rounded-full bg-lime px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-lime-hover"
                     href="/dashboard/listings/create"

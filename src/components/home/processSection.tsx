@@ -2,8 +2,8 @@
 import { useState } from "react";
 import {
   Camera,
+  ClipboardCheck,
   DollarSign,
-  MessageSquare,
   Package,
   Search,
   ShieldCheck,
@@ -12,40 +12,46 @@ import {
 
 type Step = { icon: LucideIcon; title: string; description: string };
 
+// Each step describes what the product actually does today: no auto-filled
+// listings, offers, messaging, prepaid labels, pickup points or escrow, and
+// delivery is a simulated daily run rather than a real courier.
 const STEPS: Record<"seller" | "buyer", Step[]> = {
   seller: [
     {
       icon: Camera,
       title: "Snap a photo",
       description:
-        "Point your camera at the thing. We fill in the title, category and a suggested price for you.",
+        "Add a few photos, a title and the item's condition. Your listing goes live straight away.",
     },
     {
       icon: DollarSign,
       title: "Name your price",
-      description: "See what the same item sold for this month, then set a price or take offers.",
+      description:
+        "You set the price. Relist keeps a 5% commission when it sells — no listing fees.",
     },
     {
       icon: Package,
-      title: "Ship or meet up",
-      description: "Print a prepaid label, or hand it over at one of 400 staffed pickup points.",
+      title: "We deliver it",
+      description:
+        "Nothing to post. Relist Delivery (simulated on this demo) dispatches it at the next 11:00 after payment.",
     },
   ],
   buyer: [
     {
       icon: Search,
       title: "Search & filter",
-      description: "Find what you want by category, distance, price or condition — not by luck.",
+      description: "Find what you want by category, price, condition or location — not by luck.",
     },
     {
-      icon: MessageSquare,
-      title: "Agree on a price",
-      description: "Message verified sellers, make an offer, and settle it before you commit.",
+      icon: ClipboardCheck,
+      title: "Check the details",
+      description: "Photos, condition grade and the seller's own description, all on one page.",
     },
     {
       icon: ShieldCheck,
-      title: "Pay protected",
-      description: "Money sits in escrow until the item is in your hands and matches the listing.",
+      title: "Pay securely",
+      description:
+        "Pay by card through Stripe. Cancel before dispatch, or return within 7 days of delivery, for a full refund.",
     },
   ],
 };

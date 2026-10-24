@@ -11,7 +11,7 @@ import { cn, initialsOf, timeAgo } from "@/lib/utils";
 import { useGetProductsInfinite } from "@/services/queries/productQueries";
 import type { ProductWithImages } from "@/types/IProduct";
 import { useCartStore } from "@/services/stores/cart";
-import { useToggleFavorite } from "@/services/queries/productQueries";
+import { useSetFavorite } from "@/services/queries/productQueries";
 import { toast } from "sonner";
 import { Compass, Heart } from "lucide-react";
 import Image from "next/image";
@@ -41,7 +41,7 @@ const SkeletonCard = () => (
 
 const ListRow = ({ product }: { product: ProductWithImages }) => {
   const addToCart = useCartStore((state) => state.addItem);
-  const { mutate: toggleFavoriteMutation, isPending } = useToggleFavorite();
+  const { mutate: setFavorite, isPending } = useSetFavorite();
 
   const imageUrl = product.images?.[0]?.url ?? "/retro.jpg";
   const originalPrice =
@@ -74,7 +74,7 @@ const ListRow = ({ product }: { product: ProductWithImages }) => {
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    toggleFavoriteMutation(product.id);
+    setFavorite({ productId: product.id, favorite: !product.isFavorited });
   };
 
   return (

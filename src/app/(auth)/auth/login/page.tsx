@@ -2,7 +2,6 @@
 
 import AuthLayout from "@/components/auth/AuthLayout";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -20,16 +19,31 @@ import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { useLogin } from "@/services/queries/authQueries";
+import type { DemoRole } from "@/services/api/auths";
+import { useDemoLogin, useLogin } from "@/services/queries/authQueries";
+
+// Inlined at build time. The backend has its own switch (DEMO_LOGIN_ENABLED)
+// and answers 404 while it's off, so this only decides whether to offer it.
+const DEMO_LOGIN_ENABLED = process.env.NEXT_PUBLIC_DEMO_LOGIN === "true";
+
+// The seeded accounts, each landing where its side of the demo starts
+const DEMO_ACCOUNTS: Array<{ role: DemoRole; label: string; home: string }> = [
+  { role: "buyer", label: "Buyer", home: "/dashboard/purchases" },
+  { role: "seller", label: "Seller", home: "/dashboard/sales" },
+  { role: "admin", label: "Admin", home: "/admin/transactions" },
+];
+
 export default function LoginPage() {
   const router = useRouter();
   const { mutateAsync, isPending } = useLogin();
+  const demoLogin = useDemoLogin();
+  // Still busy after success: the redirect is a full page load
+  const demoBusy = demoLogin.isPending || demoLogin.isSuccess;
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false,
     },
   });
   const serverError = form.formState.errors.root?.message;
@@ -68,6 +82,37 @@ export default function LoginPage() {
         href: "/auth/register",
       }}
     >
+      {DEMO_LOGIN_ENABLED && (
+        <section
+          aria-labelledby="demo-login-heading"
+          className="mb-8 rounded-[13px] border border-line bg-paper p-4"
+        >
+          <h2 className="text-sm font-bold text-ink" id="demo-login-heading">
+            Try the demo
+          </h2>
+          <p className="mt-1 text-[13px] leading-[1.45] text-ink-soft">
+            Sign in to a seeded account in one click, no password needed.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {DEMO_ACCOUNTS.map(({ role, label, home }) => (
+              <Button
+                className="h-10 w-full bg-white text-sm"
+                disabled={demoBusy || isPending}
+                key={role}
+                onClick={() => demoLogin.mutate(role, { onSuccess: () => router.push(home) })}
+                type="button"
+                variant="outline"
+              >
+                {demoLogin.isPending && demoLogin.variables === role && (
+                  <Loader2 className="animate-spin" />
+                )}
+                {label}
+              </Button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           <FormField
@@ -138,25 +183,21 @@ export default function LoginPage() {
               <span className="text-[13.5px] font-medium text-danger">{serverError}</span>
             </div>
           )}
-
-          <FormField
-            control={form.control}
-            name="rememberMe"
-            render={({ field }) => (
-              <FormItem className="mt-2 flex flex-row items-center space-x-3 space-y-0">
-                <FormControl>
-                  <Checkbox
-                    checked={field.value}
-                    onCheckedChange={field.onChange}
-                    disabled={isPending}
-                  />
-                </FormControl>
-                <FormLabel className="cursor-pointer text-sm font-normal">
-                  Remember me for 30 days
-                </FormLabel>
-              </FormItem>
-            )}
-          />
+          {/* A signup never confirmed isn't an account, so it fails like a
+              wrong password; this is the way back, and it shows for every
+              failure so it reveals nothing about any one address */}
+          {serverError && (
+            <p className="mt-2.5 text-[13px] leading-[1.5] text-ink-soft">
+              Signed up but never opened the link we emailed?{" "}
+              <Link
+                className="font-semibold text-ink underline underline-offset-2"
+                href="/auth/register"
+              >
+                Sign up again
+              </Link>{" "}
+              with the same email to get a new one.
+            </p>
+          )}
 
           <Button
             type="submit"

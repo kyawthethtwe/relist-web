@@ -6,10 +6,10 @@ import { groupBySeller, summarise } from "@/components/cart/cart-groups";
 import { formatMoney } from "@/lib/money";
 import { conditionDotClass, conditionLabel } from "@/lib/product-search-state";
 import { cn, initialsOf } from "@/lib/utils";
-import { useToggleFavorite } from "@/services/queries/productQueries";
+import { useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import type { ProductCondition } from "@/types/IProduct";
-import { ArrowLeft, Clock, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Clock, Minus, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,7 +22,12 @@ export default function CartPage() {
   const removeItem = useCartStore((state) => state.removeItem);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
-  const { mutate: toggleFavorite } = useToggleFavorite();
+  // Silent: saveForLater says "moved to your wishlist" itself, once it has
+  const {
+    mutateAsync: setFavorite,
+    isPending: saving,
+    variables: savingVars,
+  } = useSetFavorite({ silent: true });
 
   const groups = useMemo(() => groupBySeller(items), [items]);
   const { itemCount, sellerCount } = summarise(items);
@@ -31,9 +36,18 @@ export default function CartPage() {
   // is true and worth saying is how much of the basket is one-of-a-kind.
   const oneOfAKind = items.filter((item) => (item.stock ?? 1) <= 1).length;
 
-  const saveForLater = (id: string, title: string) => {
+  const saveForLater = async (id: string, title: string) => {
     // No saved-for-later list exists, but the wishlist is exactly this intent.
-    toggleFavorite(id);
+    // Always a save (never the old toggle, which unsaved an item that was
+    // already on the wishlist), and the line leaves the cart only once the
+    // save succeeded, so a failure can't lose the item from both places.
+    // mutateAsync rather than mutate's per-call onSuccess, which fires only
+    // for the latest call: two quick clicks would leave the first line behind.
+    try {
+      await setFavorite({ productId: id, favorite: true });
+    } catch {
+      return; // useSetFavorite already showed the error
+    }
     removeItem(id);
     toast.success(`${title} moved to your wishlist`);
   };
@@ -105,10 +119,6 @@ export default function CartPage() {
                   <span className="text-[15px] font-extrabold tracking-[-0.02em]">
                     {group.sellerName}
                   </span>
-                  <ShieldCheck
-                    className="h-[13px] w-[13px] flex-none text-lime-dark"
-                    strokeWidth={2.2}
-                  />
                   <span className="ml-auto font-mono text-[11px] text-ink-meta">
                     {group.items.length} item{group.items.length === 1 ? "" : "s"}
                   </span>
@@ -167,8 +177,9 @@ export default function CartPage() {
 
                         <div className="flex flex-wrap items-center gap-4">
                           <button
-                            className="text-[13px] font-bold text-lime-dark hover:underline"
-                            onClick={() => saveForLater(item.id, item.title)}
+                            className="text-[13px] font-bold text-lime-dark hover:underline disabled:opacity-50"
+                            disabled={saving && savingVars?.productId === item.id}
+                            onClick={() => void saveForLater(item.id, item.title)}
                             type="button"
                           >
                             Save for later
@@ -231,11 +242,10 @@ export default function CartPage() {
 
                 <div className="flex items-center justify-between gap-3 bg-rowwash px-5 py-3.5">
                   <span className="text-[13.5px] text-ink-muted">
-                    Delivery arranged with {group.sellerName}
+                    From {group.sellerName} · Relist Delivery
                   </span>
-                  {/* TODO: no shipping/delivery model exists on the backend, so
-                      no per-seller rate can be shown here yet. */}
-                  <span className="text-[14px] font-bold text-lime-dark">Set at handover</span>
+                  {/* Delivery is simulated and free; nothing is added to the order */}
+                  <span className="text-[14px] font-bold text-lime-dark">Free</span>
                 </div>
               </div>
             ))}

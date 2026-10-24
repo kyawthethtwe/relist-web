@@ -8,6 +8,7 @@ import ListingSpecs from "@/components/products/detail/ListingSpecs";
 import { formatDate } from "@/lib/utils";
 import { useGetSingleProduct, useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
+import { useUserStore } from "@/services/stores/user";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
@@ -27,6 +28,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
   const [quantity, setQuantity] = React.useState(1);
   const addItem = useCartStore((state) => state.addItem);
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
+  const userId = useUserStore((state) => state.user?.id);
   const { mutate: setFavorite, isPending } = useSetFavorite();
   const { data: product, isLoading } = useGetSingleProduct(productId);
 
@@ -140,6 +142,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
   return (
     <>
       <ListingBreadcrumb
+        productId={product.id}
         categoryHref={categorySlug ? `/products?category=${categorySlug}` : undefined}
         categoryName={product.category?.name}
         title={product.title}
@@ -165,6 +168,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <BuyPanel
+            isOwnListing={!!userId && userId === product.sellerId}
             favoritePending={isPending}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}

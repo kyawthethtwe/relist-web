@@ -1,5 +1,6 @@
 import ContactForm from "@/components/contact/contact-form";
 import SupportRail from "@/components/contact/SupportRail";
+import { Suspense } from "react";
 
 /**
  * The contact form plus the rail of other ways to reach us. The self-serve
@@ -18,7 +19,13 @@ const ContactWorkspace = () => (
         </p>
       </div>
 
-      <ContactForm />
+      {/* The form reads its preset topic from the query string, which a
+          statically rendered page only has in the browser */}
+      <Suspense
+        fallback={<div className="min-h-[640px] rounded-[18px] border border-line bg-white" />}
+      >
+        <ContactForm />
+      </Suspense>
     </div>
 
     <SupportRail />

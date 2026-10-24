@@ -12,6 +12,7 @@ import HCaptcha from "@hcaptcha/react-hcaptcha";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -30,6 +31,20 @@ type ContactFormValues = z.infer<typeof ContactFormSchema>;
 
 const REQUIRED = <span className="font-bold text-danger">*</span>;
 
+const EMPTY_FORM: ContactFormValues = { name: "", email: "", orderNumber: "", message: "" };
+
+// "Report listing" on a product page links here as
+// /contact?topic=report&listing=<id>: start on that topic, with the listing
+// already named in the message
+function presetFrom(params: Pick<URLSearchParams, "get">) {
+  const topic =
+    CONTACT_TOPICS.find((option) => option.key === params.get("topic")) ?? CONTACT_TOPICS[0];
+  const listing = params.get("listing");
+  const message =
+    listing && /^[0-9a-f-]{36}$/i.test(listing) ? `Listing: /products/${listing}\n\n` : "";
+  return { topic, message };
+}
+
 const FIELD_LABEL = "text-[15px] font-bold tracking-[-0.015em]";
 const INPUT =
   "h-12 w-full rounded-[11px] border border-line bg-white px-4 text-[15px] outline-none transition-colors placeholder:text-[hsl(var(--relist-ink-faint))] focus:border-ink";
@@ -37,10 +52,13 @@ const ERROR = "text-[12.5px] font-semibold text-danger";
 
 export default function ContactForm() {
   const { mutateAsync, isPending } = useSubmitContactForm();
+  const searchParams = useSearchParams();
+  // Read once: the preset only seeds the form, it doesn't follow the URL
+  const [preset] = useState(() => presetFrom(searchParams));
   const captchaRef = useRef<HCaptcha>(null);
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaError, setCaptchaError] = useState<string | null>(null);
-  const [topic, setTopic] = useState<ContactTopic>(CONTACT_TOPICS[0]);
+  const [topic, setTopic] = useState<ContactTopic>(preset.topic);
   const [consent, setConsent] = useState(false);
   const [consentError, setConsentError] = useState(false);
 
@@ -51,12 +69,12 @@ export default function ContactForm() {
     reset,
   } = useForm<ContactFormValues>({
     resolver: zodResolver(ContactFormSchema),
-    defaultValues: { name: "", email: "", orderNumber: "", message: "" },
+    defaultValues: { ...EMPTY_FORM, message: preset.message },
   });
 
   // Counted locally rather than with `watch()`, which the React Compiler
   // cannot memoize and which would de-optimise this whole component.
-  const [messageLength, setMessageLength] = useState(0);
+  const [messageLength, setMessageLength] = useState(preset.message.length);
   const { onChange: onMessageChange, ...messageField } = register("message");
 
   const onCaptchaVerify = (token: string) => {
@@ -99,7 +117,7 @@ export default function ContactForm() {
         captchaToken,
       });
 
-      reset();
+      reset(EMPTY_FORM);
       setMessageLength(0);
       setTopic(CONTACT_TOPICS[0]);
       setConsent(false);

@@ -52,8 +52,8 @@ export const CONTACT_TOPICS: ContactTopic[] = [
     hint: "What are you seeing when you try to sign in?",
   },
   {
-    key: "safety",
-    label: "Report a user",
+    key: "report",
+    label: "Report a user or listing",
     needsOrder: false,
     note: "Reports are reviewed confidentially.",
     hint: "Who are you reporting, and what happened? Include the listing or order if there is one.",

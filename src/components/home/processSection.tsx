@@ -13,7 +13,8 @@ import {
 type Step = { icon: LucideIcon; title: string; description: string };
 
 // Each step describes what the product actually does today: no auto-filled
-// listings, offers, messaging, prepaid labels, pickup points or escrow.
+// listings, offers, messaging, prepaid labels, pickup points or escrow, and
+// delivery is a simulated daily run rather than a real courier.
 const STEPS: Record<"seller" | "buyer", Step[]> = {
   seller: [
     {
@@ -30,8 +31,9 @@ const STEPS: Record<"seller" | "buyer", Step[]> = {
     },
     {
       icon: Package,
-      title: "Ship it",
-      description: "When it sells, send it with any courier and add the tracking number.",
+      title: "We deliver it",
+      description:
+        "Nothing to post. Relist Delivery (simulated on this demo) dispatches it at the next 11:00 after payment.",
     },
   ],
   buyer: [
@@ -48,7 +50,8 @@ const STEPS: Record<"seller" | "buyer", Step[]> = {
     {
       icon: ShieldCheck,
       title: "Pay securely",
-      description: "Pay by card through Stripe. Cancel before it ships and you get a full refund.",
+      description:
+        "Pay by card through Stripe. Cancel before dispatch, or return within 7 days of delivery, for a full refund.",
     },
   ],
 };

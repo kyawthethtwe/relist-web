@@ -14,22 +14,42 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
-/** Item lifecycle → the design's status pill and its "next step" button. */
+/**
+ * Item lifecycle → the design's status pill and its "next step" button.
+ * Relist's simulated delivery ships every paid item itself, so no stage asks
+ * the seller to act and no button is the primary one any more.
+ */
 const ITEM_PRESENTATION: Record<
   ItemStatus,
   { label: string; tone: PillTone; cta: string; ctaPrimary: boolean }
 > = {
   pending: { label: "Awaiting payment", tone: "neutral", cta: "View", ctaPrimary: false },
-  paid: { label: "Ship it", tone: "attention", cta: "Mark shipped", ctaPrimary: true },
+  processing: { label: "Processing", tone: "attention", cta: "View", ctaPrimary: false },
   shipped: { label: "In transit", tone: "positive", cta: "Track", ctaPrimary: false },
   delivered: { label: "Complete", tone: "ink", cta: "Receipt", ctaPrimary: false },
   cancelled: { label: "Cancelled", tone: "neutral", cta: "View", ctaPrimary: false },
   expired: { label: "Expired", tone: "neutral", cta: "View", ctaPrimary: false },
+  return_requested: {
+    label: "Return requested",
+    tone: "attention",
+    cta: "View",
+    ctaPrimary: false,
+  },
+  returned: { label: "Returned", tone: "neutral", cta: "View", ctaPrimary: false },
+};
+
+// An admin refund leaves a shipped or delivered item's status as it was; the
+// pill should still say the sale was reversed
+const REFUNDED_PRESENTATION = {
+  label: "Refunded",
+  tone: "neutral" as PillTone,
+  cta: "View",
+  ctaPrimary: false,
 };
 
 const FILTERS = [
   { value: "all", label: "All" },
-  { value: "paid", label: "To ship" },
+  { value: "processing", label: "Processing" },
   { value: "shipped", label: "In transit" },
   { value: "delivered", label: "Complete" },
 ];
@@ -146,7 +166,10 @@ export default function SellerSalesPage() {
 
           {rows.length ? (
             rows.map(({ item, transactionId, buyerName }) => {
-              const presentation = ITEM_PRESENTATION[item.status];
+              const presentation =
+                item.refundedAt && item.status !== "cancelled" && item.status !== "returned"
+                  ? REFUNDED_PRESENTATION
+                  : ITEM_PRESENTATION[item.status];
               const image =
                 item.product?.images?.find((img) => img.isMain)?.url ??
                 item.product?.images?.[0]?.url;

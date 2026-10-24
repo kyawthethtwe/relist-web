@@ -2,7 +2,7 @@
 
 import StatusPill, { type PillTone } from "@/components/dashboard/StatusPill";
 import { formatMoney } from "@/lib/money";
-import { getOrderStatus, isPaymentWindowOpen } from "@/lib/order-status";
+import { DELIVERY_RUN_TIME, getOrderStatus, isPaymentWindowOpen } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
 import type { Transaction } from "@/services/api/purchase";
 import { ImageIcon } from "lucide-react";
@@ -56,7 +56,10 @@ function buildSteps(transaction: Transaction): Step[] {
     { label: "Paid", when: isPaid ? "Confirmed" : "Awaiting payment", done: isPaid },
     {
       label: "In transit",
-      when: shortDate(shippedAt) ?? (moving > 0 ? "On the way" : "Not yet"),
+      // Paid and waiting: the simulated delivery run dispatches it next
+      when:
+        shortDate(shippedAt) ??
+        (moving > 0 ? "On the way" : isPaid ? `Ships at ${DELIVERY_RUN_TIME}` : "Not yet"),
       done: moving > 0,
     },
     {

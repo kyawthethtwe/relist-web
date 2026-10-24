@@ -323,9 +323,9 @@ export default function Checkout() {
                       {
                         value: "ship" as const,
                         title: "Ship to me",
-                        note: "Tracked courier, arranged with the seller",
-                        price: "Set at handover",
-                        priceTone: "text-ink",
+                        note: "Relist Delivery, tracked (simulated on this demo)",
+                        price: "Free",
+                        priceTone: "text-lime-dark",
                       },
                       {
                         value: "pickup" as const,
@@ -378,8 +378,8 @@ export default function Checkout() {
                       <span className="text-[13px] text-ink-soft">
                         {isShipping
                           ? sellerCount > 1
-                            ? `${sellerCount} sellers means ${sellerCount} parcels — they may arrive on different days.`
-                            : "Delivery is arranged directly with the seller once payment is held."
+                            ? `${sellerCount} sellers, one schedule: every item is dispatched at the next 11:00 (Bangkok time) after payment and delivered a day later.`
+                            : "Dispatched at the next 11:00 (Bangkok time) after payment, delivered a day later."
                           : "Bring photo ID. The seller confirms a collection point after payment is held."}
                       </span>
                     </div>

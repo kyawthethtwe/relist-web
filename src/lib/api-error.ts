@@ -29,3 +29,8 @@ export function getApiErrorMessage(error: unknown, fallback: string): string {
 export function isNoResponseError(error: unknown): boolean {
   return axios.isAxiosError(error) && !error.response && error.code !== "ERR_CANCELED";
 }
+
+/** The HTTP status the backend answered with, or undefined when there was no response. */
+export function getApiErrorStatus(error: unknown): number | undefined {
+  return axios.isAxiosError(error) ? error.response?.status : undefined;
+}

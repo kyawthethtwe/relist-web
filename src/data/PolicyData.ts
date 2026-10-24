@@ -218,16 +218,29 @@ export const policyData: PolicyData[] = [
         title: "Cancelling an Order",
         content: [
           {
-            heading: "Before It Ships",
-            text: "You can cancel an order yourself until the seller marks your item as shipped: open it in Purchases and choose Cancel order, or Cancel item to drop just one item from a larger order. What you paid for the cancelled items is refunded to your original payment method. If a seller hasn't shipped an item within 7 days of your payment, it's cancelled and refunded automatically.",
+            heading: "Before It's Dispatched",
+            text: "You can cancel an order yourself until Relist dispatches it: open it in Purchases and choose Cancel order, or Cancel item to drop just one item from a larger order. Paid orders are dispatched at the next 11:00 (Bangkok time) after payment, so you have until then. What you paid for the cancelled items is refunded to your original payment method.",
           },
           {
             heading: "Unpaid Orders",
             text: "An order is held for 30 minutes while you pay. If you left checkout before paying, you can finish from Purchases with Complete payment, or cancel it there. If it isn't paid within the 30 minutes, it's cancelled automatically and the items go back on sale. You are not charged.",
           },
           {
-            heading: "After It Ships",
-            text: "Once an item has shipped, the order can't be cancelled. If something is wrong with it, see Problems With an Order below.",
+            heading: "After It's Dispatched",
+            text: "Once an item has been dispatched it can't be cancelled. After it's delivered you can return it instead; see Returns below.",
+          },
+        ],
+      },
+      {
+        title: "Returns",
+        content: [
+          {
+            heading: "Return Window",
+            text: "You can return a delivered item within 7 days of delivery. Open the order in Purchases, choose Request return on the item and tell us why; a reason is required.",
+          },
+          {
+            heading: "How Returns Work",
+            text: "Delivery on Relist is simulated (it's a portfolio project), so there's nothing to post back. Your return is processed at the next daily run at 11:00 Bangkok time: the item is marked returned, what you paid for it is refunded to your card, and the listing goes back on sale. A return can't be withdrawn once requested.",
           },
         ],
       },
@@ -236,11 +249,11 @@ export const policyData: PolicyData[] = [
         content: [
           {
             heading: "Contacting Support",
-            text: "If an item arrives damaged, is significantly different from its description, or doesn't arrive, contact our support team as soon as possible with your order number and photos.",
+            text: "If something is wrong with an order that a cancellation or return doesn't cover, contact our support team with your order number and, where it helps, photos.",
           },
           {
             heading: "How We Decide",
-            text: "Our team reviews each case individually and decides whether a refund is due. There is no automatic return window, and returns aren't arranged through the platform; if we need you to send an item back, we'll tell you how.",
+            text: "Our team reviews each case individually and decides whether a refund is due.",
           },
         ],
       },
@@ -253,11 +266,11 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Refund Amount",
-            text: "A refund covers the full amount you paid for what is cancelled: the whole order, or a single item.",
+            text: "A refund covers the full amount you paid for what is cancelled or returned: the whole order, or a single item.",
           },
           {
             heading: "Processing Time",
-            text: "Refunds are sent as soon as they're approved. It usually takes 5–10 business days for the money to appear, depending on your bank.",
+            text: "A cancellation is refunded straight away and a return at the next 11:00 run. It usually takes 5–10 business days for the money to appear, depending on your bank.",
           },
         ],
       },
@@ -266,91 +279,66 @@ export const policyData: PolicyData[] = [
   {
     id: "shipping",
     title: "Shipping Policy",
-    description: "Information about shipping methods, times, and costs",
+    description: "How Relist's simulated delivery works, when orders arrive, and what it costs",
     sections: [
       {
-        title: "Shipping Methods",
+        title: "How Delivery Works",
         content: [
           {
-            heading: "Standard Shipping",
-            text: "Standard shipping typically takes 3-7 business days for domestic orders and 10-20 business days for international orders. This is our most economical shipping option.",
+            heading: "A Simulated Service",
+            text: "Relist is a portfolio project, so delivery is simulated: no parcel actually travels and there is no real courier. Every order still moves through the same stages, with dates and a tracking number, so the whole flow can be tried end to end.",
           },
           {
-            heading: "Expedited Shipping",
-            text: "Expedited shipping typically takes 2-3 business days for domestic orders and 5-10 business days for international orders. This option is available at an additional cost.",
-          },
-          {
-            heading: "Express Shipping",
-            text: "Express shipping typically takes 1-2 business days for domestic orders and 3-5 business days for international orders. This is our fastest shipping option and is available at a premium cost.",
+            heading: "Relist Delivery",
+            text: "Relist handles delivery for every order. Sellers don't ship anything themselves.",
           },
         ],
       },
       {
-        title: "Shipping Costs",
+        title: "Delivery Schedule",
         content: [
           {
-            heading: "Domestic Shipping",
-            text: "Shipping costs for domestic orders are calculated based on the weight, dimensions, and destination of the package. Standard shipping starts at $4.99, expedited shipping starts at $9.99, and express shipping starts at $14.99.",
+            heading: "Dispatch",
+            text: "Paid orders are dispatched at the next 11:00 (Bangkok time) after payment. Each item gets a Relist Delivery tracking number when it's dispatched.",
           },
           {
-            heading: "International Shipping",
-            text: "Shipping costs for international orders are calculated based on the weight, dimensions, destination, and shipping method. International shipping starts at $14.99 for standard shipping.",
+            heading: "Delivery",
+            text: "Dispatched items are delivered at 11:00 the next day. An order paid on Monday afternoon is dispatched on Tuesday at 11:00 and delivered on Wednesday at 11:00.",
           },
           {
-            heading: "Free Shipping",
-            text: "We offer free standard shipping on domestic orders over $50 and international orders over $100. Free shipping promotions may be available during special sales events.",
+            heading: "Orders on Hold",
+            text: "An order with an open payment dispute is held and skips the daily run until the dispute is resolved.",
           },
         ],
       },
       {
-        title: "Order Processing",
+        title: "Cost and Coverage",
         content: [
           {
-            heading: "Processing Time",
-            text: "Orders are typically processed within 1-2 business days after payment confirmation. During high-volume periods, such as holidays or special promotions, processing times may be longer.",
+            heading: "Delivery Cost",
+            text: "Delivery is free. Your order total is the price of the items, with no rate tiers or size and weight charges.",
           },
           {
-            heading: "Shipping Confirmation",
-            text: "You will receive a shipping confirmation email with tracking information once your order has been shipped. You can also track your order by logging into your account and viewing your order history.",
+            heading: "Where We Deliver",
+            text: "Orders go to the address you give at checkout, which can't be changed once the order is placed. There is no international shipping, so there are no customs or import duties.",
           },
         ],
       },
       {
-        title: "International Shipping",
+        title: "Tracking",
         content: [
           {
-            heading: "Customs and Import Duties",
-            text: "International orders may be subject to customs fees, import duties, taxes, or other charges imposed by the destination country. These fees are the responsibility of the recipient and are not included in the shipping cost.",
-          },
-          {
-            heading: "Delivery Times",
-            text: "International delivery times can vary significantly depending on the destination country, customs processing, and local postal service. The estimated delivery times provided are approximate and not guaranteed.",
+            heading: "Following an Order",
+            text: "The tracking number and each item's progress, with dates, are shown on the order in Purchases. Sellers see the same progress on the sale.",
           },
         ],
       },
       {
-        title: "Shipping Restrictions",
+        title: "After Delivery",
         content: [
           {
-            heading: "Restricted Locations",
-            text: "We may not be able to ship to certain locations due to shipping carrier restrictions, international regulations, or other limitations. If we are unable to ship to your location, we will notify you and provide a refund.",
-          },
-          {
-            heading: "Restricted Items",
-            text: "Certain items may be restricted from shipping to specific locations due to local laws and regulations. If an item in your order cannot be shipped to your location, we will notify you and provide a refund for that item.",
-          },
-        ],
-      },
-      {
-        title: "Delivery Issues",
-        content: [
-          {
-            heading: "Lost or Delayed Packages",
-            text: "If your package is lost or significantly delayed, please contact our customer support team with your order number and tracking information. We will work with the shipping carrier to locate your package or provide an appropriate resolution.",
-          },
-          {
-            heading: "Incorrect Address",
-            text: "If you provide an incorrect shipping address and the package is returned to us, you will be responsible for the cost of reshipping. If the package is not returned to us, we cannot provide a refund or replacement.",
+            heading: "Returns",
+            text: "If a delivered item isn't right, you can return it within 7 days of delivery from Purchases. See the Cancellation & Refund Policy for how returns are refunded.",
           },
         ],
       },
@@ -370,7 +358,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Seller Performance Standards",
-            text: "We expect sellers to maintain high standards of customer service, including prompt communication, accurate item descriptions, and timely shipping. Sellers who consistently fail to meet these standards may have their selling privileges restricted or revoked.",
+            text: "We expect sellers to maintain high standards of customer service, including prompt communication and accurate item descriptions. Sellers who consistently fail to meet these standards may have their selling privileges restricted or revoked.",
           },
         ],
       },
@@ -420,19 +408,19 @@ export const policyData: PolicyData[] = [
         ],
       },
       {
-        title: "Shipping and Fulfillment",
+        title: "Delivery",
         content: [
           {
-            heading: "Shipping Options",
-            text: "You arrange shipping yourself, with any courier. When you mark an item as shipped, you add its tracking number.",
+            heading: "Relist Handles Delivery",
+            text: "You don't ship anything yourself. Delivery on Relist is simulated (it's a portfolio project): paid orders are dispatched at the next 11:00 (Bangkok time) after payment and delivered at 11:00 the next day.",
           },
           {
-            heading: "Shipping Timeframes",
-            text: "Ship items promptly once the buyer has paid. Until you mark an item as shipped, the buyer can cancel it for a refund, and any item not shipped within 7 days of payment is cancelled and refunded to the buyer automatically.",
+            heading: "Tracking",
+            text: "Relist Delivery generates a tracking number when each item is dispatched. You and the buyer can follow its progress on the order.",
           },
           {
-            heading: "Tracking Information",
-            text: "You must provide valid tracking information for all shipments. This helps protect both you and the buyer by documenting the delivery process.",
+            heading: "Cancellations",
+            text: "Until an item is dispatched, the buyer can cancel it for a full refund, and your listing goes back on sale.",
           },
         ],
       },
@@ -445,7 +433,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Returns and Refunds",
-            text: "If a buyer cancels an item before you ship it, they are refunded in full and the item goes back on sale. After shipping, refund decisions are made by Relist's support team, who may contact you about the order.",
+            text: "A buyer can cancel an item before it's dispatched, or return it within 7 days of delivery. Either way they're refunded in full and your listing goes back on sale; a return is completed at the next 11:00 run. Any other refund is decided by Relist's support team, who may contact you about the order.",
           },
           {
             heading: "Order Problems",
@@ -462,7 +450,7 @@ export const policyData: PolicyData[] = [
           },
           {
             heading: "Payouts",
-            text: "Relist arranges your payout, minus the 5% commission, after the order has been delivered.",
+            text: "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Items that are returned or refunded earn no payout.",
           },
         ],
       },

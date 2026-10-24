@@ -31,7 +31,8 @@ export const ABOUT_VALUES: AboutValue[] = [
   {
     icon: "refund",
     title: "Cancel before it ships",
-    detail: "Until the seller ships, a buyer can cancel the order and get a full refund.",
+    detail:
+      "Until an order is dispatched, a buyer can cancel it and get a full refund — and can return an item within 7 days of delivery.",
   },
 ];
 

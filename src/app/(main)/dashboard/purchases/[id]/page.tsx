@@ -1,37 +1,42 @@
 "use client";
 
 import CompletePayment from "@/components/orders/CompletePayment";
+import DeliveryTimeline from "@/components/orders/DeliveryTimeline";
 import ReasonConfirmDialog from "@/components/orders/ReasonConfirmDialog";
 import { Button } from "@/components/ui/button";
 import StatusBadge, { OrderStatusBadge } from "@/components/theme/StatusBadge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money";
 import {
-  autoCancelDateOf,
   canCancelItem,
   canCancelOrder,
+  canRequestReturn,
+  DELIVERY_RUN_TIME,
+  DELIVERY_RUN_ZONE,
   isPaymentWindowOpen,
+  itemBadgeOf,
   itemRefundAmountOf,
-  itemStatusLabel,
   refundedAmountOf,
   remainingAmountOf,
+  RETURN_WINDOW_DAYS,
+  returnDeadlineOf,
 } from "@/lib/order-status";
-import type { Transaction } from "@/services/api/purchase";
+import type { Transaction, TransactionItem } from "@/services/api/purchase";
 import {
   useCancelTransaction,
   useCancelTransactionItem,
   useGetTransactionDetails,
+  useRequestItemReturn,
 } from "@/services/queries/usePurchasesQuery";
 import {
   ArrowLeft,
   Box,
   Clock,
   CreditCard,
+  History,
   MapPin,
   Package,
   RotateCcw,
-  Truck,
-  TruckIcon,
 } from "lucide-react";
 import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
@@ -44,8 +49,8 @@ interface TimelineEvent {
 const formatDay = (date: Date | string) =>
   new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-// Chronology of the order from the data we actually store: creation time,
-// payment state, and the per-item shipping/delivery/refund timestamps
+// Order-level chronology: creation and the payment's fate. Each item's
+// delivery stages are on its own timeline in the Items card.
 function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
   const events: TimelineEvent[] = [{ label: "Order placed", date: transaction.createdAt }];
 
@@ -57,28 +62,32 @@ function buildOrderTimeline(transaction: Transaction): TimelineEvent[] {
     events.push({ label: "Payment confirmed", date: transaction.paidAt });
   }
 
-  const singleItem = transaction.items.length === 1;
-  transaction.items.forEach((item) => {
-    const name = singleItem ? "Item" : item.product.title;
-    if (item.shippedAt) events.push({ label: `${name} shipped`, date: item.shippedAt });
-    if (item.deliveredAt) events.push({ label: `${name} delivered`, date: item.deliveredAt });
-    if (item.refundedAt) {
-      events.push({
-        label: `${name} refunded · ${formatMoney(itemRefundAmountOf(item))}`,
-        date: item.refundedAt,
-      });
-    }
-  });
-
-  // Per-item refunds above already tell this story when the backend dated them
-  if (
-    transaction.paymentStatus === "refunded" &&
-    !transaction.items.some((item) => item.refundedAt)
-  ) {
-    events.push({ label: "Payment refunded" });
+  if (transaction.paymentStatus === "refunded") {
+    // The last line's refund is what closed the order
+    const lastRefund = transaction.items
+      .map((item) => item.refundedAt)
+      .filter(Boolean)
+      .sort()
+      .at(-1);
+    events.push({
+      label: `Order refunded · ${formatMoney(refundedAmountOf(transaction))}`,
+      date: lastRefund,
+    });
   }
 
   return events;
+}
+
+/**
+ * A delivered item the buyer kept past the return window: the date it closed,
+ * so the page can say why there is no return button. Null otherwise.
+ */
+function closedReturnWindowOf(transaction: Transaction, item: TransactionItem): Date | null {
+  if (transaction.paymentStatus !== "paid" || item.status !== "delivered" || item.refundedAt) {
+    return null;
+  }
+  const deadline = returnDeadlineOf(item);
+  return deadline && !canRequestReturn(transaction, item) ? deadline : null;
 }
 
 export default function TransactionDetailsPage() {
@@ -89,6 +98,7 @@ export default function TransactionDetailsPage() {
   const { data: transaction, isLoading, error } = useGetTransactionDetails(transactionId);
   const cancelOrder = useCancelTransaction();
   const cancelItem = useCancelTransactionItem();
+  const requestReturn = useRequestItemReturn();
 
   if (isLoading) {
     return (
@@ -122,7 +132,7 @@ export default function TransactionDetailsPage() {
   const showItemCancel = !(orderCancellable && cancellableItems.length <= 1);
   const refunded = refundedAmountOf(transaction);
   const remaining = remainingAmountOf(transaction);
-  const autoCancelOn = autoCancelDateOf(transaction);
+  const dispatchAt = `${DELIVERY_RUN_TIME} (${DELIVERY_RUN_ZONE})`;
   const reservedUntil = transaction.expiresAt
     ? new Date(transaction.expiresAt).toLocaleTimeString("en-US", {
         hour: "numeric",
@@ -137,7 +147,7 @@ export default function TransactionDetailsPage() {
       description={
         isPending
           ? "The items go back on sale. You haven't been charged, so there is nothing to refund."
-          : `Nothing has shipped yet, so the whole order is cancelled and ${formatMoney(remaining)} is refunded to your card. Refunds usually take 5–10 business days to appear.`
+          : `Nothing has been dispatched yet, so the whole order is cancelled and ${formatMoney(remaining)} is refunded to your card. Refunds usually take 5–10 business days to appear.`
       }
       onConfirm={(reason) => cancelOrder.mutateAsync({ transactionId, reason })}
       pending={cancelOrder.isPending}
@@ -216,10 +226,7 @@ export default function TransactionDetailsPage() {
             <div>
               <h2 className="text-lg font-bold text-ink">Changed your mind?</h2>
               <p className="mt-1 text-sm text-ink-soft">
-                Nothing has shipped yet, so you can cancel the order and get{" "}
-                {formatMoney(remaining)} back on your card.
-                {autoCancelOn &&
-                  ` Anything not shipped by ${formatDay(autoCancelOn)} is cancelled and refunded automatically.`}
+                {`Nothing has been dispatched yet. You can cancel until it's dispatched at ${dispatchAt} and get ${formatMoney(remaining)} back on your card.`}
               </p>
             </div>
           </div>
@@ -237,93 +244,119 @@ export default function TransactionDetailsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {transaction.items.map((item) => (
-                <article
-                  className="space-y-3 rounded-xl border border-line bg-paper/60 p-3 md:p-4"
-                  key={item.id}
-                >
-                  <div className="flex gap-3">
-                    <Image
-                      alt={item.product.title}
-                      className="h-20 w-20 rounded-xl object-cover"
-                      height={80}
-                      src={item.product.images.find((img) => img.isMain)?.url || "/placeholder.jpg"}
-                      width={80}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <h4 className="text-sm font-semibold text-ink md:text-base">
-                            {item.product.title}
-                          </h4>
-                          <p className="text-xs text-ink-soft md:text-sm">
-                            Seller: {item.seller.name}
-                          </p>
-                        </div>
-                        {item.refundedAt ? (
-                          <StatusBadge label="Refunded" status="refunded" />
-                        ) : (
-                          <StatusBadge
-                            label={itemStatusLabel(item.status, "buyer")}
-                            status={item.status}
-                          />
-                        )}
-                      </div>
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                        <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
-                          Qty {item.quantity}
-                        </span>
-                        <span className="font-semibold text-ink">
-                          {formatMoney(item.unitPrice)}
-                        </span>
-                        <span className="font-semibold text-ink">
-                          {formatMoney(item.unitPrice * item.quantity)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
+              {transaction.items.map((item) => {
+                const badge = itemBadgeOf(item);
+                const returnDeadline = returnDeadlineOf(item);
+                const returnable = canRequestReturn(transaction, item);
+                const returnClosedOn = closedReturnWindowOf(transaction, item);
 
-                  {item.refundedAt && (
-                    <p className="m-0 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft">
-                      Refunded {formatMoney(itemRefundAmountOf(item))} on{" "}
-                      {formatDay(item.refundedAt)}
-                    </p>
-                  )}
-
-                  {showItemCancel && canCancelItem(transaction, item) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
-                      <p className="m-0 text-sm text-ink-soft">Not shipped yet</p>
-                      <ReasonConfirmDialog
-                        cancelLabel="Keep item"
-                        confirmLabel="Cancel item"
-                        description={`${item.product.title} is cancelled and ${formatMoney(itemRefundAmountOf(item))} is refunded to your card. The rest of the order carries on as normal.`}
-                        onConfirm={(reason) =>
-                          cancelItem.mutateAsync({ itemId: item.id, transactionId, reason })
+                return (
+                  <article
+                    className="space-y-3 rounded-xl border border-line bg-paper/60 p-3 md:p-4"
+                    key={item.id}
+                  >
+                    <div className="flex gap-3">
+                      <Image
+                        alt={item.product.title}
+                        className="h-20 w-20 rounded-xl object-cover"
+                        height={80}
+                        src={
+                          item.product.images.find((img) => img.isMain)?.url || "/placeholder.jpg"
                         }
-                        pending={cancelItem.isPending && cancelItem.variables?.itemId === item.id}
-                        reasonPlaceholder="Changed my mind, found it elsewhere…"
-                        title="Cancel this item?"
-                        triggerLabel="Cancel item"
+                        width={80}
                       />
-                    </div>
-                  )}
-
-                  {(item.status === "shipped" || item.status === "delivered") &&
-                    item.trackingNumber && (
-                      <div className="rounded-lg border border-line bg-paper p-3 text-sm">
-                        <div className="flex items-center gap-2 text-sky-700">
-                          <TruckIcon className="h-4 w-4" />
-                          <span className="font-semibold">Tracking: {item.trackingNumber}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div>
+                            <h4 className="text-sm font-semibold text-ink md:text-base">
+                              {item.product.title}
+                            </h4>
+                            <p className="text-xs text-ink-soft md:text-sm">
+                              Seller: {item.seller.name}
+                            </p>
+                          </div>
+                          <StatusBadge label={badge.label} status={badge.key} />
                         </div>
-                        {item.shippingMethod && (
-                          <p className="mt-1 text-xs text-ink-soft">
-                            Carrier: {item.shippingMethod}
-                          </p>
-                        )}
+                        <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
+                          <span className="rounded-md bg-white px-2 py-1 text-ink-soft">
+                            Qty {item.quantity}
+                          </span>
+                          <span className="font-semibold text-ink">
+                            {formatMoney(item.unitPrice)}
+                          </span>
+                          <span className="font-semibold text-ink">
+                            {formatMoney(item.unitPrice * item.quantity)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <DeliveryTimeline
+                      className="rounded-lg border border-line bg-white px-3 py-3"
+                      item={item}
+                      paidAt={transaction.paidAt}
+                    />
+
+                    {/* A completed return already says this on its timeline */}
+                    {item.refundedAt && item.status !== "returned" && (
+                      <p className="m-0 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft">
+                        Refunded {formatMoney(itemRefundAmountOf(item))} on{" "}
+                        {formatDay(item.refundedAt)}
+                      </p>
+                    )}
+
+                    {showItemCancel && canCancelItem(transaction, item) && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
+                        <p className="m-0 text-sm text-ink-soft">
+                          You can cancel until it&apos;s dispatched at {DELIVERY_RUN_TIME}.
+                        </p>
+                        <ReasonConfirmDialog
+                          cancelLabel="Keep item"
+                          confirmLabel="Cancel item"
+                          description={`${item.product.title} is cancelled and ${formatMoney(itemRefundAmountOf(item))} is refunded to your card. The rest of the order carries on as normal.`}
+                          onConfirm={(reason) =>
+                            cancelItem.mutateAsync({ itemId: item.id, transactionId, reason })
+                          }
+                          pending={cancelItem.isPending && cancelItem.variables?.itemId === item.id}
+                          reasonPlaceholder="Changed my mind, found it elsewhere…"
+                          title="Cancel this item?"
+                          triggerLabel="Cancel item"
+                        />
                       </div>
                     )}
-                </article>
-              ))}
+
+                    {returnable && returnDeadline && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2">
+                        <p className="m-0 text-sm text-ink-soft">
+                          {`Not what you expected? You can return it until ${formatDay(returnDeadline)}.`}
+                        </p>
+                        <ReasonConfirmDialog
+                          cancelLabel="Keep item"
+                          confirmLabel="Request return"
+                          description={`Delivery is simulated, so there's nothing to send back. At the next ${DELIVERY_RUN_TIME} run (${DELIVERY_RUN_ZONE}) ${item.product.title} is marked returned, ${formatMoney(itemRefundAmountOf(item))} is refunded to your card and the listing goes back on sale. A return can't be withdrawn once requested.`}
+                          onConfirm={(reason) =>
+                            requestReturn.mutateAsync({ itemId: item.id, transactionId, reason })
+                          }
+                          pending={
+                            requestReturn.isPending && requestReturn.variables?.itemId === item.id
+                          }
+                          reasonPlaceholder="Not as described, arrived damaged…"
+                          reasonRequired
+                          title="Return this item?"
+                          triggerLabel="Request return"
+                        />
+                      </div>
+                    )}
+
+                    {returnClosedOn && (
+                      <p className="m-0 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink-soft">
+                        The {RETURN_WINDOW_DAYS}-day return window closed on{" "}
+                        {formatDay(returnClosedOn)}.
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
 
               <div className="space-y-2 border-t border-line pt-4">
                 <div className="flex items-center justify-between">
@@ -351,8 +384,8 @@ export default function TransactionDetailsPage() {
           <Card className="rounded-2xl border-line">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <Truck className="h-5 w-5" />
-                Order status
+                <History className="h-5 w-5" />
+                Order history
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">

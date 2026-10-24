@@ -2,7 +2,6 @@
 
 import { summarise } from "@/components/cart/cart-groups";
 import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
 import type { CartItem } from "@/services/stores/cart";
 import { Check, ShieldCheck } from "lucide-react";
 import React from "react";
@@ -19,16 +18,15 @@ const GUARANTEES = [
 /**
  * The design prices a delivery line and a buyer-protection fee into the total.
  * `revibe-core` charges neither: the payment intent is created from the
- * transaction, whose `totalAmount` is the sum of the item prices. The delivery
- * row states what is actually true and the total stays equal to the subtotal.
+ * transaction, whose `totalAmount` is the sum of the item prices, and delivery
+ * is a free simulated service. So the delivery row reads "Free" and the total
+ * stays equal to the subtotal.
  * The buyer-protection row was removed: no protection scheme exists.
  *
  * Once the order exists, `orderTotal` (the transaction's `totalAmount`, what
  * Stripe will charge) replaces the cart's sum. Cart prices are captured at
  * add-to-cart time and the server prices the order at today's listing price,
  * so the two can differ.
- *
- * TODO: when a delivery fee model exists on the backend, price that row from it.
  */
 const OrderSummaryRail = ({
   items,
@@ -76,14 +74,7 @@ const OrderSummaryRail = ({
             <span className="text-[14.5px] text-ink-muted">
               {fulfilment === "pickup" ? "Pickup" : "Delivery"}
             </span>
-            <span
-              className={cn(
-                "text-[14.5px] font-semibold",
-                fulfilment === "pickup" ? "text-lime-dark" : "text-ink"
-              )}
-            >
-              {fulfilment === "pickup" ? "Free" : "Arranged with the seller"}
-            </span>
+            <span className="text-[14.5px] font-semibold text-lime-dark">Free</span>
           </div>
 
           <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-[13px]">

@@ -242,11 +242,10 @@ export default function CartPage() {
 
                 <div className="flex items-center justify-between gap-3 bg-rowwash px-5 py-3.5">
                   <span className="text-[13.5px] text-ink-muted">
-                    Delivery arranged with {group.sellerName}
+                    From {group.sellerName} · Relist Delivery
                   </span>
-                  {/* TODO: no shipping/delivery model exists on the backend, so
-                      no per-seller rate can be shown here yet. */}
-                  <span className="text-[14px] font-bold text-lime-dark">Set at handover</span>
+                  {/* Delivery is simulated and free; nothing is added to the order */}
+                  <span className="text-[14px] font-bold text-lime-dark">Free</span>
                 </div>
               </div>
             ))}

@@ -27,17 +27,22 @@ export const faqData: FaqCategory[] = [
       {
         question: "How can I be sure the item is as described?",
         answer:
-          "Sellers must describe their items accurately and show real photos, including the item's condition grade. If an item arrives significantly different from its description, contact our support team with your order number and photos; we review each case and can issue a refund.",
+          "Sellers must describe their items accurately and show real photos, including the item's condition grade. If an item arrives different from its description, you can return it within 7 days of delivery for a full refund.",
       },
       {
         question: "What if the item I receive is damaged or not as described?",
         answer:
-          "Contact our support team as soon as you can, with your order number and photos of the problem. We review each case individually and, where it's justified, refund your payment to your card.",
+          "Return it: within 7 days of delivery, open the order in Purchases, choose Request return on the item and say what's wrong. After the 7 days, contact our support team with your order number and photos; we review each case individually.",
+      },
+      {
+        question: "How do returns work?",
+        answer:
+          "You can return a delivered item within 7 days of delivery from Purchases; a short reason is required. Delivery on Relist is simulated, so there's nothing to post back: at the next daily run at 11:00 Bangkok time the item is marked returned, what you paid for it is refunded to your card, and the listing goes back on sale.",
       },
       {
         question: "Can I cancel my order?",
         answer:
-          "Yes, until the seller marks your item as shipped. Open the order in Purchases and choose Cancel order, or Cancel item to cancel one item from a larger order; what you paid for it is refunded to your card. If a seller hasn't shipped within 7 days of your payment, the item is cancelled and refunded automatically. Once an item has shipped it can't be cancelled; contact our support team and we'll review your case.",
+          "Yes, until it's dispatched. Paid orders are dispatched at the next 11:00 (Bangkok time) after payment; until then, open the order in Purchases and choose Cancel order, or Cancel item to cancel one item from a larger order, and what you paid for it is refunded to your card. Once an item has been dispatched it can't be cancelled, but after delivery you can return it within 7 days.",
       },
     ],
   },
@@ -63,12 +68,12 @@ export const faqData: FaqCategory[] = [
       {
         question: "How do I ship items to buyers?",
         answer:
-          "After a sale, you'll receive the buyer's shipping information. You can choose to use our integrated shipping labels (with discounted rates) or arrange shipping on your own. Be sure to add tracking information to the order and ship within the timeframe specified in your listing.",
+          "You don't: Relist handles delivery for every order. On this portfolio site delivery is simulated. Paid orders are dispatched at the next 11:00 (Bangkok time) after payment, with a generated tracking number, and delivered at 11:00 the next day. You can follow each item on the sale in your dashboard.",
       },
       {
         question: "When do I get paid for my sales?",
         answer:
-          "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Your sales dashboard shows the amount you'll receive for each sale.",
+          "Relist arranges your payout, minus the 5% commission, after the order has been delivered. Your sales dashboard shows the amount you'll receive for each sale; returned or refunded items earn nothing.",
       },
     ],
   },
@@ -93,7 +98,7 @@ export const faqData: FaqCategory[] = [
       {
         question: "When am I charged for my purchase?",
         answer:
-          "You're charged when you pay at checkout. If the order is cancelled before it ships, the full amount is refunded to your card; refunds usually take 5–10 business days to appear.",
+          "You're charged when you pay at checkout. If you cancel before the order is dispatched, or return an item after delivery, what you paid for it is refunded to your card; refunds usually take 5–10 business days to appear.",
       },
       {
         question: "Do you offer installment payment options?",
@@ -107,28 +112,27 @@ export const faqData: FaqCategory[] = [
     items: [
       {
         question: "How much does shipping cost?",
-        answer:
-          "Shipping costs vary based on the item's size, weight, and your location. Each listing displays the estimated shipping cost before you checkout. Some sellers offer free shipping or local pickup options.",
+        answer: "Nothing. Delivery is free, so your order total is just the price of the items.",
       },
       {
         question: "How long will it take to receive my order?",
         answer:
-          "Delivery times depend on the seller's processing time (typically 1-3 business days) and the shipping method selected. Standard shipping usually takes 3-7 business days after processing. Expedited options may be available at checkout.",
+          "Paid orders are dispatched at the next 11:00 (Bangkok time) after payment and delivered at 11:00 the next day, so an order paid on Monday afternoon arrives on Wednesday. Delivery is simulated on this portfolio site: no parcel actually travels.",
       },
       {
         question: "Do you ship internationally?",
         answer:
-          "Yes, we support international shipping to most countries. International shipping costs and delivery times will be calculated at checkout. Please note that you may be responsible for import duties and taxes for international orders.",
+          "No. Orders go to the address you give at checkout, and because delivery is simulated there are no shipping zones, rates or customs duties.",
       },
       {
         question: "Can I track my order?",
         answer:
-          "Yes, once your order ships, you'll receive a confirmation email with tracking information. You can also view tracking details in your order history on your account dashboard.",
+          "Yes. When an item is dispatched it gets a Relist Delivery tracking number, such as RLX-3F9A1C2B7D. The order in Purchases shows it, along with each stage and its date.",
       },
       {
         question: "What if my package is lost or stolen?",
         answer:
-          "If your tracking information shows the package was delivered but you haven't received it, please check with neighbors and your local delivery office. If you believe the package was stolen, contact our support team within 48 hours of the delivery date.",
+          "Delivery is simulated, so a parcel can't go missing. If something is wrong with a delivered item, return it within 7 days from Purchases, or contact our support team with your order number.",
       },
     ],
   },

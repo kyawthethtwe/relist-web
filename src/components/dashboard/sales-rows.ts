@@ -34,16 +34,21 @@ export function flattenSaleRows(
 /**
  * Relist arranges a seller's payout after the item is delivered; there is no
  * escrow and no self-serve withdrawal. So delivered items are payout due, and
- * paid-or-shipped ones are still awaiting delivery. Both figures are real.
+ * processing-or-shipped ones are still awaiting delivery. Refunded items and
+ * returns (requested or done) earn nothing, so they count in neither — the
+ * same as the backend's seller stats. Both figures are real.
  */
 export function summarisePayouts(rows: SaleRow[]) {
   let payoutDue = 0;
   let awaitingDelivery = 0;
 
   for (const { item } of rows) {
+    if (item.refundedAt) continue;
     const payout = Number(item.sellerPayout ?? 0);
     if (item.status === "delivered") payoutDue += payout;
-    else if (item.status === "paid" || item.status === "shipped") awaitingDelivery += payout;
+    else if (item.status === "processing" || item.status === "shipped") {
+      awaitingDelivery += payout;
+    }
   }
 
   return { payoutDue, awaitingDelivery };

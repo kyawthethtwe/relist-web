@@ -64,8 +64,6 @@ const BuyPanel = ({
                 />
                 {isOutOfStock ? "Sold out" : "Available"}
               </span>
-              {product.isNegotiable && <span className={chip}>Negotiable</span>}
-              {product.isUrgentSale && <span className={chip}>Urgent sale</span>}
               <span className={chip}>{stock <= 1 ? "1 of 1" : `${stock} available`}</span>
             </div>
             <h1 className="m-0 text-balance text-[27px] font-extrabold leading-[1.13] tracking-[-0.033em]">

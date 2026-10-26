@@ -30,6 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.d.ts"
   ],
-  "exclude": ["node_modules"],
-  "types": ["@google/model-viewer/global"]
+  "exclude": ["node_modules"]
 }

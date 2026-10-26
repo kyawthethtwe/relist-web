@@ -173,12 +173,6 @@ const ListRow = ({ product }: { product: ProductWithImages }) => {
               strokeWidth={1.9}
             />
           </button>
-          {/* Only offered when the seller marked the listing negotiable. */}
-          {product.isNegotiable && (
-            <span className="flex h-[34px] flex-none items-center whitespace-nowrap rounded-full border-[1.5px] border-ink px-[15px] text-[13px] font-bold text-ink transition-colors hover:bg-line-soft">
-              Make offer
-            </span>
-          )}
           <button
             onClick={handleAddToCart}
             className="h-[34px] flex-none whitespace-nowrap rounded-full bg-lime px-4 text-[13px] font-bold text-ink transition-colors hover:bg-lime-hover"

@@ -188,9 +188,11 @@ export function useDashboardData(section: DashboardSection, isRoot: boolean) {
             note: gone.length ? "No longer available" : "Nothing has sold out",
           },
           {
-            label: "Negotiable",
-            value: String(saved.filter((p) => p.isNegotiable).length),
-            note: "Marked negotiable by the seller",
+            label: "Available",
+            value: String(
+              saved.filter((p) => p.status === ProductStatus.ACTIVE && p.quantity > 0).length
+            ),
+            note: "Ready to buy now",
           },
         ];
       }

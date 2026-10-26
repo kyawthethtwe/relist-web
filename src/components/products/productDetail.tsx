@@ -1,11 +1,10 @@
 "use client";
 
 import BuyPanel from "@/components/products/detail/BuyPanel";
-import ConditionReport, { type ConditionNote } from "@/components/products/detail/ConditionReport";
+import ConditionReport from "@/components/products/detail/ConditionReport";
 import ListingBreadcrumb from "@/components/products/detail/ListingBreadcrumb";
 import ListingGallery from "@/components/products/detail/ListingGallery";
 import ListingSpecs from "@/components/products/detail/ListingSpecs";
-import { formatDate } from "@/lib/utils";
 import { useGetSingleProduct, useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { useUserStore } from "@/services/stores/user";
@@ -15,13 +14,6 @@ import { toast } from "sonner";
 import { Loading } from "../theme/Loading";
 
 const fallbackImages = ["/retro.jpg"];
-
-const toSlug = (value: string) =>
-  value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 
 const ProductDetail = ({ productId }: { productId: string }) => {
   const router = useRouter();
@@ -37,27 +29,6 @@ const ProductDetail = ({ productId }: { productId: string }) => {
       return product.images.map((img) => img.url);
     }
     return fallbackImages;
-  }, [product]);
-
-  // Only facts the listing actually states. The design filled the grid with
-  // invented notes ("no scratches", "smoke-free home"); those were removed.
-  const conditionNotes = React.useMemo<ConditionNote[]>(() => {
-    if (!product) return [];
-
-    const real: ConditionNote[] = [];
-    if (product.hasWarranty) {
-      real.push({
-        tone: "good",
-        text: product.warrantyExpiration
-          ? `Warranty runs to ${formatDate(product.warrantyExpiration)}`
-          : "Still covered by the manufacturer's warranty",
-      });
-    }
-    if (product.modelUrl) {
-      real.push({ tone: "good", text: "3D scan available — inspect it before you buy" });
-    }
-
-    return real;
   }, [product]);
 
   const productPrice = Number(product?.price ?? 0);
@@ -135,9 +106,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
     );
   }
 
-  const categorySlug = product.category
-    ? (product.category.slug ?? toSlug(product.category.name))
-    : undefined;
+  const categorySlug = product.category?.slug;
 
   return (
     <>
@@ -180,7 +149,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
         </div>
 
         <div className="flex flex-col gap-10 lg:col-start-1 lg:row-start-2">
-          <ConditionReport condition={product.condition} notes={conditionNotes} />
+          <ConditionReport condition={product.condition} />
 
           <ListingSpecs product={product} />
         </div>

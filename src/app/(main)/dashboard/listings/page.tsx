@@ -58,7 +58,7 @@ export default function ListingsPage() {
       <div className="rounded-[16px] border border-line bg-white p-12 text-center">
         <h2 className="text-[22px] font-black tracking-[-0.03em]">No listings yet</h2>
         <p className="mx-auto mt-3 max-w-md text-[15px] text-ink-muted">
-          Add your first item and it will show up here with its views, saves and offers.
+          Add your first item and it will show up here with its views and saves.
         </p>
         <Link
           className="mt-6 inline-flex h-11 items-center rounded-full bg-lime px-6 text-[15px] font-bold text-ink transition-colors hover:bg-lime-hover"

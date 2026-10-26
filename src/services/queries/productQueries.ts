@@ -14,6 +14,7 @@ import {
   ProductQuery,
   removeFavorite,
   updateProduct,
+  type UpdateProductPayload,
 } from "@/services/api/product";
 // import { useUserStore } from "@/services/stores/user";
 import type { Product, ProductListResponse, ProductWithImages } from "@/types/IProduct";
@@ -102,7 +103,7 @@ export const useUpdateProduct = () => {
       removeImageIds,
     }: {
       id: string;
-      data: Partial<CreateProductPayload>;
+      data: UpdateProductPayload;
       imageFiles: File[];
       removeImageIds?: string[];
     }) => updateProduct(id, data, imageFiles, removeImageIds),

@@ -152,11 +152,15 @@ export function useMyProfile({ enabled = true }: { enabled?: boolean } = {}) {
 }
 
 export function useUpdateMyProfile() {
+  const queryClient = useQueryClient();
   const { setUser } = useUserStore();
 
   return useMutation({
     mutationFn: (data: UpdateMyProfilePayload) => updateMyProfile(data),
     onSuccess: (profile) => {
+      // The cache too: the settings page shows the name from it, and its form
+      // resets to it, which is what Discard goes back to
+      queryClient.setQueryData(MY_PROFILE_KEY, profile);
       setUser(mapProfileToStoreUser(profile));
       toast.success("Profile updated successfully");
     },

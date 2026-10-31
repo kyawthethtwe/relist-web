@@ -5,20 +5,24 @@ import {
   CreateProductPayload,
   deleteProduct,
   type FavoriteResponse,
+  getProductFacets,
   getProducts,
   getRelatedProducts,
   getMyProduct,
   getSingleProduct,
   getUserFavorites,
   getUserProducts,
+  ProductFacetsQuery,
   ProductQuery,
   removeFavorite,
   updateProduct,
+  type UpdateProductPayload,
 } from "@/services/api/product";
 // import { useUserStore } from "@/services/stores/user";
 import type { Product, ProductListResponse, ProductWithImages } from "@/types/IProduct";
 import {
   type InfiniteData,
+  keepPreviousData,
   type QueryClient,
   useInfiniteQuery,
   useMutation,
@@ -46,6 +50,15 @@ export const useGetProductsInfinite = (params: ProductQuery = {}) => {
     queryFn: ({ pageParam }) => getProducts({ ...params, page: pageParam as number }),
     getNextPageParam: (lastPage) =>
       lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+  });
+};
+
+export const useGetProductFacets = (params: ProductFacetsQuery) => {
+  return useQuery({
+    queryKey: ["products", "facets", params],
+    queryFn: () => getProductFacets(params),
+    // The old counts stay up while the next ones load, so the panel doesn't blink
+    placeholderData: keepPreviousData,
   });
 };
 
@@ -102,7 +115,7 @@ export const useUpdateProduct = () => {
       removeImageIds,
     }: {
       id: string;
-      data: Partial<CreateProductPayload>;
+      data: UpdateProductPayload;
       imageFiles: File[];
       removeImageIds?: string[];
     }) => updateProduct(id, data, imageFiles, removeImageIds),
@@ -167,9 +180,11 @@ function applyFavorite(
   queryClient.setQueryData<ProductWithImages>(["product", productId], (old) =>
     old ? patch(old) : old
   );
-  // ["products", params] holds one page; ["products", "infinite", params] holds many
+  // ["products", params] holds one page; ["products", "infinite", params] holds
+  // many. ["products", "facets", params] holds no products, only the prefix that
+  // lets it refresh with the lists.
   queryClient.setQueriesData<ProductListResponse | InfiniteData<ProductListResponse>>(
-    { queryKey: ["products"] },
+    { queryKey: ["products"], predicate: ({ queryKey }) => queryKey[1] !== "facets" },
     (old) => {
       if (!old) return old;
       return "pages" in old ? { ...old, pages: old.pages.map(patchPage) } : patchPage(old);

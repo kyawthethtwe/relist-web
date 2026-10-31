@@ -1,15 +1,7 @@
 import axiosInstance from "@/services/axios.config";
-export interface ICategory {
-  id: string;
-  slug: string;
-  name: string;
-  description?: string | null;
-  createdAt: string;
-  updatedAt: string;
-  images?: { url: string; alt?: string }[];
-}
+import type { Category } from "@/types/IProduct";
 
-export const getCategories = async (): Promise<ICategory[]> => {
-  const response = await axiosInstance.get<ICategory[]>("/category");
+export const getCategories = async (): Promise<Category[]> => {
+  const response = await axiosInstance.get<Category[]>("/category");
   return response.data;
 };

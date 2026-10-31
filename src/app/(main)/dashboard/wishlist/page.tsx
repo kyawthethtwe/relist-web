@@ -3,7 +3,9 @@
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { useGetUserFavorites, useSetFavorite } from "@/services/queries/productQueries";
+import YourListingTag from "@/components/products/YourListingTag";
 import { useCartStore } from "@/services/stores/cart";
+import { useUserStore } from "@/services/stores/user";
 import { ProductStatus, type ProductWithImages } from "@/types/IProduct";
 import { Heart } from "lucide-react";
 import Image from "next/image";
@@ -15,6 +17,7 @@ export default function WishlistPage() {
   const { data, isLoading, isError } = useGetUserFavorites();
   const { mutate: setFavorite, isPending } = useSetFavorite();
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
+  const userId = useUserStore((state) => state.user?.id);
 
   const saved = (data?.products ?? []) as ProductWithImages[];
 
@@ -132,28 +135,33 @@ export default function WishlistPage() {
                 <span className="min-w-0 truncate text-[12px] text-ink-muted">
                   {product.location || "Location not given"}
                 </span>
-                <button
-                  className="h-[31px] flex-none rounded-full bg-lime px-[13px] text-[12.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-40"
-                  disabled={isSold || product.quantity <= 0}
-                  onClick={() => {
-                    setInstantBuyItem({
-                      id: product.id,
-                      title: product.title,
-                      price: product.price,
-                      image,
-                      quantity: 1,
-                      stock: product.quantity,
-                      sellerId: product.seller?.id,
-                      sellerName: product.seller?.name ?? undefined,
-                      condition: product.condition,
-                      originalPrice: product.originalPrice ?? undefined,
-                    });
-                    router.push("/checkout");
-                  }}
-                  type="button"
-                >
-                  {isSold ? "Gone" : "Buy"}
-                </button>
+                {/* Saved before sellers were stopped from saving their own listings */}
+                {product.sellerId === userId ? (
+                  <YourListingTag />
+                ) : (
+                  <button
+                    className="h-[31px] flex-none rounded-full bg-lime px-[13px] text-[12.5px] font-bold text-ink transition-colors hover:bg-lime-hover disabled:opacity-40"
+                    disabled={isSold || product.quantity <= 0}
+                    onClick={() => {
+                      setInstantBuyItem({
+                        id: product.id,
+                        title: product.title,
+                        price: product.price,
+                        image,
+                        quantity: 1,
+                        stock: product.quantity,
+                        sellerId: product.seller?.id,
+                        sellerName: product.seller?.name ?? undefined,
+                        condition: product.condition,
+                        originalPrice: product.originalPrice ?? undefined,
+                      });
+                      router.push("/checkout");
+                    }}
+                    type="button"
+                  >
+                    {isSold ? "Gone" : "Buy"}
+                  </button>
+                )}
               </div>
             </div>
           </div>

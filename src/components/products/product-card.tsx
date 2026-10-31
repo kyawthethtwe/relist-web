@@ -4,11 +4,13 @@ import { cn, initialsOf, timeAgo } from "@/lib/utils";
 import { conditionLabel } from "@/lib/product-search-state";
 import { useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
+import { useIsOwnListing } from "@/services/stores/user";
 import { ProductWithImages } from "@/types/IProduct";
 import { Heart, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
+import YourListingTag from "./YourListingTag";
 
 /**
  * Two dressings of one card:
@@ -39,6 +41,7 @@ export default function ProductCard({
   const seller = product.seller;
 
   const { mutate: setFavorite, isPending } = useSetFavorite();
+  const isOwnListing = useIsOwnListing(product.sellerId);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -95,24 +98,26 @@ export default function ProductCard({
           {categoryLabel}
         </div>
 
-        <button
-          onClick={handleToggleFavorite}
-          disabled={isPending}
-          aria-label={product.isFavorited ? "Remove from wishlist" : "Add to wishlist"}
-          className={cn(
-            "absolute flex items-center justify-center rounded-full bg-white/[0.94] transition-transform hover:scale-105",
-            listing ? "right-2 top-2 h-[30px] w-[30px]" : "right-2.5 top-2.5 h-8 w-8"
-          )}
-        >
-          <Heart
+        {!isOwnListing && (
+          <button
+            onClick={handleToggleFavorite}
+            disabled={isPending}
+            aria-label={product.isFavorited ? "Remove from wishlist" : "Add to wishlist"}
             className={cn(
-              "text-ink",
-              listing ? "h-[15px] w-[15px]" : "h-4 w-4",
-              product.isFavorited && "fill-lime"
+              "absolute flex items-center justify-center rounded-full bg-white/[0.94] transition-transform hover:scale-105",
+              listing ? "right-2 top-2 h-[30px] w-[30px]" : "right-2.5 top-2.5 h-8 w-8"
             )}
-            strokeWidth={1.9}
-          />
-        </button>
+          >
+            <Heart
+              className={cn(
+                "text-ink",
+                listing ? "h-[15px] w-[15px]" : "h-4 w-4",
+                product.isFavorited && "fill-lime"
+              )}
+              strokeWidth={1.9}
+            />
+          </button>
+        )}
 
         {listing && condition && (
           <div className="pointer-events-none absolute bottom-2.5 left-2.5 flex items-center gap-[5px] rounded-full bg-white/[0.94] px-[9px] py-[5px]">
@@ -214,15 +219,19 @@ export default function ProductCard({
               </span>
             )}
           </div>
-          <button
-            onClick={handleAddToCart}
-            className={cn(
-              "flex-none rounded-full bg-lime font-bold text-ink transition-colors hover:bg-lime-hover",
-              listing ? "h-[31px] px-[13px] text-[12.5px]" : "h-8 px-3.5 text-[13px]"
-            )}
-          >
-            Add
-          </button>
+          {isOwnListing ? (
+            <YourListingTag />
+          ) : (
+            <button
+              onClick={handleAddToCart}
+              className={cn(
+                "flex-none rounded-full bg-lime font-bold text-ink transition-colors hover:bg-lime-hover",
+                listing ? "h-[31px] px-[13px] text-[12.5px]" : "h-8 px-3.5 text-[13px]"
+              )}
+            >
+              Add
+            </button>
+          )}
         </div>
       </div>
     </div>

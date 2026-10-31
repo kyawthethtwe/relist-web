@@ -17,5 +17,8 @@ const moneyFormat = new Intl.NumberFormat("en-US", {
 /** A listing price — whole baht unless it has satang: ฿16,900. */
 export const formatPrice = (value: number) => `${CURRENCY_SYMBOL}${priceFormat.format(value)}`;
 
+/** A price for a field that shows its own ฿: 16,900. */
+export const formatAmount = (value: number) => priceFormat.format(value);
+
 /** An order, payout or payment amount, always to the satang: ฿16,900.00. */
 export const formatMoney = (value: number) => `${CURRENCY_SYMBOL}${moneyFormat.format(value)}`;

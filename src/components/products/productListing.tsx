@@ -11,6 +11,7 @@ import { cn, initialsOf, timeAgo } from "@/lib/utils";
 import { useGetProductsInfinite } from "@/services/queries/productQueries";
 import type { ProductWithImages } from "@/types/IProduct";
 import { useCartStore } from "@/services/stores/cart";
+import { useIsOwnListing } from "@/services/stores/user";
 import { useSetFavorite } from "@/services/queries/productQueries";
 import { toast } from "sonner";
 import { Compass, Heart } from "lucide-react";
@@ -18,6 +19,7 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import ProductCard from "./product-card";
+import YourListingTag from "./YourListingTag";
 import type { ListingView } from "./listingToolbar";
 
 const PAGE_SIZE = 12;
@@ -42,6 +44,7 @@ const SkeletonCard = () => (
 const ListRow = ({ product }: { product: ProductWithImages }) => {
   const addToCart = useCartStore((state) => state.addItem);
   const { mutate: setFavorite, isPending } = useSetFavorite();
+  const isOwnListing = useIsOwnListing(product.sellerId);
 
   const imageUrl = product.images?.[0]?.url ?? "/retro.jpg";
   const originalPrice =
@@ -161,31 +164,29 @@ const ListRow = ({ product }: { product: ProductWithImages }) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleToggleFavorite}
-            disabled={isPending}
-            aria-label={product.isFavorited ? "Remove from wishlist" : "Add to wishlist"}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
-          >
-            <Heart
-              className={cn("h-[15px] w-[15px] text-ink", product.isFavorited && "fill-lime")}
-              strokeWidth={1.9}
-            />
-          </button>
-          {/* Only offered when the seller marked the listing negotiable. */}
-          {product.isNegotiable && (
-            <span className="flex h-[34px] flex-none items-center whitespace-nowrap rounded-full border-[1.5px] border-ink px-[15px] text-[13px] font-bold text-ink transition-colors hover:bg-line-soft">
-              Make offer
-            </span>
-          )}
-          <button
-            onClick={handleAddToCart}
-            className="h-[34px] flex-none whitespace-nowrap rounded-full bg-lime px-4 text-[13px] font-bold text-ink transition-colors hover:bg-lime-hover"
-          >
-            Add
-          </button>
-        </div>
+        {isOwnListing ? (
+          <YourListingTag />
+        ) : (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleToggleFavorite}
+              disabled={isPending}
+              aria-label={product.isFavorited ? "Remove from wishlist" : "Add to wishlist"}
+              className="flex h-[34px] w-[34px] items-center justify-center rounded-full border border-line transition-colors hover:border-ink"
+            >
+              <Heart
+                className={cn("h-[15px] w-[15px] text-ink", product.isFavorited && "fill-lime")}
+                strokeWidth={1.9}
+              />
+            </button>
+            <button
+              onClick={handleAddToCart}
+              className="h-[34px] flex-none whitespace-nowrap rounded-full bg-lime px-4 text-[13px] font-bold text-ink transition-colors hover:bg-lime-hover"
+            >
+              Add
+            </button>
+          </div>
+        )}
       </div>
     </Link>
   );
@@ -199,9 +200,10 @@ const ProductListings: React.FC<ProductListingsProps> = ({ state, view, onTotalC
   const products = (data?.pages.flatMap((p) => p.products) ?? []) as ProductWithImages[];
   const total = data?.pages[0]?.total ?? 0;
 
+  // The last count stays up while a new filter loads, rather than flashing 0
   React.useEffect(() => {
-    onTotalChange?.(total);
-  }, [total, onTotalChange]);
+    if (data) onTotalChange?.(total);
+  }, [data, total, onTotalChange]);
 
   if (isLoading) {
     return (

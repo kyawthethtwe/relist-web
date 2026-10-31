@@ -13,6 +13,18 @@ export function formatDate(date: string | number | Date) {
   });
 }
 
+/**
+ * Reads a number input on change: null when empty, so the field can stay empty
+ * mid-edit (react-hook-form swaps undefined for the default value). Leading
+ * zeros have to go here, because React sees "029" as equal to a value of 29 and
+ * would leave it on screen.
+ */
+export function readNumberInput(input: HTMLInputElement) {
+  const text = input.value.replace(/^0+(?=\d)/, "");
+  if (text !== input.value) input.value = text;
+  return text === "" ? null : Number(text);
+}
+
 /** "2 hours ago" / "3 days ago" for listing timestamps. */
 export function timeAgo(iso?: string) {
   if (!iso) return null;

@@ -193,9 +193,10 @@ const ProductListings: React.FC<ProductListingsProps> = ({ state, view, onTotalC
   const products = (data?.pages.flatMap((p) => p.products) ?? []) as ProductWithImages[];
   const total = data?.pages[0]?.total ?? 0;
 
+  // The last count stays up while a new filter loads, rather than flashing 0
   React.useEffect(() => {
-    onTotalChange?.(total);
-  }, [total, onTotalChange]);
+    if (data) onTotalChange?.(total);
+  }, [data, total, onTotalChange]);
 
   if (isLoading) {
     return (

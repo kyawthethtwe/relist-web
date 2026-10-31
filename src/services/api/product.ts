@@ -1,11 +1,17 @@
 import axiosInstance from "@/services/axios.config";
-import type { ProductListResponse, ProductStatus, ProductWithImages } from "@/types/IProduct";
+import type {
+  ProductFacets,
+  ProductListResponse,
+  ProductStatus,
+  ProductWithImages,
+} from "@/types/IProduct";
 
 export interface ProductQuery {
   page?: number;
   limit?: number;
   search?: string;
   categoryId?: string;
+  // categorySlug and condition take one value or a comma-separated list
   categorySlug?: string;
   includeImages?: boolean;
   condition?: string;
@@ -21,6 +27,16 @@ export interface ProductQuery {
 
 export const getProducts = async (params: ProductQuery = {}): Promise<ProductListResponse> => {
   const response = await axiosInstance.get<ProductListResponse>("/products", { params });
+  return response.data;
+};
+
+export type ProductFacetsQuery = Pick<
+  ProductQuery,
+  "search" | "categorySlug" | "condition" | "minPrice" | "maxPrice"
+>;
+
+export const getProductFacets = async (params: ProductFacetsQuery): Promise<ProductFacets> => {
+  const response = await axiosInstance.get<ProductFacets>("/products/facets", { params });
   return response.data;
 };
 

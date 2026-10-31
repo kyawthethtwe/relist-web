@@ -1,5 +1,5 @@
 "use client";
-import { RelistLogo } from "@/components/brand/RelistLogo";
+import { RelistLogo, RelistMark } from "@/components/brand/RelistLogo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
+import { cn } from "@/lib/utils";
 import { useLogout } from "@/services/queries/authQueries";
 import { useCartStore } from "@/services/stores/cart";
 import { useUserStore } from "@/services/stores/user";
@@ -30,6 +31,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import MainPadding from "../theme/MainPadding";
+import TypingSearchInput from "./typingSearchInput";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -113,30 +115,35 @@ const Header = () => {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-line bg-paper/[0.92] backdrop-blur-[12px]">
-      <div className="shell flex h-[68px] items-center gap-4 lg:gap-8">
-        {/* Logo Section */}
+      <div className="shell flex h-[68px] items-center gap-1.5 md:gap-4 lg:gap-8">
+        {/* Logo Section: phones only have room for the mark beside the search bar */}
         <Link aria-label="Relist home" className="flex flex-shrink-0 items-center" href="/">
-          <RelistLogo size={32} tone="on-light" />
+          <RelistMark size={32} tone="on-light" className="md:hidden" />
+          <RelistLogo size={32} tone="on-light" className="hidden md:inline-flex" />
         </Link>
 
-        {/* Desktop Search Bar */}
+        {/* Search Bar */}
         <form
           onSubmit={handleSearch}
-          className="group relative hidden h-[42px] max-w-[460px] flex-1 items-center md:flex"
+          className="group relative flex h-11 min-w-0 flex-1 items-center md:h-[42px] md:max-w-[460px]"
         >
           <Search className="pointer-events-none absolute left-4 h-4 w-4 text-ink-faint" />
-          <input
+          {/* 16px on phones: iOS zooms the page into any smaller input */}
+          <TypingSearchInput
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-full w-full rounded-full border border-line bg-white pl-10 pr-9 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ink"
-            placeholder="Search vintage, tech, furniture…"
+            className={cn(
+              "h-full w-full rounded-full border border-line bg-white pl-10 text-base text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ink md:text-sm",
+              searchQuery ? "pr-9" : "pr-3"
+            )}
+            placeholder="Search products…"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={clearSearch}
-              className="absolute right-3 text-ink-faint transition-colors hover:text-ink"
+              className="absolute inset-y-0 right-0 flex items-center pl-2 pr-3 text-ink-faint transition-colors hover:text-ink"
               aria-label="Clear search"
             >
               <XCircle className="h-4 w-4" />
@@ -145,7 +152,7 @@ const Header = () => {
         </form>
 
         {/* Desktop Actions */}
-        <nav className="ml-auto hidden items-center gap-[26px] md:flex">
+        <nav className="ml-auto hidden items-center gap-4 md:flex lg:gap-[26px]">
           <Link
             className="text-[14.5px] font-semibold transition-colors hover:text-lime-deep"
             href="/products"
@@ -159,7 +166,7 @@ const Header = () => {
             Sell
           </Link>
           <Link
-            className="hidden text-[14.5px] font-semibold transition-colors hover:text-lime-deep lg:block"
+            className="hidden text-[14.5px] font-semibold transition-colors hover:text-lime-deep xl:block"
             href="/#how-it-works"
           >
             How it works
@@ -191,10 +198,11 @@ const Header = () => {
 
           <Link
             href={user ? "/dashboard/listings/create" : "/auth/login"}
-            className="flex h-10 items-center gap-[7px] rounded-full bg-lime px-5 text-[14.5px] font-bold text-ink transition-colors hover:bg-lime-hover"
+            aria-label="List an item"
+            className="flex h-10 w-10 items-center justify-center gap-[7px] rounded-full bg-lime text-[14.5px] font-bold text-ink transition-colors hover:bg-lime-hover lg:w-auto lg:px-5"
           >
             <Plus className="h-[15px] w-[15px]" strokeWidth={2.4} />
-            <span>List an item</span>
+            <span className="hidden lg:inline">List an item</span>
           </Link>
 
           {/* User Auth Section - SWAPPED TO RIGHT OF LIST ITEM */}
@@ -254,19 +262,27 @@ const Header = () => {
         </nav>
 
         {/* Mobile Menu Button */}
-        <div className="flex items-center space-x-4 md:hidden">
+        <div className="-mr-2 flex flex-none items-center md:hidden">
           {/* Cart Icon on Mobile Header */}
-          <Link href="/cart" className="relative text-ink-soft">
-            <ShoppingCart className="h-6 w-6" />
-            {cartItemsCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-lime font-mono text-[10px] font-medium text-ink">
-                {cartItemsCount}
-              </span>
-            )}
+          <Link
+            href="/cart"
+            aria-label="Cart"
+            className="flex h-11 w-11 items-center justify-center text-ink-soft"
+          >
+            <span className="relative">
+              <ShoppingCart className="h-6 w-6" />
+              {cartItemsCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-lime font-mono text-[10px] font-medium text-ink">
+                  {cartItemsCount}
+                </span>
+              )}
+            </span>
           </Link>
 
           <button
-            className="rounded-lg p-2 text-ink-soft transition-colors hover:bg-accent"
+            aria-expanded={isMenuOpen}
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-accent"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
@@ -278,28 +294,6 @@ const Header = () => {
       {isMenuOpen && (
         <div className="animate-accordion-down border-b border-line bg-white shadow-lg md:hidden">
           <MainPadding className="py-4">
-            <div className="mb-4">
-              <form onSubmit={handleSearch} className="relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="block w-full rounded-xl border border-line bg-paper py-3 pl-4 pr-10 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-lime-deep"
-                  placeholder="Search products..."
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={clearSearch}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-ink/40 transition-colors hover:text-ink-soft"
-                    aria-label="Clear search"
-                  >
-                    <XCircle className="h-4 w-4" />
-                  </button>
-                )}
-              </form>
-            </div>
-
             <div className="flex flex-col space-y-3">
               {/* Mobile Auth Status */}
               {user ? (

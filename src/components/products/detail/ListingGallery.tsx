@@ -12,12 +12,15 @@ const ListingGallery = ({
   product,
   images,
   isFavorited,
+  isOwnListing = false,
   onToggleFavorite,
   favoritePending,
 }: {
   product: ProductWithImages;
   images: string[];
   isFavorited: boolean;
+  /** The signed-in user's own listing: the API refuses the save, so no heart. */
+  isOwnListing?: boolean;
   onToggleFavorite: () => void;
   favoritePending: boolean;
 }) => {
@@ -84,18 +87,20 @@ const ListingGallery = ({
         </div>
 
         <div className="absolute right-3 top-3 flex gap-2">
-          <button
-            aria-label={isFavorited ? "Remove from wishlist" : "Save to wishlist"}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 transition-transform hover:scale-105 disabled:opacity-60"
-            disabled={favoritePending}
-            onClick={onToggleFavorite}
-            type="button"
-          >
-            <Heart
-              className={cn("h-[17px] w-[17px] text-ink", isFavorited && "fill-lime")}
-              strokeWidth={1.9}
-            />
-          </button>
+          {!isOwnListing && (
+            <button
+              aria-label={isFavorited ? "Remove from wishlist" : "Save to wishlist"}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 transition-transform hover:scale-105 disabled:opacity-60"
+              disabled={favoritePending}
+              onClick={onToggleFavorite}
+              type="button"
+            >
+              <Heart
+                className={cn("h-[17px] w-[17px] text-ink", isFavorited && "fill-lime")}
+                strokeWidth={1.9}
+              />
+            </button>
+          )}
           <button
             className="flex h-9 items-center gap-1.5 rounded-full bg-white/95 px-[13px] transition-colors hover:bg-white"
             onClick={() => setExpanded(true)}

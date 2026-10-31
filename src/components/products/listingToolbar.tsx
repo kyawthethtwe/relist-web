@@ -1,7 +1,13 @@
 "use client";
 
 import { formatPrice } from "@/lib/money";
-import { ProductSearchState, ProductSortOption, conditionLabel } from "@/lib/product-search-state";
+import {
+  ProductSearchState,
+  ProductSortOption,
+  ProductStateUpdate,
+  conditionLabel,
+  toggleValue,
+} from "@/lib/product-search-state";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -12,9 +18,6 @@ import {
 } from "@/components/ui/select";
 import { ProductCondition } from "@/types/IProduct";
 import { ArrowDownUp, LayoutGrid, Rows3, SlidersHorizontal, X } from "lucide-react";
-
-// The "budget" quick filter, in baht: under ฿100 matched almost nothing
-const BUDGET_PRICE = 1000;
 
 export type ListingView = "grid" | "list";
 
@@ -27,18 +30,18 @@ interface Chip {
 
 interface ListingToolbarProps {
   state: ProductSearchState;
-  categoryName?: string;
+  selectedCategories: { slug: string; name: string }[];
   view: ListingView;
   onViewChange: (view: ListingView) => void;
   onSortChange: (sort: ProductSortOption) => void;
-  onUpdate: (patch: Partial<ProductSearchState>) => void;
+  onUpdate: (update: ProductStateUpdate) => void;
   onClearAll: () => void;
   onOpenFilters: () => void;
 }
 
 const ListingToolbar: React.FC<ListingToolbarProps> = ({
   state,
-  categoryName,
+  selectedCategories,
   view,
   onViewChange,
   onSortChange,
@@ -54,13 +57,15 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
       value: state.q,
       onRemove: () => onUpdate({ q: undefined }),
     });
-  if (categoryName)
+  selectedCategories.forEach(({ slug, name }) =>
     chips.push({
-      key: "cat",
+      key: `cat-${slug}`,
       label: "Cat",
-      value: categoryName,
-      onRemove: () => onUpdate({ category: undefined }),
-    });
+      value: name,
+      onRemove: () =>
+        onUpdate((current) => ({ categories: toggleValue(current.categories, slug) })),
+    })
+  );
   if (state.minPrice !== undefined)
     chips.push({
       key: "min",
@@ -75,30 +80,25 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
       value: formatPrice(state.maxPrice),
       onRemove: () => onUpdate({ maxPrice: undefined }),
     });
-  if (state.condition)
+  state.conditions.forEach((condition) =>
     chips.push({
-      key: "cond",
+      key: `cond-${condition}`,
       label: "Cond",
-      value: conditionLabel(state.condition) ?? state.condition,
-      onRemove: () => onUpdate({ condition: undefined }),
-    });
+      value: conditionLabel(condition) ?? condition,
+      onRemove: () =>
+        onUpdate((current) => ({ conditions: toggleValue(current.conditions, condition) })),
+    })
+  );
 
   // Each quick filter maps onto a query the API actually supports.
   const quickFilters: Array<{ label: string; active: boolean; apply: () => void }> = [
     {
-      label: `Under ${formatPrice(BUDGET_PRICE)}`,
-      active: state.maxPrice === BUDGET_PRICE,
-      apply: () =>
-        onUpdate({ maxPrice: state.maxPrice === BUDGET_PRICE ? undefined : BUDGET_PRICE }),
-    },
-    {
       label: "Like new",
-      active: state.condition === ProductCondition.LIKE_NEW,
+      active: state.conditions.includes(ProductCondition.LIKE_NEW),
       apply: () =>
-        onUpdate({
-          condition:
-            state.condition === ProductCondition.LIKE_NEW ? undefined : ProductCondition.LIKE_NEW,
-        }),
+        onUpdate((current) => ({
+          conditions: toggleValue(current.conditions, ProductCondition.LIKE_NEW),
+        })),
     },
     {
       label: "Newest",
@@ -131,29 +131,32 @@ const ListingToolbar: React.FC<ListingToolbarProps> = ({
           )}
         </button>
 
-        <div className="flex min-w-0 flex-1 items-center gap-[7px] overflow-x-auto">
-          {chips.map((chip) => (
-            <span
-              key={chip.key}
-              className="flex h-8 flex-none items-center gap-[7px] rounded-full bg-ink py-0 pl-[13px] pr-[9px] text-[13px] font-semibold text-paper"
-            >
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dim">
-                {chip.label}
-              </span>
-              <span className="max-w-[160px] truncate">{chip.value}</span>
-              <button
-                onClick={chip.onRemove}
-                aria-label={`Remove ${chip.label} filter`}
-                className="text-paper-faint transition-colors hover:text-paper"
+        <div className="flex min-w-0 flex-1 items-center gap-[7px]">
+          {/* No room beside the sort menu on a phone; the drawer has Clear. */}
+          <div className="hidden min-w-0 items-center gap-[7px] overflow-x-auto sm:flex">
+            {chips.map((chip) => (
+              <span
+                key={chip.key}
+                className="flex h-8 flex-none items-center gap-[7px] rounded-full bg-ink py-0 pl-[13px] pr-[9px] text-[13px] font-semibold text-paper"
               >
-                <X className="h-3 w-3" strokeWidth={2.6} />
-              </button>
-            </span>
-          ))}
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-lime-dim">
+                  {chip.label}
+                </span>
+                <span className="max-w-[160px] truncate">{chip.value}</span>
+                <button
+                  onClick={chip.onRemove}
+                  aria-label={`Remove ${chip.label} ${chip.value} filter`}
+                  className="text-paper-faint transition-colors hover:text-paper"
+                >
+                  <X className="h-3 w-3" strokeWidth={2.6} />
+                </button>
+              </span>
+            ))}
+          </div>
           {chips.length > 0 && (
             <button
               onClick={onClearAll}
-              className="flex-none px-1.5 text-[13px] font-bold text-lime-dark hover:underline"
+              className="hidden flex-none px-1.5 text-[13px] font-bold text-lime-dark hover:underline sm:block"
             >
               Clear all
             </button>

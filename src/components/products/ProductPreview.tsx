@@ -65,7 +65,7 @@ export default function ProductPreview({ data }: ProductPreviewProps) {
 
           <p className="text-2xl font-black text-sky-700">{formatMoney(price ?? 0)}</p>
 
-          {originalPrice && originalPrice > (price || 0) && (
+          {!!originalPrice && originalPrice > (price || 0) && (
             <div className="text-sm text-ink-soft">
               Original: <span className="line-through">{formatMoney(originalPrice)}</span>
               <span className="ml-2 font-semibold text-emerald-700">

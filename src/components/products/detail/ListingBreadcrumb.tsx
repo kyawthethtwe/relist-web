@@ -13,11 +13,14 @@ const ListingBreadcrumb = ({
   categoryName,
   categoryHref,
   title,
+  isOwnListing = false,
 }: {
   productId: string;
   categoryName?: string | null;
   categoryHref?: string;
   title: string;
+  /** The signed-in user's own listing: nothing for them to report. */
+  isOwnListing?: boolean;
 }) => {
   const handleShare = async () => {
     const url = typeof window === "undefined" ? "" : window.location.href;
@@ -77,13 +80,15 @@ const ListingBreadcrumb = ({
         </button>
         {/* There is no moderation queue: a report is a contact-form message
             to the admin inbox, with the listing link filled in */}
-        <Link
-          className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
-          href={`/contact?topic=report&listing=${encodeURIComponent(productId)}`}
-        >
-          <AlertCircle className="h-3.5 w-3.5 text-ink-faint" strokeWidth={2.1} />
-          Report listing
-        </Link>
+        {!isOwnListing && (
+          <Link
+            className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-muted transition-colors hover:text-ink"
+            href={`/contact?topic=report&listing=${encodeURIComponent(productId)}`}
+          >
+            <AlertCircle className="h-3.5 w-3.5 text-ink-faint" strokeWidth={2.1} />
+            Report listing
+          </Link>
+        )}
       </div>
     </div>
   );

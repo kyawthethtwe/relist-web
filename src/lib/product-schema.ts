@@ -13,14 +13,14 @@ export const createProductSchema = z
       .min(10, "Description must be at least 10 characters")
       .max(2000, "Description must be less than 2000 characters"),
     price: z
-      .number()
+      .number({ invalid_type_error: "Price is required" })
       .min(0, "Price must be greater than or equal to 0")
       .multipleOf(0.01, "Price must have at most 2 decimal places"),
     originalPrice: z
       .number()
       .min(0, "Original price must be greater than or equal to 0")
       .multipleOf(0.01, "Original price must have at most 2 decimal places")
-      .optional(),
+      .nullish(),
     condition: productConditionEnum,
     categoryId: z.string().min(1, "Category is required"),
     location: z.string().optional(),
@@ -37,7 +37,7 @@ export const createProductSchema = z
     // Off means one item; the quantity input only shows when it's on
     hasMoreThanOne: z.boolean(),
     quantity: z
-      .number()
+      .number({ invalid_type_error: "Quantity is required" })
       .min(1, "Quantity must be at least 1")
       .int("Quantity must be a whole number")
       .default(1),

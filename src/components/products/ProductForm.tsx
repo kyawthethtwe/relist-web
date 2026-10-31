@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { createProductSchema, type CreateProductFormData } from "@/lib/product-schema";
+import { readNumberInput } from "@/lib/utils";
 import type { CreateProductPayload, UpdateProductPayload } from "@/services/api/product";
 import {
   useCreateProduct,
@@ -386,7 +387,8 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                           min="0"
                           placeholder="0.00"
                           {...field}
-                          onChange={(e) => field.onChange(Number.parseFloat(e.target.value) || 0)}
+                          value={field.value ?? ""}
+                          onChange={(e) => field.onChange(readNumberInput(e.target))}
                         />
                       </FormControl>
                       <FormMessage />
@@ -408,9 +410,7 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                           placeholder="0.00"
                           {...field}
                           value={field.value ?? ""}
-                          onChange={(e) =>
-                            field.onChange(Number.parseFloat(e.target.value) || undefined)
-                          }
+                          onChange={(e) => field.onChange(readNumberInput(e.target))}
                         />
                       </FormControl>
                       <FormMessage />
@@ -452,7 +452,8 @@ export default function ProductForm({ productId, mode = "create" }: ProductFormP
                             min="1"
                             placeholder="2"
                             {...field}
-                            onChange={(e) => field.onChange(Number.parseInt(e.target.value) || 1)}
+                            value={field.value ?? ""}
+                            onChange={(e) => field.onChange(readNumberInput(e.target))}
                           />
                         </FormControl>
                         <FormMessage />

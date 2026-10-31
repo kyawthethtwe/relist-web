@@ -8,12 +8,13 @@ import { conditionDotClass, conditionLabel } from "@/lib/product-search-state";
 import { cn, initialsOf } from "@/lib/utils";
 import { useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
+import { useUserStore } from "@/services/stores/user";
 import type { ProductCondition } from "@/types/IProduct";
 import { ArrowLeft, Clock, Minus, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { toast } from "sonner";
 
 export default function CartPage() {
@@ -28,6 +29,19 @@ export default function CartPage() {
     isPending: saving,
     variables: savingVars,
   } = useSetFavorite({ silent: true });
+  const userId = useUserStore((state) => state.user?.id);
+
+  // Checkout refuses a seller's own listing, and one can already be in the cart:
+  // added before signing in, or before the cards hid Add for owners.
+  useEffect(() => {
+    const own = items.filter((item) => !!userId && item.sellerId === userId);
+    if (!own.length) return;
+    own.forEach((item) => removeItem(item.id));
+    // The id keeps Strict Mode's second effect run from showing it twice
+    toast.info("Your own listings can't be bought, so we took them out of your cart", {
+      id: "own-listings-removed",
+    });
+  }, [items, userId, removeItem]);
 
   const groups = useMemo(() => groupBySeller(items), [items]);
   const { itemCount, sellerCount } = summarise(items);

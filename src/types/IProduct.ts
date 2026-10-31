@@ -79,3 +79,15 @@ export interface ProductListResponse {
   page: number;
   totalPages: number;
 }
+
+// GET /products/facets. A category or condition with no listings is left out.
+export interface ProductFacets {
+  price: {
+    // null when nothing matches
+    min: number | null;
+    max: number | null;
+    ranges: { min?: number; max?: number; count: number }[];
+  };
+  categories: { slug: string; count: number }[];
+  conditions: { value: ProductCondition; count: number }[];
+}

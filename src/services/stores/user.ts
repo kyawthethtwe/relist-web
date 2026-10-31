@@ -43,3 +43,7 @@ export const useUserStore = create<UserStore>()(
     }
   )
 );
+
+/** Whether a listing belongs to the signed-in user, who can't save or buy it. */
+export const useIsOwnListing = (sellerId?: string) =>
+  useUserStore((state) => !!state.user && state.user.id === sellerId);

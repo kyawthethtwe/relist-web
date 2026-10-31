@@ -1,4 +1,4 @@
-import { ProductQuery } from "@/services/api/product";
+import { ProductFacetsQuery, ProductQuery } from "@/services/api/product";
 import { ProductCondition } from "@/types/IProduct";
 import type { ReadonlyURLSearchParams } from "next/navigation";
 
@@ -47,15 +47,22 @@ const isCondition = (value: string | null): value is ProductCondition =>
 
 export interface ProductSearchState {
   q?: string;
-  category?: string;
+  categories: string[];
   minPrice?: number;
   maxPrice?: number;
-  condition?: ProductCondition;
+  conditions: ProductCondition[];
   sort: ProductSortOption;
   page: number;
 }
 
+export type ProductStateUpdate =
+  | Partial<ProductSearchState>
+  | ((current: ProductSearchState) => Partial<ProductSearchState>);
+
 const FALLBACK_PAGE = 1;
+
+export const toggleValue = <T>(list: T[], value: T): T[] =>
+  list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 
 const parsePositiveInt = (value: string | null): number | undefined => {
   if (!value) return undefined;
@@ -111,15 +118,14 @@ export const parseProductSearchState = (
   const q = searchParams.get("q")?.trim() || undefined;
   const sortParam = searchParams.get("sort");
   const sort = isSortOption(sortParam) ? sortParam : getDefaultSort(q);
+  const categories = searchParams.getAll("category");
 
   return normalizeProductSearchState({
     q,
-    category: searchParams.get("category") || searchParams.get("categorySlug") || undefined,
+    categories: categories.length ? categories : searchParams.getAll("categorySlug"),
     minPrice: parseNonNegativeNumber(searchParams.get("minPrice")),
     maxPrice: parseNonNegativeNumber(searchParams.get("maxPrice")),
-    condition: isCondition(searchParams.get("condition"))
-      ? (searchParams.get("condition") as ProductCondition)
-      : undefined,
+    conditions: searchParams.getAll("condition").filter(isCondition),
     sort,
     page: parsePositiveInt(searchParams.get("page")) || FALLBACK_PAGE,
   });
@@ -133,9 +139,7 @@ export const serializeProductSearchState = (state: ProductSearchState): URLSearc
     params.set("q", normalized.q);
   }
 
-  if (normalized.category) {
-    params.set("category", normalized.category);
-  }
+  normalized.categories.forEach((category) => params.append("category", category));
 
   if (normalized.minPrice !== undefined) {
     params.set("minPrice", normalized.minPrice.toString());
@@ -145,9 +149,7 @@ export const serializeProductSearchState = (state: ProductSearchState): URLSearc
     params.set("maxPrice", normalized.maxPrice.toString());
   }
 
-  if (normalized.condition) {
-    params.set("condition", normalized.condition);
-  }
+  normalized.conditions.forEach((condition) => params.append("condition", condition));
 
   if (normalized.sort !== getDefaultSort(normalized.q)) {
     params.set("sort", normalized.sort);
@@ -160,17 +162,24 @@ export const serializeProductSearchState = (state: ProductSearchState): URLSearc
   return params;
 };
 
+export const toProductFacetsQuery = (state: ProductSearchState): ProductFacetsQuery => {
+  const normalized = normalizeProductSearchState(state);
+  return {
+    search: normalized.q,
+    categorySlug: normalized.categories.join(",") || undefined,
+    minPrice: normalized.minPrice,
+    maxPrice: normalized.maxPrice,
+    condition: normalized.conditions.join(",") || undefined,
+  };
+};
+
 export const toProductsApiQuery = (state: ProductSearchState, limit: number): ProductQuery => {
   const normalized = normalizeProductSearchState(state);
   const query: ProductQuery = {
+    ...toProductFacetsQuery(normalized),
     page: normalized.page,
     limit,
     includeImages: true,
-    search: normalized.q,
-    categorySlug: normalized.category,
-    minPrice: normalized.minPrice,
-    maxPrice: normalized.maxPrice,
-    condition: normalized.condition,
   };
 
   if (normalized.sort === "relevance") {

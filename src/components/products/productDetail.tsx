@@ -7,7 +7,7 @@ import ListingGallery from "@/components/products/detail/ListingGallery";
 import ListingSpecs from "@/components/products/detail/ListingSpecs";
 import { useGetSingleProduct, useSetFavorite } from "@/services/queries/productQueries";
 import { useCartStore } from "@/services/stores/cart";
-import { useUserStore } from "@/services/stores/user";
+import { useIsOwnListing } from "@/services/stores/user";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { toast } from "sonner";
@@ -20,9 +20,9 @@ const ProductDetail = ({ productId }: { productId: string }) => {
   const [quantity, setQuantity] = React.useState(1);
   const addItem = useCartStore((state) => state.addItem);
   const setInstantBuyItem = useCartStore((state) => state.setInstantBuyItem);
-  const userId = useUserStore((state) => state.user?.id);
   const { mutate: setFavorite, isPending } = useSetFavorite();
   const { data: product, isLoading } = useGetSingleProduct(productId);
+  const isOwnListing = useIsOwnListing(product?.sellerId);
 
   const productImages = React.useMemo(() => {
     if (product?.images && product.images.length > 0) {
@@ -114,6 +114,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
         productId={product.id}
         categoryHref={categorySlug ? `/products?category=${categorySlug}` : undefined}
         categoryName={product.category?.name}
+        isOwnListing={isOwnListing}
         title={product.title}
       />
 
@@ -130,6 +131,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
             favoritePending={isPending}
             images={productImages}
             isFavorited={Boolean(product.isFavorited)}
+            isOwnListing={isOwnListing}
             onToggleFavorite={handleToggleWishlist}
             product={product}
           />
@@ -137,7 +139,7 @@ const ProductDetail = ({ productId }: { productId: string }) => {
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <BuyPanel
-            isOwnListing={!!userId && userId === product.sellerId}
+            isOwnListing={isOwnListing}
             favoritePending={isPending}
             onAddToCart={handleAddToCart}
             onBuyNow={handleBuyNow}

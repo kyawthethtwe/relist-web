@@ -16,6 +16,7 @@ import {
   type AuthResponse,
   type UpdateMyProfilePayload,
   updateMyProfile,
+  uploadAvatar,
   type UserProfileResponse,
   verifyEmail,
 } from "../api/auths";
@@ -161,6 +162,24 @@ export function useUpdateMyProfile() {
     },
     onError: () => {
       toast.error("Failed to update profile");
+    },
+  });
+}
+
+export function useUploadAvatar() {
+  const queryClient = useQueryClient();
+  const { setUser } = useUserStore();
+
+  return useMutation({
+    mutationFn: (file: File) => uploadAvatar(file),
+    onSuccess: (profile) => {
+      // The cache too: the settings page reads the photo from it first
+      queryClient.setQueryData(MY_PROFILE_KEY, profile);
+      setUser(mapProfileToStoreUser(profile));
+      toast.success("Profile photo updated");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Couldn't upload the photo. Please try again."));
     },
   });
 }

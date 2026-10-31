@@ -28,7 +28,6 @@ export interface UserProfileResponse {
 export interface UpdateMyProfilePayload {
   name?: string;
   phone?: string;
-  avatarUrl?: string;
   address?: UserAddress;
 }
 
@@ -136,6 +135,24 @@ export async function updateMyProfile(data: UpdateMyProfilePayload): Promise<Use
     return response.data;
   } catch (error) {
     console.error("Update profile error:", error);
+    throw error;
+  }
+}
+
+export async function uploadAvatar(file: File): Promise<UserProfileResponse> {
+  const formData = new FormData();
+  formData.append("avatar", file);
+
+  try {
+    const response = await axiosInstance.post<UserProfileResponse>("/users/me/avatar", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      // The server uploads to Cloudinary before it responds, which can take
+      // longer than the global 5s timeout on a slow connection
+      timeout: 60000,
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Upload avatar error:", error);
     throw error;
   }
 }

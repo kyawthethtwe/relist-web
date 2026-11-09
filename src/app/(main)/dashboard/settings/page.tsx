@@ -10,19 +10,21 @@ import {
   useMyProfile,
   useRequestEmailChange,
   useUpdateMyProfile,
+  useUploadAvatar,
 } from "@/services/queries/authQueries";
 import { useUserStore } from "@/services/stores/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { Camera } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 import { z } from "zod";
 
 const profileSchema = z.object({
   name: z.string().min(2, "Name is too short"),
   phone: z.string().optional(),
-  avatarUrl: z.union([z.literal(""), z.string().url("Avatar URL must be a valid URL")]).optional(),
   street: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
@@ -38,19 +40,19 @@ const CARD_TITLE =
 const FIELD_LABEL = "font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint";
 const FIELD =
   "h-[42px] w-full rounded-[10px] border border-line px-3.5 text-[14.5px] font-semibold outline-none transition-colors focus:border-ink";
-const PROFILE_FORM_ID = "profile-form";
+// Same limits as POST /users/me/avatar
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 
 export default function SettingsPage() {
   const { user, updateProfile } = useUserStore();
   const { data: profile, isLoading: isProfileLoading } = useMyProfile();
   const updateProfileMutation = useUpdateMyProfile();
-  const [editingPhoto, setEditingPhoto] = useState(false);
 
   const form = useForm<ProfileFormData>({
     defaultValues: {
       name: user?.name || "",
       phone: user?.phone || "",
-      avatarUrl: user?.avatarUrl || user?.avatar || "",
       street: user?.address?.street || "",
       city: user?.address?.city || "",
       state: user?.address?.state || "",
@@ -63,16 +65,19 @@ export default function SettingsPage() {
   useEffect(() => {
     if (!profile) return;
 
-    form.reset({
-      name: profile.name || "",
-      phone: profile.phone || "",
-      avatarUrl: profile.avatarUrl || "",
-      street: profile.address?.street || "",
-      city: profile.address?.city || "",
-      state: profile.address?.state || "",
-      zipCode: profile.address?.zipCode || "",
-      country: profile.address?.country || "",
-    });
+    // Uploading a photo refreshes the profile, so keep any unsaved typing
+    form.reset(
+      {
+        name: profile.name || "",
+        phone: profile.phone || "",
+        street: profile.address?.street || "",
+        city: profile.address?.city || "",
+        state: profile.address?.state || "",
+        zipCode: profile.address?.zipCode || "",
+        country: profile.address?.country || "",
+      },
+      { keepDirtyValues: true }
+    );
   }, [form, profile]);
 
   const onSubmit = async (data: ProfileFormData) => {
@@ -90,7 +95,6 @@ export default function SettingsPage() {
       const updated = await updateProfileMutation.mutateAsync({
         name: data.name.trim(),
         phone: data.phone?.trim() || undefined,
-        avatarUrl: data.avatarUrl?.trim() || undefined,
         address: hasAddress ? normalizedAddress : undefined,
       });
 
@@ -104,7 +108,6 @@ export default function SettingsPage() {
         avatarUrl: updated.avatarUrl || undefined,
         address: updated.address || undefined,
       });
-      setEditingPhoto(false);
     } catch (error) {
       console.error("Failed to update profile:", error);
     }
@@ -116,13 +119,12 @@ export default function SettingsPage() {
   const handle = `@${(profile?.email || user?.email || "you").split("@")[0]}`;
 
   // The email card is its own <form>, and forms can't nest, so the profile form
-  // only wraps the Account card. The avatar URL field in the side column joins
-  // it through the form attribute.
+  // only wraps the Account card.
   return (
     <Form {...form}>
       <div className="grid items-start gap-4 lg:grid-cols-[1.35fr_1fr]">
         <div className="flex flex-col gap-4">
-          <form className={CARD} id={PROFILE_FORM_ID} onSubmit={form.handleSubmit(onSubmit)}>
+          <form className={CARD} onSubmit={form.handleSubmit(onSubmit)}>
             <h2 className={CARD_TITLE}>Account</h2>
             <div className="flex flex-col gap-[18px] p-[22px]">
               <div className="grid gap-3.5 sm:grid-cols-2">
@@ -237,66 +239,87 @@ export default function SettingsPage() {
         </div>
 
         <div className="flex flex-col gap-4">
-          <section className={cn(CARD, "flex flex-col gap-[18px] p-6")}>
-            <div className="flex items-center gap-3.5">
-              <span className="flex h-[58px] w-[58px] flex-none items-center justify-center overflow-hidden rounded-full bg-ink text-[20px] font-extrabold text-lime">
-                {avatarUrl ? (
-                  <Image
-                    alt={displayName}
-                    className="h-full w-full object-cover"
-                    height={58}
-                    src={avatarUrl}
-                    width={58}
-                  />
-                ) : (
-                  initialsOf(displayName)
-                )}
+          <section className={cn(CARD, "flex items-center gap-3.5 p-6")}>
+            <ProfilePhoto name={displayName} src={avatarUrl} />
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="truncate text-[18px] font-extrabold tracking-[-0.025em]">
+                {displayName}
               </span>
-              <div className="flex min-w-0 flex-col gap-1">
-                <span className="truncate text-[18px] font-extrabold tracking-[-0.025em]">
-                  {displayName}
-                </span>
-                <span className="truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
-                  {user?.email}
-                </span>
-              </div>
+              <span className="truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-ink-faint">
+                {user?.email}
+              </span>
             </div>
-
-            {/* The design's "Change photo" opens a file picker; the real field is a
-                URL, so the button reveals it rather than pretending to upload. */}
-            {editingPhoto && (
-              <FormField
-                control={form.control}
-                name="avatarUrl"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col gap-[7px] space-y-0">
-                    <span className={FIELD_LABEL}>Avatar URL</span>
-                    <FormControl>
-                      <input
-                        className={FIELD}
-                        form={PROFILE_FORM_ID}
-                        placeholder="https://example.com/avatar.jpg"
-                        type="url"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            <button
-              className="h-10 rounded-full border-[1.5px] border-line-strong text-[14px] font-bold text-ink transition-colors hover:border-ink"
-              onClick={() => setEditingPhoto((open) => !open)}
-              type="button"
-            >
-              {editingPhoto ? "Hide photo field" : "Change photo"}
-            </button>
           </section>
         </div>
       </div>
     </Form>
+  );
+}
+
+/**
+ * The profile photo is its own upload button. A chosen file goes up straight
+ * away rather than waiting for "Save changes", which only covers the form.
+ */
+function ProfilePhoto({ name, src }: { name: string; src?: string }) {
+  const fileInput = useRef<HTMLInputElement>(null);
+  const uploadAvatar = useUploadAvatar();
+
+  const onFileChosen = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // So choosing the same file again after a failure still fires change
+    event.target.value = "";
+    if (!file) return;
+
+    if (!AVATAR_TYPES.includes(file.type)) {
+      toast.error("Choose a JPG, PNG or WebP image");
+    } else if (file.size > AVATAR_MAX_BYTES) {
+      toast.error("That image is over 5 MB. Choose a smaller one.");
+    } else {
+      uploadAvatar.mutate(file);
+    }
+  };
+
+  return (
+    <>
+      <input
+        accept={AVATAR_TYPES.join(",")}
+        className="hidden"
+        onChange={onFileChosen}
+        ref={fileInput}
+        type="file"
+      />
+      <button
+        aria-busy={uploadAvatar.isPending}
+        aria-label="Change profile photo"
+        className="group relative h-[72px] w-[72px] flex-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-wait"
+        disabled={uploadAvatar.isPending}
+        onClick={() => fileInput.current?.click()}
+        title="Change profile photo"
+        type="button"
+      >
+        <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-ink text-[24px] font-extrabold text-lime">
+          {src ? (
+            <Image
+              alt={name}
+              className="h-full w-full object-cover"
+              height={72}
+              src={src}
+              width={72}
+            />
+          ) : (
+            initialsOf(name)
+          )}
+        </span>
+        {uploadAvatar.isPending && (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-ink/60">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" />
+          </span>
+        )}
+        <span className="absolute -bottom-0.5 -right-0.5 flex h-[26px] w-[26px] items-center justify-center rounded-full border-2 border-white bg-lime text-ink transition-colors group-hover:bg-lime-hover">
+          <Camera aria-hidden className="h-[13px] w-[13px]" />
+        </span>
+      </button>
+    </>
   );
 }
 

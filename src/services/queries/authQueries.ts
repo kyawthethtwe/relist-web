@@ -16,6 +16,7 @@ import {
   type AuthResponse,
   type UpdateMyProfilePayload,
   updateMyProfile,
+  uploadAvatar,
   type UserProfileResponse,
   verifyEmail,
 } from "../api/auths";
@@ -151,16 +152,38 @@ export function useMyProfile({ enabled = true }: { enabled?: boolean } = {}) {
 }
 
 export function useUpdateMyProfile() {
+  const queryClient = useQueryClient();
   const { setUser } = useUserStore();
 
   return useMutation({
     mutationFn: (data: UpdateMyProfilePayload) => updateMyProfile(data),
     onSuccess: (profile) => {
+      // The cache too: the settings page shows the name from it, and its form
+      // resets to it, which is what Discard goes back to
+      queryClient.setQueryData(MY_PROFILE_KEY, profile);
       setUser(mapProfileToStoreUser(profile));
       toast.success("Profile updated successfully");
     },
     onError: () => {
       toast.error("Failed to update profile");
+    },
+  });
+}
+
+export function useUploadAvatar() {
+  const queryClient = useQueryClient();
+  const { setUser } = useUserStore();
+
+  return useMutation({
+    mutationFn: (file: File) => uploadAvatar(file),
+    onSuccess: (profile) => {
+      // The cache too: the settings page reads the photo from it first
+      queryClient.setQueryData(MY_PROFILE_KEY, profile);
+      setUser(mapProfileToStoreUser(profile));
+      toast.success("Profile photo updated");
+    },
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, "Couldn't upload the photo. Please try again."));
     },
   });
 }
